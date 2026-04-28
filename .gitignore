@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Node (将来のため)
+node_modules/
+dist/
+.next/
+.cache/
+
+# Env
+.env
+.env.local
+
+# Original AI-generated images (already copied to assets/)
+ChatGPT Image*.png
