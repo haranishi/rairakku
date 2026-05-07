@@ -39,6 +39,16 @@
 </head>
 <body>
 
+<!-- =================== 3D LOADER (Canvas Flipbook + CSS3D) =================== -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
+  <div class="loader__perspective">
+    <canvas class="loader__canvas" id="loader-canvas" width="1280" height="720" aria-hidden="true"></canvas>
+  </div>
+  <img class="loader__fallback" src="./public/frame/frame_0096.jpg" alt="" aria-hidden="true" />
+  <p class="loader__brand"><span>ライラック</span></p>
+  <button type="button" class="loader__skip" id="loader-skip">スキップ</button>
+</div>
+
 <a class="skip-link" href="#main">本文へスキップ</a>
 
 <header class="site-header" id="top">
