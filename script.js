@@ -19,7 +19,7 @@
   const FRAME_TOTAL       = 96;
   const FRAME_STEP        = 2;
   const FRAME_COUNT       = Math.ceil(FRAME_TOTAL / FRAME_STEP);
-  const FRAME_RATE        = 16;
+  const FRAME_RATE        = 20;
   const FRAME_PATH        = './public/frame/frame_';
   const PRELOAD_TIMEOUT_MS = 2000;
   const PLAYBACK_MS       = (FRAME_COUNT / FRAME_RATE) * 1000;
