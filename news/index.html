@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" href="/assets/logo.png" />
+  <link rel="apple-touch-icon" href="/assets/logo.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>お知らせ | ライラック</title>
+  <meta name="description" content="ライラックからの最新のお知らせ。設立・サービス開始・営業時間変更などの重要なお知らせを掲載します。" />
+  <meta name="theme-color" content="#b987c8" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://rairakku-hp.vercel.app/news/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="お知らせ | ライラック" />
+  <meta property="og:description" content="ライラックからの最新のお知らせ一覧。" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta property="og:image" content="https://rairakku-hp.vercel.app/assets/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&family=Shippori+Mincho:wght@500;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../styles.css" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "name": "ライラック お知らせ",
+    "description": "ライラックからの最新のお知らせ一覧",
+    "url": "/news/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "ライラック",
+      "logo": { "@type": "ImageObject", "url": "/assets/logo.png" }
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type":"ListItem","position":1,"name":"ホーム","item":"/"},
+      {"@type":"ListItem","position":2,"name":"お知らせ","item":"/news/"}
+    ]
+  }
+  </script>
+
+  <style>
+    .page-wrap { padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(72px, 10vw, 120px); }
+    .breadcrumb { font-size: .85rem; color: var(--c-ink-soft); margin-bottom: 24px; }
+    .breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .breadcrumb li::after { content: "›"; margin-left: 6px; color: var(--c-lilac-300); }
+    .breadcrumb li:last-child::after { content: ""; }
+    .breadcrumb a { color: var(--c-lilac-600); }
+    .breadcrumb a:hover { text-decoration: underline; }
+
+    .page-head { margin-bottom: clamp(40px, 6vw, 64px); }
+    .page-head .eyebrow {
+      font-family: var(--f-display); letter-spacing: var(--tracking-wide);
+      font-size: var(--t-eyebrow); color: var(--c-lilac-600); text-transform: uppercase;
+    }
+    .page-head h1 {
+      font-family: var(--f-display);
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      margin: 8px 0 12px;
+      letter-spacing: var(--tracking-tight);
+      color: var(--c-lilac-700);
+    }
+    .page-head p.lead { color: var(--c-ink-soft); font-size: 1.05rem; max-width: 640px; }
+
+    .news-list { display: flex; flex-direction: column; gap: 16px; }
+    .news-item {
+      display: grid;
+      grid-template-columns: 110px 90px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 20px 24px;
+      background: #fff;
+      border: 1px solid var(--c-line);
+      border-radius: var(--radius);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .news-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--c-lilac-200); }
+    @media (max-width: 640px) {
+      .news-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+    .news-item__date { font-family: var(--f-display); color: var(--c-ink-soft); font-size: .92rem; font-variant-numeric: tabular-nums; }
+    .news-item__cat {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: .76rem;
+      font-weight: 600;
+      text-align: center;
+      width: max-content;
+    }
+    .news-item__cat--important { background: #fce0e0; color: #9b3232; }
+    .news-item__cat--event { background: #e5dcf2; color: #5a3868; }
+    .news-item__cat--update { background: #dceaf5; color: #2f5680; }
+    .news-item__title {
+      font-family: var(--f-serif);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      margin: 0;
+      color: var(--c-ink);
+    }
+    .news-item__title a { color: inherit; }
+    .news-item__title a:hover { color: var(--c-lilac-600); }
+  </style>
+</head>
+<body class="is-loaded">
+
+<a class="skip-link" href="#main">本文へスキップ</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="../index.html" class="brand" aria-label="ライラック ホーム">
+      <img src="../assets/logo.png" alt="" class="brand__logo" width="40" height="40" />
+      <span class="brand__name">ライラック</span>
+    </a>
+    <nav class="nav" aria-label="グローバル">
+      <ul>
+        <li><a href="../index.html#services">Services</a></li>
+        <li><a href="../index.html#works">Works</a></li>
+        <li><a href="../index.html#process">Process</a></li>
+        <li><a href="../index.html#about">About</a></li>
+        <li><a href="../index.html#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="header-actions">
+      <a href="tel:000-0000-0000" class="header-cta" aria-label="電話する 000-0000-0000">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.6.6 3.8.1.4 0 .8-.2 1l-2.3 2Z"/></svg>
+        <span>000-0000-0000</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="page-wrap">
+  <div class="container">
+
+    <nav class="breadcrumb" aria-label="パンくず">
+      <ol>
+        <li><a href="../index.html">ホーム</a></li>
+        <li aria-current="page">お知らせ</li>
+      </ol>
+    </nav>
+
+    <div class="page-head">
+      <span class="eyebrow">News</span>
+      <h1>お知らせ</h1>
+      <p class="lead">ライラックからの最新のお知らせをこちらに掲載します。重要なご案内・新サービスの開始・営業時間の変更などをご確認いただけます。</p>
+    </div>
+
+    <ul class="news-list" aria-label="お知らせ一覧">
+      <li>
+        <article class="news-item">
+          <time class="news-item__date" datetime="2026-04-15">2026.04.15</time>
+          <span class="news-item__cat news-item__cat--update">更新</span>
+          <h2 class="news-item__title"><a href="./2026-04-15-accepting-projects/">お問い合わせの受付を開始しました</a></h2>
+        </article>
+      </li>
+      <li>
+        <article class="news-item">
+          <time class="news-item__date" datetime="2026-04-01">2026.04.01</time>
+          <span class="news-item__cat news-item__cat--event">イベント</span>
+          <h2 class="news-item__title"><a href="./2026-04-01-founding/">ライラックを設立いたしました</a></h2>
+        </article>
+      </li>
+    </ul>
+
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <img src="../assets/logo.png" alt="" class="footer-brand__logo" width="28" height="28" />
+      <span>ライラック</span>
+    </div>
+    <p class="footer-meta">秋田県 / 個人事業 / 令和8年4月1日 設立</p>
+    <p class="footer-copy">© 2026 ライラック</p>
+  </div>
+</footer>
+
+</body>
+</html>

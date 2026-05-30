@@ -1,0 +1,15 @@
+{
+  "name": "ライラック | 秋田のWeb制作・アプリ開発・SNS運用",
+  "short_name": "ライラック",
+  "description": "秋田の個人事業「ライラック」。Web制作・アプリ開発・SNS運用を、地域に根ざした伴走型のパートナーとしてお手伝いします。",
+  "lang": "ja",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fff8ec",
+  "theme_color": "#b987c8",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "/assets/logo.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
+}

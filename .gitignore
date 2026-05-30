@@ -25,3 +25,6 @@ dist/
 
 # Original AI-generated images (already copied to assets/)
 ChatGPT Image*.png
+
+# 別リポジトリ(マーケティングスキル集・サイトとは無関係)
+marketingskills/
