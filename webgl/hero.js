@@ -1,11 +1,11 @@
 // =========================================================
-// ライラック — Hero WebGL シーン (REQ-webgl-immersive-v5.md)
+// ライラック — Hero WebGL シーン (v6: REQ-dark-immersive-v6)
 //   - Three.js (importmap 経由) の THREE.Points パーティクルフィールド
-//   - GLSL シェーダーで揺らぎ・発光・カラーグラデ(lilac→cream)
-//   - FR-001 粒子 / FR-002 マウス追従 / FR-003 スクロール連動
-//   - FR-005 FPSガード / FR-006 フォールバック / FR-008 モバイル軽量版
+//   - ダーク背景 (--bg-0) 上で加算合成の発光を主役にする
+//   - GLSL シェーダーで揺らぎ・発光・カラーグラデ(lilac glow)
+//   - FPSガード / フォールバック / モバイル軽量版
 //
-//   公開IF (API-001): export default initHeroWebGL(options) -> handle
+//   公開IF: export default initHeroWebGL(options) -> handle
 //   いかなる例外も投げず、失敗時は { isFallback:true } を返す。
 // =========================================================
 
@@ -37,6 +37,8 @@ const VERT = /* glsl */ `
   uniform float uPixelRatio;
   uniform vec3  uMouse;      // ワールド近似のマウス座標
   uniform float uMouseForce; // マウス反発の強さ(0..1)
+  uniform vec3  uMouseVel;   // マウスの移動速度ベクトル
+  uniform float uMouseVelForce; // マウス速度の大きさ
 
   attribute float aRand;
   attribute float aScale;
@@ -44,11 +46,17 @@ const VERT = /* glsl */ `
   varying float vColorMix;
   varying float vAlpha;
 
-  // 安価で滑らかな疑似ノイズ(三角関数フロー場)。GPU負荷が低く全機種で安定。
+  // 重層的な疑似ノイズ(三角関数フロー場)。GPU負荷が低く全機種で安定。
   vec3 flow(vec3 p, float t) {
     float a = sin(p.y * 0.7 + t) + cos(p.z * 0.6 - t * 0.8);
     float b = sin(p.z * 0.8 + t * 1.1) + cos(p.x * 0.5 + t * 0.7);
     float c = sin(p.x * 0.6 - t * 0.9) + cos(p.y * 0.7 + t * 0.6);
+    
+    // 2層目のノイズを追加してディテールを豊かにする
+    a += 0.5 * (sin(p.z * 1.5 - t * 1.3) + cos(p.y * 1.2 + t * 0.9));
+    b += 0.5 * (sin(p.x * 1.2 + t * 1.5) + cos(p.z * 1.6 - t * 1.1));
+    c += 0.5 * (sin(p.y * 1.6 + t * 1.0) + cos(p.x * 1.4 + t * 1.2));
+    
     return vec3(a, b, c);
   }
 
@@ -56,32 +64,40 @@ const VERT = /* glsl */ `
     vec3 pos = position;
 
     // --- 漂い (時間ベース) ---
-    float t = uTime * 0.25 + aRand * 6.2831853;
-    vec3 f = flow(pos * 0.5, t);
-    pos += f * (0.16 + aRand * 0.12) * uSwirl;
+    float t = uTime * 0.22 + aRand * 6.2831853;
+    vec3 f = flow(pos * 0.45, t);
+    pos += f * (0.22 + aRand * 0.18) * uSwirl;
 
-    // ゆるい自転(中心まわりの渦)
-    float ang = uTime * 0.04 * (0.6 + aRand * 0.8);
+    // ゆるい自転(中心まわりの立体的な螺旋)
+    float ang = uTime * 0.035 * (0.5 + aRand * 0.8);
     float s = sin(ang), co = cos(ang);
     pos.xz = mat2(co, -s, s, co) * pos.xz;
+    pos.xy = mat2(co, -s, s, co) * pos.xy * 0.98;
 
-    // --- スクロール拡散 (FR-003) ---
+    // --- スクロール拡散 ---
     float disp = uScroll * uScroll;
-    pos *= 1.0 + disp * 1.8;
-    pos.z -= disp * 3.0;
+    pos *= 1.0 + disp * 2.2;
+    pos.z -= disp * 4.5;
+    pos.y += disp * 1.0;
 
-    // --- マウス反発 (FR-002) ---
+    // --- マウス反発 ＆ 風圧 (Velocity mapping) ---
     vec3 toM = pos - uMouse;
     float d = length(toM);
-    float push = smoothstep(2.2, 0.0, d) * uMouseForce;
-    pos += normalize(toM + 0.0001) * push * 1.1;
+    
+    // 基本的な反発力
+    float push = smoothstep(2.5, 0.0, d) * uMouseForce;
+    pos += normalize(toM + 0.0001) * push * 1.3;
+    
+    // マウスの移動方向（風）の力
+    float wind = smoothstep(3.0, 0.0, d) * uMouseVelForce;
+    pos += uMouseVel * wind * 3.5 * (0.5 + aRand * 0.5);
 
     vec4 mv = modelViewMatrix * vec4(pos, 1.0);
 
     // 色は半径と乱数で lilac600 → lilac400 → cream へ(ライラック寄りにバイアス)
-    vColorMix = clamp((length(position) / 4.0 + aRand * 0.35) * 0.8, 0.0, 1.0);
+    vColorMix = clamp((length(position) / 3.8 + aRand * 0.3) * 0.85, 0.0, 1.0);
     // スクロール・反発で発光感を上げ、拡散で徐々にフェード
-    vAlpha = (0.5 + push * 0.55) * (1.0 - disp * 0.85);
+    vAlpha = (0.52 + push * 0.65 + wind * 0.4) * (1.0 - disp * 0.9);
 
     gl_PointSize = uSize * aScale * uPixelRatio * (1.0 / -mv.z);
     gl_Position = projectionMatrix * mv;
@@ -111,8 +127,9 @@ const FRAG = /* glsl */ `
       ? mix(uColorA, uColorB, vColorMix * 2.0)
       : mix(uColorB, uColorC, (vColorMix - 0.5) * 2.0);
 
-    // 中心ほど明るいコア(白飛びを抑えて上品に)
-    col += pow(soft, 3.0) * 0.15;
+    // 中心ほど明るいコア(光のフレアのような高輝度発光を追加)
+    float glow = pow(soft, 4.0) * 0.5 + pow(soft, 1.5) * 0.15;
+    col += glow * mix(vec3(1.0), uColorC, 0.4);
 
     gl_FragColor = vec4(col, soft * vAlpha * uOpacity);
   }
@@ -122,7 +139,6 @@ export default function initHeroWebGL(options = {}) {
   const {
     canvas,
     quality: forcedQuality,
-    lenis = null,
     reducedMotion = false,
     colors = {},
   } = options;
@@ -146,9 +162,10 @@ export default function initHeroWebGL(options = {}) {
       || (isMobile || lowCore || lowMem || liteDevice ? 'low' : (navigator.hardwareConcurrency >= 8 ? 'high' : 'mid'));
     let preset = PRESETS[qualityKey];
 
-    const colA = hexToRgb(colors.lilac600, [0.49, 0.31, 0.56]);
+    // v6: ダーク背景前提の発光カラー (glow / lilac / light-lilac)
+    const colA = hexToRgb(colors.lilac600, [0.78, 0.60, 0.84]);
     const colB = hexToRgb(colors.lilac400, [0.73, 0.53, 0.78]);
-    const colC = hexToRgb(colors.cream,    [1.0, 0.97, 0.93]);
+    const colC = hexToRgb(colors.cream,    [0.90, 0.82, 0.93]);
 
     // ---- Renderer ----
     const renderer = new THREE.WebGLRenderer({
@@ -201,17 +218,19 @@ export default function initHeroWebGL(options = {}) {
     };
 
     const uniforms = {
-      uTime:       { value: 0 },
-      uScroll:     { value: 0 },
-      uSwirl:      { value: preset.swirl },
-      uSize:       { value: preset.size },
-      uPixelRatio: { value: dpr },
-      uMouse:      { value: new THREE.Vector3(0, 0, 0) },
-      uMouseForce: { value: 0 },
-      uColorA:     { value: new THREE.Color().fromArray(colA) },
-      uColorB:     { value: new THREE.Color().fromArray(colB) },
-      uColorC:     { value: new THREE.Color().fromArray(colC) },
-      uOpacity:    { value: 0 }, // フェードインで 0→1
+      uTime:          { value: 0 },
+      uScroll:        { value: 0 },
+      uSwirl:         { value: preset.swirl },
+      uSize:          { value: preset.size },
+      uPixelRatio:    { value: dpr },
+      uMouse:         { value: new THREE.Vector3(0, 0, 0) },
+      uMouseForce:    { value: 0 },
+      uMouseVel:      { value: new THREE.Vector3(0, 0, 0) },
+      uMouseVelForce: { value: 0 },
+      uColorA:        { value: new THREE.Color().fromArray(colA) },
+      uColorB:        { value: new THREE.Color().fromArray(colB) },
+      uColorC:        { value: new THREE.Color().fromArray(colC) },
+      uOpacity:       { value: 0 }, // フェードインで 0→1
     };
 
     // v5.1 Fix2: 合成モードはプリセット間で固定(Additive)。ダウングレード時に
@@ -293,11 +312,7 @@ export default function initHeroWebGL(options = {}) {
       return Math.min(1, Math.max(0, (window.scrollY - heroTop) / h));
     };
     const onScroll = () => { scrollProgress = computeScroll(); };
-    if (lenis && typeof lenis.on === 'function') {
-      lenis.on('scroll', onScroll);
-    } else {
-      window.addEventListener('scroll', onScroll, { passive: true });
-    }
+    window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
     // ---- 可視判定で描画停止 (FR-003 省電力) ----
@@ -360,6 +375,12 @@ export default function initHeroWebGL(options = {}) {
       uniforms.uTime.value = t;
       uniforms.uScroll.value += (scrollProgress - uniforms.uScroll.value) * 0.08;
       uniforms.uMouseForce.value += (mouseForceTarget - uniforms.uMouseForce.value) * 0.06;
+      // マウス速度の算出と uniforms 更新
+      const mouseVel = new THREE.Vector3().subVectors(mouseWorld, uniforms.uMouse.value);
+      const velLen = mouseVel.length();
+      uniforms.uMouseVel.value.lerp(mouseVel.multiplyScalar(0.4), 0.12);
+      uniforms.uMouseVelForce.value += (Math.min(velLen, 2.5) * 0.7 - uniforms.uMouseVelForce.value) * 0.08;
+
       uniforms.uMouse.value.lerp(mouseWorld, 0.1);
 
       // マウス追従の緩やかな回転(慣性)
@@ -453,8 +474,7 @@ export default function initHeroWebGL(options = {}) {
         if (pointerFine) window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('touchmove', onTouchMove);
         document.removeEventListener('visibilitychange', onVisibility);
-        if (lenis && typeof lenis.off === 'function') lenis.off('scroll', onScroll);
-        else window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('scroll', onScroll);
         if (io) io.disconnect();
         geometry?.dispose();
         material?.dispose();

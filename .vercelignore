@@ -1,0 +1,6 @@
+# デプロイ不要物 (REQ-dark-immersive-v6 FR-009)
+marketingskills/
+requirements/
+.claude/
+*.md
+.DS_Store

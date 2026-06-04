@@ -9,7 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>ライラック | 秋田のWeb制作・アプリ開発・SNS運用代行</title>
   <meta name="description" content="秋田の個人事業「ライラック」。飲食店・士業・サロン・地域団体などのWeb制作、アプリ開発、SNS運用代行を、地域に根ざした伴走型のパートナーとしてお手伝いします。" />
-  <meta name="theme-color" content="#b987c8" />
+  <meta name="theme-color" content="#0b0812" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://rairakku-hp.vercel.app/" />
 
@@ -25,23 +25,28 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Shippori+Mincho:wght@500;700;800&amp;family=Inter:wght@400;600;700;800&amp;display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Shippori+Mincho:wght@500;700;800&amp;family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Shippori+Mincho:wght@500;700;800&amp;family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet" /></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet" /></noscript>
 
   <!-- Critical CSS: minimum loader/brand visible before styles.css arrives -->
   <style>
-    :root{--c-cream:#fff8ec;--c-paper:#fdfcfe;--c-ink:#2a2333;--c-lilac-400:#b987c8;--c-lilac-600:#7d4f8e}
-    html,body{margin:0;background:var(--c-paper);color:var(--c-ink);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+    :root{color-scheme:dark}
+    html,body{margin:0;background:#0b0812;color:#f4eff7;font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
     body:not(.is-loaded){overflow:hidden}
-    .loader{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 40%,var(--c-cream) 0%,#f6eef9 60%,#ecdcf2 100%);display:grid;place-items:center;overflow:hidden;transition:opacity .6s ease,visibility .6s ease}
+    .loader{position:fixed;inset:0;z-index:9999;background:radial-gradient(90% 70% at 50% 38%,rgba(142,95,217,.18) 0%,transparent 62%),#0b0812;display:grid;place-items:center;overflow:hidden;transition:opacity .6s ease,visibility .6s ease}
     body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
-    .loader__brand{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(18px,2.4vw,24px);letter-spacing:.25em;color:var(--c-lilac-600);margin:0}
-    .loader__skip{position:absolute;top:16px;right:16px;background:rgba(255,248,236,.7);border:1px solid #e8e1ed;color:#5b5366;font-size:12px;letter-spacing:.08em;padding:6px 12px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
+    .loader__brand{font-size:clamp(20px,2.6vw,28px);font-weight:700;letter-spacing:.3em;text-indent:.3em;color:#e6d2ee;margin:0;text-align:center;text-shadow:0 0 24px rgba(199,154,214,.6)}
+    .loader__skip{position:absolute;top:16px;right:16px;background:rgba(199,154,214,.08);border:1px solid rgba(199,154,214,.16);color:#b3a8bf;font-size:12px;letter-spacing:.08em;padding:6px 14px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
     .skip-link{position:absolute;left:-9999px;top:auto}
   </style>
 
-  <!-- Inline revisit-skip + theme init (FOUC防止) -->
+  <!-- JS無効環境の救済: ローダーを出さず本文を表示 (BUG-003) -->
+  <noscript>
+    <style>.loader{display:none!important}body:not(.is-loaded){overflow:auto!important}</style>
+  </noscript>
+
+  <!-- Inline revisit-skip (FOUC防止) -->
   <script>
     (function(){
       try{
@@ -53,89 +58,24 @@
           document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('is-loaded')});
         }
       }catch(e){}
-      try{
-        var saved=localStorage.getItem('lilac-theme')||'auto';
-        var dark=saved==='dark'||(saved==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark?'dark':'light');
-        document.documentElement.setAttribute('data-theme-pref', saved);
-      }catch(e){}
     })();
   </script>
 
   <!-- v5: Three.js (ESM importmap) for Hero WebGL — 実行は body.is-loaded 後に動的 import -->
   <script type="importmap">
-  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" } }
   </script>
 
   <link rel="stylesheet" href="./styles.css" media="print" onload="this.media='all'" />
   <noscript><link rel="stylesheet" href="./styles.css" /></noscript>
 
-  <style>
-    /* === Legal links / consent checkbox (REQ-legal) ===
-       styles.css は触らない方針のため、ここに最小限のスタイルを記述。 */
-    .footer-legal {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px 10px;
-      margin: 6px 0 4px;
-      font-size: .85rem;
-    }
-    .footer-legal a {
-      color: var(--c-ink-soft);
-      text-decoration: none;
-      border-bottom: 1px dotted var(--c-lilac-300);
-      padding: 2px 0;
-    }
-    .footer-legal a:hover,
-    .footer-legal a:focus-visible {
-      color: var(--c-lilac-600);
-      border-bottom-color: var(--c-lilac-500);
-    }
-    .footer-legal > span { color: var(--c-lilac-300); }
-
-    .field--consent {
-      display: block;
-      margin: 8px 0 4px;
-      font-size: .92rem;
-      line-height: 1.7;
-    }
-    .field--consent > label {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      color: var(--c-ink);
-    }
-    .field--consent input[type="checkbox"] {
-      flex: 0 0 auto;
-      width: 18px;
-      height: 18px;
-      margin-top: 3px;
-      accent-color: var(--c-lilac-500);
-      cursor: pointer;
-    }
-    .field--consent a {
-      color: var(--c-lilac-600);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-    .field--consent a:hover,
-    .field--consent a:focus-visible { color: var(--c-lilac-700); }
-    .field--consent input[type="checkbox"]:focus-visible {
-      outline: 2px solid var(--c-lilac-500);
-      outline-offset: 2px;
-    }
-  </style>
-
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "/#business",
+    "@id": "https://rairakku-hp.vercel.app/#business",
     "name": "ライラック",
-    "url": "/",
+    "url": "https://rairakku-hp.vercel.app/",
     "description": "秋田の個人事業。サイト制作・アプリ開発・SNS運用代行を行う広告業。",
     "telephone": "000-0000-0000",
     "address": {
@@ -147,7 +87,7 @@
       "@type": "AdministrativeArea",
       "name": "秋田県"
     },
-    "priceRange": "Webサイト制作 10万円〜、アプリ開発 15万円〜、SNS運用代行 月3万円〜",
+    "priceRange": "¥¥",
     "foundingDate": "2026-04-01",
     "openingHoursSpecification": [
       {
@@ -162,12 +102,8 @@
 </head>
 <body>
 
-<!-- =================== 3D LOADER =================== -->
+<!-- =================== LOADER (軽量・1.2s) =================== -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
-  <div class="loader__perspective">
-    <canvas class="loader__canvas" id="loader-canvas" width="1280" height="720" aria-hidden="true"></canvas>
-  </div>
-  <img class="loader__fallback" src="./public/frame/frame_0096.jpg" alt="" aria-hidden="true" />
   <p class="loader__brand"><span>ライラック</span></p>
   <button type="button" class="loader__skip" id="loader-skip">スキップ</button>
 </div>
@@ -186,12 +122,6 @@
   <a href="#about" data-dot="about" aria-label="私たちについて"><span></span></a>
   <a href="#contact" data-dot="contact" aria-label="お問い合わせ"><span></span></a>
 </nav>
-
-<!-- v4: Custom cursor (PCのみ表示) -->
-<div class="cursor" id="cursor" aria-hidden="true">
-  <div class="cursor__dot"></div>
-  <div class="cursor__ring"><span class="cursor__label"></span></div>
-</div>
 
 <header class="site-header" id="top">
   <div class="container header-inner">
@@ -214,10 +144,6 @@
     </nav>
 
     <div class="header-actions">
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="ダークモードに切替" aria-pressed="false" title="テーマ切替">
-        <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.5" y1="4.5" x2="6.6" y2="6.6"/><line x1="17.4" y1="17.4" x2="19.5" y2="19.5"/><line x1="4.5" y1="19.5" x2="6.6" y2="17.4"/><line x1="17.4" y1="6.6" x2="19.5" y2="4.5"/></g></svg>
-        <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5Z"/></svg>
-      </button>
       <button type="button" class="motion-toggle" id="motion-toggle" aria-label="動きを停止する" aria-pressed="false" title="動きをオフにする">
         <svg class="motion-toggle__on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12c2-5 5-7 7-7s5 2 7 7c-2 5-5 7-7 7s-5-2-7-7Z"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
         <svg class="motion-toggle__off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M5 12c2-5 5-7 7-7 1.5 0 3 .6 4.4 1.8M19 12c-1 2.6-2.5 4.6-4 5.7"/></svg>
@@ -252,44 +178,18 @@
   </div>
 </div>
 
-<!-- =================== AMBIENT 3D FIELD =================== -->
-<div class="ambient-3d" id="ambient-3d" aria-hidden="true"></div>
-
-<!-- =================== CURSOR GLOW =================== -->
-<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
-
 <main id="main">
 
   <!-- =================== HERO =================== -->
-  <section class="hero hero--3d" aria-labelledby="hero-title" data-bg="cream">
-    <div class="hero__bg layer-3d" data-depth="-200" aria-hidden="true">
-      <picture>
-        <source srcset="./assets/hero.webp" type="image/webp" />
-        <img src="./assets/hero.png" alt="" class="hero__image" width="1920" height="1080" fetchpriority="high" decoding="async" />
-      </picture>
-      <div class="hero__overlay"></div>
-    </div>
-
-    <!-- v5: Hero WebGL particle field (Three.js). 装飾レイヤー / aria-hidden -->
+  <section class="hero" aria-labelledby="hero-title" data-bg="a">
+    <!-- v6: Hero WebGL particle field (Three.js) — ダーク背景上の主役 -->
     <canvas class="hero__webgl-canvas" id="hero-webgl" aria-hidden="true"></canvas>
 
-    <!-- Decorative ornaments (3D layered) -->
-    <div class="hero__ornaments layer-3d" aria-hidden="true">
-      <svg class="ornament ornament--petal" data-parallax="0.35" data-depth="-80" style="top:14%;left:6%;width:46px" viewBox="0 0 60 60"><g fill="currentColor"><circle cx="30" cy="14" r="9"/><circle cx="30" cy="46" r="9"/><circle cx="14" cy="30" r="9"/><circle cx="46" cy="30" r="9"/><circle cx="30" cy="30" r="6" fill="#fff"/></g></svg>
-      <svg class="ornament ornament--ring" data-parallax="0.5" data-depth="-120" style="top:22%;right:8%;width:64px" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/></svg>
-      <svg class="ornament ornament--drop" data-parallax="0.7" data-depth="40" style="top:60%;left:10%;width:28px" viewBox="0 0 30 40"><path fill="currentColor" d="M15 2C8 14 3 22 3 28a12 12 0 0 0 24 0c0-6-5-14-12-26Z"/></svg>
-      <svg class="ornament ornament--star" data-parallax="0.6" data-depth="20" style="top:18%;left:48%;width:24px" viewBox="0 0 30 30"><path fill="currentColor" d="M15 0l3.5 11.5L30 15l-11.5 3.5L15 30l-3.5-11.5L0 15l11.5-3.5z"/></svg>
-      <svg class="ornament ornament--wave" data-parallax="0.4" data-depth="-40" style="bottom:30%;right:14%;width:90px" viewBox="0 0 120 30"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 15 Q15 2 30 15 T58 15 T86 15 T118 15"/></svg>
-      <svg class="ornament ornament--tri" data-parallax="0.5" data-depth="60" style="top:48%;right:26%;width:34px" viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M20 4 36 34 4 34Z"/></svg>
-      <svg class="ornament ornament--leaf" data-parallax="0.55" data-depth="-60" style="bottom:18%;left:38%;width:40px" viewBox="0 0 50 50"><path fill="currentColor" d="M25 4C10 10 4 28 12 44 28 38 42 22 38 6 32 4 28 4 25 4Z"/><path fill="#fff" d="M16 36c6-8 14-16 22-24"/></svg>
-      <svg class="ornament ornament--dots" data-parallax="0.3" data-depth="-100" style="top:8%;right:34%;width:60px" viewBox="0 0 70 30"><g fill="currentColor"><circle cx="6" cy="6" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="38" cy="6" r="3"/><circle cx="54" cy="6" r="3"/><circle cx="14" cy="20" r="3"/><circle cx="30" cy="20" r="3"/><circle cx="46" cy="20" r="3"/><circle cx="62" cy="20" r="3"/></g></svg>
-    </div>
-
-    <div class="container hero__inner layer-3d" data-depth="40">
-      <p class="hero__eyebrow"><span class="hero__eyebrow-mark" aria-hidden="true"></span>秋田から、つながりを咲かせる。</p>
+    <div class="container hero__inner">
+      <p class="hero__eyebrow"><span class="hero__eyebrow-mark" aria-hidden="true"></span>Akita / Japan — Digital Partner</p>
 
       <h1 class="hero__title" id="hero-title">
-        <span class="hero__title-en text-3d" aria-hidden="true">
+        <span class="hero__title-en" aria-hidden="true">
           <span class="word">Bloom</span>
           <span class="word">your</span>
           <span class="word"><em>connection.</em></span>
@@ -310,7 +210,7 @@
       </ul>
 
       <div class="hero__ctas">
-        <a class="btn btn--primary" href="#contact" data-magnetic data-cursor-label="TAP">
+        <a class="btn btn--primary" href="#contact" data-magnetic>
           無料で相談する
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M9 5h10v10"/></svg>
         </a>
@@ -343,11 +243,11 @@
   </section>
 
   <!-- =================== SERVICES =================== -->
-  <section class="section services section--3d-flip" data-bg="lilac" id="services" aria-labelledby="services-title">
+  <section class="section services" data-bg="b" id="services" aria-labelledby="services-title">
     <div class="container">
       <header class="section__head section__head--left">
         <p class="section__eyebrow">— Services / 01</p>
-        <h2 class="section__title section__title--display text-3d" id="services-title">
+        <h2 class="section__title section__title--display" id="services-title">
           <span>わたしたちに</span>
           <span>できること。</span>
         </h2>
@@ -358,7 +258,7 @@
       </header>
 
       <ul class="service-grid service-grid--v2">
-        <li class="service-card service-card--v2 reveal-3d card-3d" data-accent="lilac">
+        <li class="service-card service-card--v2 reveal-3d" data-accent="lilac">
           <div class="service-card__head">
             <span class="service-card__num">01</span>
             <span class="service-card__tag">Web</span>
@@ -379,7 +279,7 @@
           </a>
         </li>
 
-        <li class="service-card service-card--v2 reveal-3d card-3d" data-accent="sky">
+        <li class="service-card service-card--v2 reveal-3d" data-accent="sky">
           <div class="service-card__head">
             <span class="service-card__num">02</span>
             <span class="service-card__tag">App</span>
@@ -400,7 +300,7 @@
           </a>
         </li>
 
-        <li class="service-card service-card--v2 reveal-3d card-3d" data-accent="petal">
+        <li class="service-card service-card--v2 reveal-3d" data-accent="petal">
           <div class="service-card__head">
             <span class="service-card__num">03</span>
             <span class="service-card__tag">SNS</span>
@@ -426,11 +326,11 @@
   </section>
 
   <!-- =================== WORKS =================== -->
-  <section class="section works" data-bg="deep" id="works" aria-labelledby="works-title">
+  <section class="section works" data-bg="c" id="works" aria-labelledby="works-title">
     <div class="container">
       <header class="section__head section__head--left">
         <p class="section__eyebrow">— Works / 02</p>
-        <h2 class="section__title section__title--display text-3d" id="works-title">
+        <h2 class="section__title section__title--display" id="works-title">
           <span>秋田から、</span>
           <span>こんなものを<br />つくっています。</span>
         </h2>
@@ -440,7 +340,7 @@
       </header>
 
       <ul class="work-grid work-grid--v2">
-        <li class="work-card work-card--v2 card-3d" data-tilt>
+        <li class="work-card work-card--v2 reveal-3d">
           <a class="work-card__link" href="/works/sample-akita-cafe">
             <figure class="work-card__thumb">
               <img src="./assets/works/sample-akita-cafe.svg" alt="秋田のカフェ向けコーポレートサイトの制作サンプル画面" width="800" height="450" loading="lazy" />
@@ -460,7 +360,7 @@
           </a>
         </li>
 
-        <li class="work-card work-card--v2 card-3d" data-tilt>
+        <li class="work-card work-card--v2 reveal-3d">
           <a class="work-card__link" href="/works/sample-local-event-app">
             <figure class="work-card__thumb">
               <img src="./assets/works/sample-local-event-app.svg" alt="地域イベント運営アプリの制作サンプル画面" width="800" height="450" loading="lazy" />
@@ -480,7 +380,7 @@
           </a>
         </li>
 
-        <li class="work-card work-card--v2 card-3d" data-tilt>
+        <li class="work-card work-card--v2 reveal-3d">
           <a class="work-card__link" href="/works/sample-akita-shigyou-sns">
             <figure class="work-card__thumb">
               <img src="./assets/works/sample-akita-shigyou-sns.svg" alt="秋田の士業のSNS運用の制作サンプル画面" width="800" height="450" loading="lazy" />
@@ -501,29 +401,19 @@
         </li>
       </ul>
 
-      <!-- Client marquee (category names, not fake logos) -->
-      <div class="client-marquee" aria-label="制作対象の業種例">
-        <p class="client-marquee__label">想定する制作対象</p>
-        <div class="marquee">
-          <div class="marquee__track marquee__track--alt">
-            <span>カフェ・飲食店</span><span class="marquee__dot">＋</span>
-            <span>士業オフィス</span><span class="marquee__dot">＋</span>
-            <span>地域イベント</span><span class="marquee__dot">＋</span>
-            <span>個人サロン</span><span class="marquee__dot">＋</span>
-            <span>農家・直売所</span><span class="marquee__dot">＋</span>
-            <span>クリニック</span><span class="marquee__dot">＋</span>
-            <span>建築・工務店</span><span class="marquee__dot">＋</span>
-            <span>NPO・地域団体</span><span class="marquee__dot">＋</span>
-            <span>カフェ・飲食店</span><span class="marquee__dot">＋</span>
-            <span>士業オフィス</span><span class="marquee__dot">＋</span>
-            <span>地域イベント</span><span class="marquee__dot">＋</span>
-            <span>個人サロン</span><span class="marquee__dot">＋</span>
-            <span>農家・直売所</span><span class="marquee__dot">＋</span>
-            <span>クリニック</span><span class="marquee__dot">＋</span>
-            <span>建築・工務店</span><span class="marquee__dot">＋</span>
-            <span>NPO・地域団体</span><span class="marquee__dot">＋</span>
-          </div>
-        </div>
+      <!-- 想定業種タグ（静的グリッド） -->
+      <div class="industry-tags" aria-label="制作対象の業種例">
+        <p class="industry-tags__label">想定する制作対象</p>
+        <ul>
+          <li>カフェ・飲食店</li>
+          <li>士業オフィス</li>
+          <li>地域イベント</li>
+          <li>個人サロン</li>
+          <li>農家・直売所</li>
+          <li>クリニック</li>
+          <li>建築・工務店</li>
+          <li>NPO・地域団体</li>
+        </ul>
       </div>
 
       <div class="capabilities" id="capabilities">
@@ -581,8 +471,8 @@
       </div>
 
       <div class="works__cta">
-        <a class="btn btn--primary" href="#contact" data-magnetic data-cursor-label="TALK">気になったら、まずは気軽に相談する</a>
-        <a class="btn btn--ghost" href="/works/" data-magnetic data-cursor-label="VIEW">実績一覧を見る</a>
+        <a class="btn btn--primary" href="#contact" data-magnetic>気になったら、まずは気軽に相談する</a>
+        <a class="btn btn--ghost" href="/works/" data-magnetic>実績一覧を見る</a>
         <p class="works__cta-note">相談だけでも大歓迎です。</p>
       </div>
     </div>
@@ -590,11 +480,11 @@
   </section>
 
   <!-- =================== PROCESS =================== -->
-  <section class="section process section--3d-flip" data-bg="sage" id="process" aria-labelledby="process-title">
+  <section class="section process" data-bg="b" id="process" aria-labelledby="process-title">
     <div class="container">
       <header class="section__head section__head--left">
         <p class="section__eyebrow">— Process / 03</p>
-        <h2 class="section__title section__title--display text-3d" id="process-title">
+        <h2 class="section__title section__title--display" id="process-title">
           <span>はじめての方も</span>
           <span>安心の4ステップ。</span>
         </h2>
@@ -630,11 +520,11 @@
   </section>
 
   <!-- =================== ABOUT =================== -->
-  <section class="section about section--3d-flip" data-bg="night" id="about" aria-labelledby="about-title">
+  <section class="section about" data-bg="a" id="about" aria-labelledby="about-title">
     <div class="container about__grid">
       <div class="about__copy">
         <p class="section__eyebrow">— About / 04</p>
-        <h2 class="section__title section__title--display text-3d" id="about-title">
+        <h2 class="section__title section__title--display" id="about-title">
           <span>秋田で、ちいさく、</span>
           <span>ていねいに。</span>
         </h2>
@@ -676,11 +566,11 @@
   </section>
 
   <!-- =================== CONTACT =================== -->
-  <section class="section contact section--3d-flip" data-bg="ink" id="contact" aria-labelledby="contact-title">
+  <section class="section contact" data-bg="a" id="contact" aria-labelledby="contact-title">
     <div class="container">
       <header class="section__head">
         <p class="section__eyebrow">— Contact / 05</p>
-        <h2 class="section__title section__title--display text-3d">
+        <h2 class="section__title section__title--display" id="contact-title">
           <span>まずは、</span>
           <span>話すところから。</span>
         </h2>
@@ -730,7 +620,7 @@
             送信する
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M9 5h10v10"/></svg>
           </button>
-          <p class="form-note">※ メール送信機能は準備中です。送信ボタンを押すとメールアプリが起動します。</p>
+          <p class="form-note">※ 送信ボタンを押すとメールアプリが起動します。起動しない場合は <a href="tel:000-0000-0000">000-0000-0000</a> までお電話ください。</p>
         </form>
       </div>
     </div>
@@ -776,9 +666,9 @@
       <div>
         <h4>Services</h4>
         <ul>
-          <li><a href="/services/web/" data-cursor-label="VIEW">Web制作</a></li>
-          <li><a href="/services/app/" data-cursor-label="VIEW">アプリ開発</a></li>
-          <li><a href="/services/sns/" data-cursor-label="VIEW">SNS運用代行</a></li>
+          <li><a href="/services/web/">Web制作</a></li>
+          <li><a href="/services/app/">アプリ開発</a></li>
+          <li><a href="/services/sns/">SNS運用代行</a></li>
         </ul>
       </div>
 
@@ -796,8 +686,8 @@
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a href="tel:000-0000-0000" data-cursor-label="CALL">000-0000-0000</a></li>
-          <li><a href="/#contact" data-cursor-label="TALK">お問い合わせフォーム</a></li>
+          <li><a href="tel:000-0000-0000">000-0000-0000</a></li>
+          <li><a href="/#contact">お問い合わせフォーム</a></li>
         </ul>
       </div>
     </div>

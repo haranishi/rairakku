@@ -9,7 +9,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>お知らせ | ライラック</title>
   <meta name="description" content="ライラックからの最新のお知らせ。設立・サービス開始・営業時間変更などの重要なお知らせを掲載します。" />
-  <meta name="theme-color" content="#b987c8" />
+  <meta name="theme-color" content="#0b0812" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://rairakku-hp.vercel.app/news/" />
 
@@ -22,7 +22,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&family=Shippori+Mincho:wght@500;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="../styles.css" />
 
@@ -55,8 +55,6 @@
     .page-wrap { padding-top: clamp(40px, 6vw, 80px); padding-bottom: clamp(72px, 10vw, 120px); }
     .breadcrumb { font-size: .85rem; color: var(--c-ink-soft); margin-bottom: 24px; }
     .breadcrumb ol { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .breadcrumb li::after { content: "›"; margin-left: 6px; color: var(--c-lilac-300); }
-    .breadcrumb li:last-child::after { content: ""; }
     .breadcrumb a { color: var(--c-lilac-600); }
     .breadcrumb a:hover { text-decoration: underline; }
 
@@ -81,7 +79,7 @@
       gap: 16px;
       align-items: center;
       padding: 20px 24px;
-      background: #fff;
+      background: var(--surface, rgba(185,135,200,.06));
       border: 1px solid var(--c-line);
       border-radius: var(--radius);
       transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
@@ -103,7 +101,7 @@
       text-align: center;
       width: max-content;
     }
-    .news-item__cat--important { background: #fce0e0; color: #9b3232; }
+    .news-item__cat--important { background: rgba(217,107,107,.18); color: #e8a0a0; }
     .news-item__cat--event { background: #e5dcf2; color: #5a3868; }
     .news-item__cat--update { background: #dceaf5; color: #2f5680; }
     .news-item__title {
