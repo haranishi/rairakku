@@ -4,8 +4,9 @@
 // =========================================================
 
 // ---------------------------------------------------------
-// 0. Loader (軽量テキスト演出 / 1.2s)
+// 0. Loader (ブランド演出 + 3Dサイト出現 / 約3s)
 //    - 再訪(7日) / ?skip-loader / bot は即終了
+//    - ?show-loader で再訪時も確認用に表示
 //    - スキップボタン / Esc で即終了、保険タイマーあり
 // ---------------------------------------------------------
 (() => {
@@ -14,45 +15,73 @@
 
   const skipBtn = document.getElementById('loader-skip');
 
-  const DURATION_MS   = 1200;
-  const FAILSAFE_MS   = 4000;
+  const DURATION_MS   = 2100;
+  const EXIT_MS       = 1320;
+  const FAILSAFE_MS   = 5200;
   const STORAGE_KEY   = 'lilac-loader-shown';
   const REVISIT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const url = new URL(window.location.href);
   const forceSkip = url.searchParams.has('skip-loader') || /bot|crawler|spider|crawling/i.test(navigator.userAgent || '');
+  const forceShow = url.searchParams.has('show-loader');
 
   let finished = false;
-  const finish = () => {
+  const markHeroVisible = () => {
+    const hero = document.querySelector('.hero');
+    if (hero) hero.classList.add('is-visible');
+  };
+  const activateArrivalMotion = (delay = 0) => {
+    if (prefersReduced) return;
+    setTimeout(() => document.body.classList.add('is-site-arrived'), delay);
+  };
+
+  const finish = (animateExit = true) => {
     if (finished) return;
     finished = true;
-    document.body.classList.add('is-loaded');
     try { localStorage.setItem(STORAGE_KEY, String(Date.now())); } catch (_) {}
-    setTimeout(() => loader.remove(), 700);
+
+    if (!animateExit || prefersReduced) {
+      document.body.classList.add('is-loaded');
+      markHeroVisible();
+      activateArrivalMotion(140);
+      loader.remove();
+      return;
+    }
+
+    document.body.classList.add('is-loader-leaving', 'is-site-arriving');
+    setTimeout(() => {
+      document.body.classList.add('is-loaded');
+      markHeroVisible();
+      activateArrivalMotion(1900);
+      setTimeout(() => loader.remove(), 560);
+      setTimeout(() => {
+        document.body.classList.remove('is-loader-leaving', 'is-site-arriving');
+      }, 2700);
+    }, EXIT_MS);
   };
 
   // 再訪 / 強制スキップ / reduced-motion は即終了
   try {
     const last = parseInt(localStorage.getItem(STORAGE_KEY) || '0', 10);
-    if (forceSkip || prefersReduced || (last && (Date.now() - last < REVISIT_TTL_MS))) {
-      finish();
+    if (forceSkip || prefersReduced || (!forceShow && last && (Date.now() - last < REVISIT_TTL_MS))) {
+      finish(false);
       return;
     }
   } catch (_) {
-    if (forceSkip || prefersReduced) { finish(); return; }
+    if (forceSkip || prefersReduced) { finish(false); return; }
   }
 
   const failsafe = setTimeout(finish, FAILSAFE_MS);
 
   if (skipBtn) {
-    skipBtn.addEventListener('click', () => { clearTimeout(failsafe); finish(); });
+    skipBtn.addEventListener('click', () => { clearTimeout(failsafe); finish(false); });
   }
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !finished) { clearTimeout(failsafe); finish(); }
+    if (e.key === 'Escape' && !finished) { clearTimeout(failsafe); finish(false); }
   }, { once: true });
 
-  setTimeout(() => { clearTimeout(failsafe); finish(); }, DURATION_MS);
+  setTimeout(() => { clearTimeout(failsafe); finish(true); }, DURATION_MS);
 })();
 
 // ---------------------------------------------------------
@@ -375,9 +404,12 @@ ${message}
   const dots = document.querySelectorAll('#section-dots a[data-dot]');
   if (!bar && !dots.length) return;
 
-  const sections = ['main', 'services', 'works', 'process', 'about', 'contact']
+  const sections = ['main', 'works', 'services', 'process', 'about', 'contact']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
+
+  // v8 FR-005: セクション境界の光帯をスクロールで横移動させる
+  const bandStatic = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let pending = false;
   const update = () => {
@@ -385,11 +417,20 @@ ${message}
     const p = h > 0 ? window.scrollY / h : 0;
     if (bar) bar.style.width = `${Math.max(0, Math.min(1, p)) * 100}%`;
 
+    if (!bandStatic && document.body.getAttribute('data-motion') !== 'off') {
+      const cp = Math.max(0, Math.min(1, p));
+      document.body.style.setProperty('--band-pos', `${Math.round(cp * 100)}%`);
+      // v9 FR-005: 巨大アウトラインタイポをスクロールと逆方向に流す
+      document.body.style.setProperty('--giant-shift', `${((0.5 - cp) * 12).toFixed(2)}%`);
+    }
+
     if (dots.length && sections.length) {
       const mid = window.scrollY + window.innerHeight * 0.4;
       let active = sections[0];
       for (const s of sections) {
-        if (s.offsetTop <= mid) active = s;
+        // .sheet(position:relative)内でも正しい絶対位置で判定する
+        const top = s.getBoundingClientRect().top + window.scrollY;
+        if (top <= mid) active = s;
       }
       const activeId = active?.id;
       dots.forEach((d) => {
@@ -428,7 +469,8 @@ ${message}
     const mid = window.scrollY + window.innerHeight * 0.45;
     let current = sections[0];
     sections.forEach((sec) => {
-      if (sec.offsetTop <= mid) current = sec;
+      const top = sec.getBoundingClientRect().top + window.scrollY;
+      if (top <= mid) current = sec;
     });
     set(current.getAttribute('data-bg'));
     pending = false;
@@ -441,6 +483,42 @@ ${message}
   }, { passive: true });
   window.addEventListener('load', update);
   update();
+})();
+
+// ---------------------------------------------------------
+// 8b. Stats band count-up (FR-005 / v7)
+// ---------------------------------------------------------
+(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!('IntersectionObserver' in window)) return;
+
+  const counters = document.querySelectorAll('.stats-band [data-count]');
+  if (!counters.length) return;
+
+  const animate = (el) => {
+    const target = parseInt(el.getAttribute('data-count'), 10);
+    if (!Number.isFinite(target)) return;
+    const dur = 900;
+    const start = performance.now();
+    const tick = (t) => {
+      if (document.body.getAttribute('data-motion') === 'off') { el.textContent = String(target); return; }
+      const p = Math.min(1, (t - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      animate(entry.target);
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.6 });
+
+  counters.forEach((el) => io.observe(el));
 })();
 
 // ---------------------------------------------------------
@@ -537,6 +615,7 @@ ${message}
             lilac400: cssVar('--c-lilac-400', '#b987c8'),
             lilac600: cssVar('--lilac-glow', '#c79ad6'),
             cream: cssVar('--c-lilac-700', '#e6d2ee'),
+            sky: cssVar('--c-accent-sky', '#7fa9d9'), // v8 FR-008: 3色系(ブルー層)
           },
         });
         window.__lilacWebGL = handle;
@@ -577,4 +656,214 @@ ${message}
     }
   });
   motionObserver.observe(document.body, { attributes: true, attributeFilter: ['data-motion'] });
+})();
+
+// =========================================================
+// 12. Works カードの pointer tilt (v8 FR-004)
+//   - pointer:fine かつ 901px 以上のみ。±6deg 以内。
+//   - motion-off 中は反応しない。leave で CSS hover に返す。
+// =========================================================
+(() => {
+  const m = window.__lilacMotion;
+  if (m?.state?.reduced || !m?.state?.fine) return;
+  if (!window.matchMedia('(min-width: 901px)').matches) return;
+
+  const MAX_DEG = 6;
+
+  document.querySelectorAll('.we-item').forEach((item) => {
+    const card = item.querySelector('.we-card');
+    if (!card) return;
+
+    let rect = null;
+    let raf = null;
+
+    const onEnter = () => {
+      if (m.isOff()) return;
+      rect = item.getBoundingClientRect();
+      card.style.transition = 'transform .18s ease-out, box-shadow .4s var(--ease-out-quart), border-color .3s ease';
+    };
+
+    const onMove = (e) => {
+      if (!rect || m.isOff()) return;
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;  // -0.5..0.5
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      const ry = Math.max(-MAX_DEG, Math.min(MAX_DEG, nx * MAX_DEG * 2));
+      const rx = Math.max(-MAX_DEG, Math.min(MAX_DEG, -ny * MAX_DEG * 2));
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        card.style.transform = `perspective(900px) translateY(-8px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      });
+    };
+
+    const onLeave = () => {
+      if (raf) cancelAnimationFrame(raf);
+      rect = null;
+      card.style.transform = '';
+      card.style.transition = '';
+    };
+
+    item.addEventListener('pointerenter', onEnter);
+    item.addEventListener('pointermove', onMove);
+    item.addEventListener('pointerleave', onLeave);
+  });
+})();
+
+// =========================================================
+// 13. カーソル追従ライト (v8 FR-007) ＋ カスタムカーソル (v9 FR-003)
+//   - pointer:fine かつ 901px 以上のみ生成 (タッチ端末では作らない)
+//   - rAF 1本で light / dot / ring をまとめて補間 (v9 NFR)
+//   - ライトは Hero / Works 周辺でのみ点灯。
+//   - ring はリンクで拡大、Works カードで「View」、入力欄でネイティブ復帰。
+//   - motion-off でカーソル/ライトとも完全停止 (ネイティブへ戻す)。
+// =========================================================
+(() => {
+  const m = window.__lilacMotion;
+  if (m?.state?.reduced || !m?.state?.fine) return;
+  if (!window.matchMedia('(min-width: 901px)').matches) return;
+
+  const hero = document.querySelector('.hero');
+  const works = document.getElementById('works');
+  if (!hero) return;
+
+  const light = document.createElement('div');
+  light.className = 'motion-light';
+  light.setAttribute('aria-hidden', 'true');
+
+  const dot = document.createElement('div');
+  dot.className = 'cursor-dot';
+  dot.setAttribute('aria-hidden', 'true');
+
+  const ring = document.createElement('div');
+  ring.className = 'cursor-ring';
+  ring.setAttribute('aria-hidden', 'true');
+  const ringLabel = document.createElement('span');
+  ringLabel.className = 'cursor-ring__label';
+  ringLabel.textContent = 'View';
+  ring.appendChild(ringLabel);
+
+  document.body.append(light, dot, ring);
+
+  const setCustomCursor = (on) => {
+    if (on) document.body.setAttribute('data-cursor', 'custom');
+    else document.body.removeAttribute('data-cursor');
+  };
+  setCustomCursor(!m.isOff());
+
+  // ゾーンのドキュメント座標は resize / load 時のみ計測 (リフロー排除)
+  const zones = [];
+  const measure = () => {
+    zones.length = 0;
+    [hero, works].filter(Boolean).forEach((el) => {
+      const r = el.getBoundingClientRect();
+      zones.push({ top: r.top + window.scrollY, bottom: r.bottom + window.scrollY });
+    });
+  };
+  measure();
+  window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('load', measure);
+
+  let tx = -600, ty = -600;       // pointer 実座標
+  let lx = -600, ly = -600;       // light (ゆっくり)
+  let rx = -600, ry = -600;       // ring (少し遅れて)
+  let active = false;
+  let boost = false;
+  let rafId = 0;
+  let running = false;
+
+  const loop = () => {
+    lx += (tx - lx) * 0.14;
+    ly += (ty - ly) * 0.14;
+    rx += (tx - rx) * 0.22;
+    ry += (ty - ry) * 0.22;
+    light.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0) scale(${boost ? 1.18 : 1})`;
+    dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+    ring.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+    const settled = Math.abs(tx - lx) < 0.4 && Math.abs(ty - ly) < 0.4 && Math.abs(tx - rx) < 0.4;
+    if (!active && settled) { running = false; return; }
+    rafId = requestAnimationFrame(loop);
+  };
+  const ensureLoop = () => {
+    if (running) return;
+    running = true;
+    rafId = requestAnimationFrame(loop);
+  };
+
+  const setActive = (on) => {
+    if (active === on) return;
+    active = on;
+    light.classList.toggle('is-on', on);
+  };
+
+  document.addEventListener('pointermove', (e) => {
+    if (m.isOff()) { setActive(false); return; }
+    tx = e.clientX;
+    ty = e.clientY;
+    const docY = window.scrollY + e.clientY;
+    setActive(zones.some((z) => docY >= z.top && docY <= z.bottom));
+    ensureLoop();
+  }, { passive: true });
+
+  // ホバー状態の振り分け: 入力欄 → ネイティブ / カード → View / リンク類 → 拡大
+  document.addEventListener('pointerover', (e) => {
+    if (!(e.target instanceof Element)) return;
+    const t = e.target;
+
+    if (t.closest('input, textarea, select')) {
+      setCustomCursor(false); // ネイティブ I ビームへ
+      ring.classList.remove('is-hover', 'is-view');
+      return;
+    }
+    if (!m.isOff()) setCustomCursor(true);
+
+    const onCard = !!t.closest('.we-item');
+    const onLink = !onCard && !!t.closest('a, button, [data-magnetic]');
+    ring.classList.toggle('is-view', onCard);
+    ring.classList.toggle('is-hover', onLink);
+
+    boost = onCard || onLink;
+    light.classList.toggle('is-boost', boost);
+  }, { passive: true });
+
+  document.documentElement.addEventListener('pointerleave', () => {
+    setActive(false);
+    setCustomCursor(false);
+  });
+  document.documentElement.addEventListener('pointerenter', () => {
+    if (!m.isOff()) setCustomCursor(true);
+  });
+
+  // motion-off と連動 (カーソルもネイティブへ戻す)
+  new MutationObserver(() => {
+    const off = m.isOff();
+    if (off) setActive(false);
+    setCustomCursor(!off);
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-motion'] });
+})();
+
+// =========================================================
+// 14. ライブスクロールサムネのタッチ自動再生 (v9 FR-001)
+//   - pointer:coarse のみ。カードが6割見えたら1回だけ再生→上端へ復帰。
+// =========================================================
+(() => {
+  if (!window.matchMedia('(pointer: coarse)').matches) return;
+  if (window.__lilacMotion?.state?.reduced) return;
+  if (!('IntersectionObserver' in window)) return;
+
+  const items = Array.from(document.querySelectorAll('.we-item'))
+    .filter((item) => item.querySelector('.we-card__live'));
+  if (!items.length) return;
+
+  const PLAY_MS = 7400;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      if (document.body.getAttribute('data-motion') === 'off') return;
+      const item = entry.target;
+      item.classList.add('is-live-playing');
+      setTimeout(() => item.classList.remove('is-live-playing'), PLAY_MS);
+      io.unobserve(item);
+    });
+  }, { threshold: 0.6 });
+
+  items.forEach((item) => io.observe(item));
 })();

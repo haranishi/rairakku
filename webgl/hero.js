@@ -42,9 +42,11 @@ const VERT = /* glsl */ `
 
   attribute float aRand;
   attribute float aScale;
+  attribute float aLayer;   // v8 FR-008: 0=花弁層(自転) / 1=紙片・光線層(奥へ流れる)
 
   varying float vColorMix;
   varying float vAlpha;
+  varying float vLayer;
 
   // 重層的な疑似ノイズ(三角関数フロー場)。GPU負荷が低く全機種で安定。
   vec3 flow(vec3 p, float t) {
@@ -66,13 +68,18 @@ const VERT = /* glsl */ `
     // --- 漂い (時間ベース) ---
     float t = uTime * 0.22 + aRand * 6.2831853;
     vec3 f = flow(pos * 0.45, t);
-    pos += f * (0.22 + aRand * 0.18) * uSwirl;
+    // v8: 紙片・光線層は揺らぎを抑え、直線的に流れる印象にする
+    pos += f * (0.22 + aRand * 0.18) * uSwirl * mix(1.0, 0.55, aLayer);
 
-    // ゆるい自転(中心まわりの立体的な螺旋)
-    float ang = uTime * 0.035 * (0.5 + aRand * 0.8);
+    // ゆるい自転(中心まわりの立体的な螺旋) — v8: 層で自転速度を分ける
+    float ang = uTime * 0.035 * (0.5 + aRand * 0.8) * mix(1.0, 0.4, aLayer);
     float s = sin(ang), co = cos(ang);
     pos.xz = mat2(co, -s, s, co) * pos.xz;
     pos.xy = mat2(co, -s, s, co) * pos.xy * 0.98;
+
+    // v8: 紙片層は奥行き方向へゆっくり往復しながら流れる
+    pos.z += aLayer * (sin(uTime * 0.16 + aRand * 6.2831853) * 1.6 - 0.4);
+    pos.y += aLayer * sin(uTime * 0.12 + aRand * 4.0) * 0.5;
 
     // --- スクロール拡散 ---
     float disp = uScroll * uScroll;
@@ -96,8 +103,9 @@ const VERT = /* glsl */ `
 
     // 色は半径と乱数で lilac600 → lilac400 → cream へ(ライラック寄りにバイアス)
     vColorMix = clamp((length(position) / 3.8 + aRand * 0.3) * 0.85, 0.0, 1.0);
-    // スクロール・反発で発光感を上げ、拡散で徐々にフェード
-    vAlpha = (0.52 + push * 0.65 + wind * 0.4) * (1.0 - disp * 0.9);
+    vLayer = aLayer;
+    // スクロール・反発で発光感を上げ、拡散で徐々にフェード(紙片層はわずかに控えめ)
+    vAlpha = (0.52 + push * 0.65 + wind * 0.4) * (1.0 - disp * 0.9) * mix(1.0, 0.8, aLayer);
 
     gl_PointSize = uSize * aScale * uPixelRatio * (1.0 / -mv.z);
     gl_Position = projectionMatrix * mv;
@@ -110,10 +118,12 @@ const FRAG = /* glsl */ `
   uniform vec3 uColorA; // lilac600 (deep)
   uniform vec3 uColorB; // lilac400 (mid)
   uniform vec3 uColorC; // cream    (light)
+  uniform vec3 uColorD; // sky      (v8: 紙片・光線層のブルー)
   uniform float uOpacity;
 
   varying float vColorMix;
   varying float vAlpha;
+  varying float vLayer;
 
   void main() {
     // ソフトな円形ポイント
@@ -126,6 +136,9 @@ const FRAG = /* glsl */ `
     vec3 col = vColorMix < 0.5
       ? mix(uColorA, uColorB, vColorMix * 2.0)
       : mix(uColorB, uColorC, (vColorMix - 0.5) * 2.0);
+
+    // v8: 紙片・光線層はブルー寄りに寄せて3色系にする
+    col = mix(col, uColorD, vLayer * 0.72);
 
     // 中心ほど明るいコア(光のフレアのような高輝度発光を追加)
     float glow = pow(soft, 4.0) * 0.5 + pow(soft, 1.5) * 0.15;
@@ -166,6 +179,7 @@ export default function initHeroWebGL(options = {}) {
     const colA = hexToRgb(colors.lilac600, [0.78, 0.60, 0.84]);
     const colB = hexToRgb(colors.lilac400, [0.73, 0.53, 0.78]);
     const colC = hexToRgb(colors.cream,    [0.90, 0.82, 0.93]);
+    const colD = hexToRgb(colors.sky,      [0.50, 0.66, 0.85]); // v8: ブルー層
 
     // ---- Renderer ----
     const renderer = new THREE.WebGLRenderer({
@@ -192,6 +206,7 @@ export default function initHeroWebGL(options = {}) {
       const positions = new Float32Array(count * 3);
       const rand = new Float32Array(count);
       const scale = new Float32Array(count);
+      const layer = new Float32Array(count);
       for (let i = 0; i < count; i++) {
         // 球面上に分布させ、花弁状にラジアル変調
         const u = Math.random();
@@ -208,12 +223,18 @@ export default function initHeroWebGL(options = {}) {
         positions[i * 3 + 1] = sy * radius;
         positions[i * 3 + 2] = sz * radius;
         rand[i] = Math.random();
-        scale[i] = 0.4 + Math.random() * Math.random() * 1.5; // 一部だけ大粒(上限抑制)
+        // v8 FR-008: 約22%を「紙片・光線層」に割り当て、層でサイズ傾向も変える
+        const isStreak = Math.random() < 0.22;
+        layer[i] = isStreak ? 1 : 0;
+        scale[i] = isStreak
+          ? 0.3 + Math.random() * 0.9                  // 紙片層: 細かい光
+          : 0.4 + Math.random() * Math.random() * 1.5; // 花弁層: 一部だけ大粒(上限抑制)
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       g.setAttribute('aRand', new THREE.BufferAttribute(rand, 1));
       g.setAttribute('aScale', new THREE.BufferAttribute(scale, 1));
+      g.setAttribute('aLayer', new THREE.BufferAttribute(layer, 1));
       return g;
     };
 
@@ -230,6 +251,7 @@ export default function initHeroWebGL(options = {}) {
       uColorA:        { value: new THREE.Color().fromArray(colA) },
       uColorB:        { value: new THREE.Color().fromArray(colB) },
       uColorC:        { value: new THREE.Color().fromArray(colC) },
+      uColorD:        { value: new THREE.Color().fromArray(colD) },
       uOpacity:       { value: 0 }, // フェードインで 0→1
     };
 

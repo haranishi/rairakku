@@ -101,8 +101,9 @@
     .back-link::before { content: "← "; }
     .back-link:hover { text-decoration: underline; }
   </style>
+  <script>/* v9 FR-006: motion-off 保存ユーザーは View Transitions を無効化 */try{if(localStorage.getItem('lilac-motion')==='off')document.documentElement.setAttribute('data-vt','off')}catch(e){}</script>
 </head>
-<body class="is-loaded">
+<body class="is-loaded page-light">
 
 <a class="skip-link" href="#main">本文へスキップ</a>
 
@@ -171,7 +172,7 @@
 
         <p>地域の小さな事業者の皆さまのお役に立てるよう、一件ずつ丁寧にお話を伺ってまいります。どうぞよろしくお願いいたします。</p>
 
-        <p style="text-align: right; color: var(--c-ink-soft);">ライラック</p>
+        <p class="news-signature">ライラック</p>
       </div>
     </article>
 
@@ -181,7 +182,7 @@
       <a href="../../index.html#contact" class="btn btn--primary">相談してみる</a>
     </section>
 
-    <div style="max-width: 760px; margin: 0 auto;">
+    <div class="news-back-wrap">
       <a href="../index.html" class="back-link">お知らせ一覧へ戻る</a>
     </div>
 
