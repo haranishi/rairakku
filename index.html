@@ -1,825 +1,395 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" type="image/png" href="/assets/logo.png" />
-  <link rel="apple-touch-icon" href="/assets/logo.png" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lilac｜届くWebを、作品で語る。 — 秋田のWeb制作（Lilac／ライラック）</title>
+<meta name="description" content="秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリ・業務システム・自動化まで、企画から実装・運用まで一人で一気通貫。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+<!-- Loading screen: inline critical CSS — instant paint + CSS-only safety fade (must precede styles.css) -->
+<style>
+.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(46% 50% at 82% 20%,rgba(173,143,198,.16),transparent 60%),radial-gradient(40% 44% at 90% 8%,rgba(200,169,106,.16),transparent 60%),#faf8f4;transition:opacity .6s ease,visibility .6s ease;animation:loader-safety .6s ease 3.8s forwards}
+body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes loader-safety{to{opacity:0;visibility:hidden;pointer-events:none}}
+html.loading,body.loading{overflow:hidden}
+.loader__emblem{width:120px;height:auto}
+</style>
+<link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ライラック | 秋田のWeb制作・アプリ開発・SNS運用代行</title>
-  <meta name="description" content="秋田の個人事業「ライラック」。飲食店・士業・サロン・地域団体などのWeb制作、アプリ開発、SNS運用代行を、地域に根ざした伴走型のパートナーとしてお手伝いします。" />
-  <meta name="theme-color" content="#b987c8" />
-  <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="https://rairakku-hp.vercel.app/" />
-
+  <meta name="theme-color" content="#16181a" />
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <link rel="canonical" href="https://rairakku.vercel.app/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="ライラック | 秋田のWeb制作・アプリ開発・SNS運用代行" />
-  <meta property="og:description" content="秋田の個人事業「ライラック」。飲食店・士業・サロン・地域団体などのWeb制作、アプリ開発、SNS運用代行を地域密着で支えます。" />
-  <meta property="og:locale" content="ja_JP" />
-  <meta property="og:url" content="https://rairakku-hp.vercel.app/" />
-  <meta property="og:image" content="https://rairakku-hp.vercel.app/assets/og.jpg" />
+  <meta property="og:site_name" content="Lilac（ライラック）" />
+  <meta property="og:title" content="Lilac｜届くWebを、作品で語る。 — 秋田のWeb制作（Lilac／ライラック）" />
+  <meta property="og:description" content="秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリ・業務システム・自動化まで、企画から実装・運用まで一人で一気通貫。" />
+  <meta property="og:url" content="https://rairakku.vercel.app/" />
+  <meta property="og:image" content="https://rairakku.vercel.app/assets/og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="ja_JP" />
   <meta name="twitter:card" content="summary_large_image" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Shippori+Mincho:wght@500;700;800&amp;family=Inter:wght@400;600;700;800&amp;display=swap" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Shippori+Mincho:wght@500;700;800&amp;family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;family=Shippori+Mincho:wght@500;700;800&amp;family=Inter:wght@400;600;700;800&amp;display=swap" rel="stylesheet" /></noscript>
-
-  <!-- Critical CSS: minimum loader/brand visible before styles.css arrives -->
-  <style>
-    :root{--c-cream:#fff8ec;--c-paper:#fdfcfe;--c-ink:#2a2333;--c-lilac-400:#b987c8;--c-lilac-600:#7d4f8e}
-    html,body{margin:0;background:var(--c-paper);color:var(--c-ink);font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
-    body:not(.is-loaded){overflow:hidden}
-    .loader{position:fixed;inset:0;z-index:9999;background:radial-gradient(120% 80% at 50% 40%,var(--c-cream) 0%,#f6eef9 60%,#ecdcf2 100%);display:grid;place-items:center;overflow:hidden;transition:opacity .6s ease,visibility .6s ease}
-    body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
-    .loader__brand{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font-family:"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(18px,2.4vw,24px);letter-spacing:.25em;color:var(--c-lilac-600);margin:0}
-    .loader__skip{position:absolute;top:16px;right:16px;background:rgba(255,248,236,.7);border:1px solid #e8e1ed;color:#5b5366;font-size:12px;letter-spacing:.08em;padding:6px 12px;border-radius:999px;cursor:pointer;backdrop-filter:blur(6px)}
-    .skip-link{position:absolute;left:-9999px;top:auto}
-  </style>
-
-  <!-- Inline revisit-skip + theme init (FOUC防止) -->
-  <script>
-    (function(){
-      try{
-        var u=new URL(location.href);
-        var force=u.searchParams.has('skip-loader')||/bot|crawler|spider|crawling/i.test(navigator.userAgent||'');
-        var last=parseInt(localStorage.getItem('lilac-loader-shown')||'0',10);
-        if(force||(last && (Date.now()-last < 7*24*60*60*1000))){
-          document.documentElement.classList.add('is-revisit');
-          document.addEventListener('DOMContentLoaded',function(){document.body.classList.add('is-loaded')});
-        }
-      }catch(e){}
-      try{
-        var saved=localStorage.getItem('lilac-theme')||'auto';
-        var dark=saved==='dark'||(saved==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-        document.documentElement.setAttribute('data-theme', dark?'dark':'light');
-        document.documentElement.setAttribute('data-theme-pref', saved);
-      }catch(e){}
-    })();
-  </script>
-
-  <!-- v5: Three.js (ESM importmap) for Hero WebGL — 実行は body.is-loaded 後に動的 import -->
-  <script type="importmap">
-  { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
-  </script>
-
-  <link rel="stylesheet" href="./styles.css" media="print" onload="this.media='all'" />
-  <noscript><link rel="stylesheet" href="./styles.css" /></noscript>
-
-  <style>
-    /* === Legal links / consent checkbox (REQ-legal) ===
-       styles.css は触らない方針のため、ここに最小限のスタイルを記述。 */
-    .footer-legal {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px 10px;
-      margin: 6px 0 4px;
-      font-size: .85rem;
-    }
-    .footer-legal a {
-      color: var(--c-ink-soft);
-      text-decoration: none;
-      border-bottom: 1px dotted var(--c-lilac-300);
-      padding: 2px 0;
-    }
-    .footer-legal a:hover,
-    .footer-legal a:focus-visible {
-      color: var(--c-lilac-600);
-      border-bottom-color: var(--c-lilac-500);
-    }
-    .footer-legal > span { color: var(--c-lilac-300); }
-
-    .field--consent {
-      display: block;
-      margin: 8px 0 4px;
-      font-size: .92rem;
-      line-height: 1.7;
-    }
-    .field--consent > label {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      cursor: pointer;
-      color: var(--c-ink);
-    }
-    .field--consent input[type="checkbox"] {
-      flex: 0 0 auto;
-      width: 18px;
-      height: 18px;
-      margin-top: 3px;
-      accent-color: var(--c-lilac-500);
-      cursor: pointer;
-    }
-    .field--consent a {
-      color: var(--c-lilac-600);
-      text-decoration: underline;
-      text-underline-offset: 2px;
-    }
-    .field--consent a:hover,
-    .field--consent a:focus-visible { color: var(--c-lilac-700); }
-    .field--consent input[type="checkbox"]:focus-visible {
-      outline: 2px solid var(--c-lilac-500);
-      outline-offset: 2px;
-    }
-  </style>
-
-  <!-- Vercel Web Analytics -->
-  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
-
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": "/#business",
-    "name": "ライラック",
-    "url": "/",
-    "description": "秋田の個人事業。サイト制作・アプリ開発・SNS運用代行を行う広告業。",
-    "telephone": "000-0000-0000",
-    "address": {
-      "@type": "PostalAddress",
-      "addressRegion": "秋田県",
-      "addressCountry": "JP"
-    },
-    "areaServed": {
-      "@type": "AdministrativeArea",
-      "name": "秋田県"
-    },
-    "priceRange": "Webサイト制作 10万円〜、アプリ開発 15万円〜、SNS運用代行 月3万円〜",
-    "foundingDate": "2026-04-01",
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        "opens": "10:00",
-        "closes": "18:00"
-      }
-    ]
-  }
-  </script>
+  <meta name="twitter:title" content="Lilac｜届くWebを、作品で語る。 — 秋田のWeb制作（Lilac／ライラック）" />
+  <meta name="twitter:description" content="秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリ・業務システム・自動化まで、企画から実装・運用まで一人で一気通貫。" />
+  <meta name="twitter:image" content="https://rairakku.vercel.app/assets/og.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lilac（ライラック）","alternateName":"ライラック","url":"https://rairakku.vercel.app/","logo":"https://rairakku.vercel.app/assets/emblem.png","founder":{"@type":"Person","name":"西原 一輝"},"areaServed":"秋田県","sameAs":["https://instagram.com/haranishi.lk"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Lilac（ライラック）","image":"https://rairakku.vercel.app/assets/og.png","url":"https://rairakku.vercel.app/","telephone":"000-0000-0000","email":"lilac.webstudio00@gmail.com","address":{"@type":"PostalAddress","addressRegion":"秋田県","addressLocality":"由利本荘市","addressCountry":"JP"},"areaServed":"秋田県","priceRange":"¥¥","founder":{"@type":"Person","name":"西原 一輝"},"sameAs":["https://instagram.com/haranishi.lk"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lilac（ライラック）","url":"https://rairakku.vercel.app/"}</script>
 </head>
 <body>
-
-<!-- =================== 3D LOADER =================== -->
+<!-- ============ Loading screen (preloader) ============ -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
-  <div class="loader__perspective">
-    <canvas class="loader__canvas" id="loader-canvas" width="1280" height="720" aria-hidden="true"></canvas>
-  </div>
-  <img class="loader__fallback" src="./public/frame/frame_0096.jpg" alt="" aria-hidden="true" />
-  <p class="loader__brand"><span>ライラック</span></p>
-  <button type="button" class="loader__skip" id="loader-skip">スキップ</button>
-</div>
-
-<a class="skip-link" href="#main">本文へスキップ</a>
-
-<!-- v4: Scroll progress bar -->
-<div class="scroll-progress" id="scroll-progress" aria-hidden="true"><span></span></div>
-
-<!-- v4: Section dots (right rail) -->
-<nav class="section-dots" id="section-dots" aria-label="セクションナビゲーション">
-  <a href="#main" data-dot="hero" aria-label="ヒーロー"><span></span></a>
-  <a href="#services" data-dot="services" aria-label="サービス"><span></span></a>
-  <a href="#works" data-dot="works" aria-label="実績"><span></span></a>
-  <a href="#process" data-dot="process" aria-label="進め方"><span></span></a>
-  <a href="#about" data-dot="about" aria-label="私たちについて"><span></span></a>
-  <a href="#contact" data-dot="contact" aria-label="お問い合わせ"><span></span></a>
-</nav>
-
-<!-- v4: Custom cursor (PCのみ表示) -->
-<div class="cursor" id="cursor" aria-hidden="true">
-  <div class="cursor__dot"></div>
-  <div class="cursor__ring"><span class="cursor__label"></span></div>
-</div>
-
-<header class="site-header" id="top">
-  <div class="container header-inner">
-    <a href="#top" class="brand" aria-label="ライラック ホーム">
-      <picture>
-        <source srcset="./assets/logo.webp" type="image/webp" />
-        <img src="./assets/logo.png" alt="" class="brand__logo" width="40" height="40" fetchpriority="high" decoding="async" />
-      </picture>
-      <span class="brand__name">ライラック</span>
-    </a>
-
-    <nav class="nav" aria-label="グローバル">
-      <ul>
-        <li><a href="#services">Services</a></li>
-        <li><a href="#works">Works</a></li>
-        <li><a href="#process">Process</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-
-    <div class="header-actions">
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="ダークモードに切替" aria-pressed="false" title="テーマ切替">
-        <svg class="theme-toggle__sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.5" y1="4.5" x2="6.6" y2="6.6"/><line x1="17.4" y1="17.4" x2="19.5" y2="19.5"/><line x1="4.5" y1="19.5" x2="6.6" y2="17.4"/><line x1="17.4" y1="6.6" x2="19.5" y2="4.5"/></g></svg>
-        <svg class="theme-toggle__moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M21 13.5A9 9 0 1 1 10.5 3a7 7 0 0 0 10.5 10.5Z"/></svg>
-      </button>
-      <button type="button" class="motion-toggle" id="motion-toggle" aria-label="動きを停止する" aria-pressed="false" title="動きをオフにする">
-        <svg class="motion-toggle__on" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 12c2-5 5-7 7-7s5 2 7 7c-2 5-5 7-7 7s-5-2-7-7Z"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
-        <svg class="motion-toggle__off" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M5 12c2-5 5-7 7-7 1.5 0 3 .6 4.4 1.8M19 12c-1 2.6-2.5 4.6-4 5.7"/></svg>
-      </button>
-      <a href="tel:000-0000-0000" class="header-cta" aria-label="電話する 000-0000-0000">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.6.6 3.8.1.4 0 .8-.2 1l-2.3 2Z"/></svg>
-        <span>000-0000-0000</span>
-      </a>
-      <button type="button" class="hamburger" id="hamburger" aria-label="メニューを開く" aria-expanded="false" aria-controls="menu-overlay">
-        <span></span><span></span><span></span>
-      </button>
+  <div class="loader__glow" aria-hidden="true"></div>
+  <button class="loader__skip" id="loader-skip" type="button" aria-label="ローディングをスキップ">スキップ</button>
+  <div class="loader__stage">
+    <div class="loader__emblem-wrap">
+      <svg class="loader__ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="loader__ring-track" cx="60" cy="60" r="54" fill="none" />
+        <circle class="loader__ring-fill" cx="60" cy="60" r="54" fill="none" pathLength="100" />
+      </svg>
+      <img class="loader__emblem" src="assets/emblem-trans.png" alt="" width="120" height="120" />
     </div>
+    <div class="loader__word" aria-hidden="true"><i class="loader__dia"></i><span class="loader__name">Lilac</span><i class="loader__dia"></i></div>
+    <p class="loader__jp" aria-hidden="true">ライラック</p>
+    <div class="loader__bar" aria-hidden="true"><span class="loader__bar-fill"></span></div>
+    <p class="loader__pct" aria-hidden="true"><span class="loader__pct-num">0</span><span class="loader__pct-sym">%</span></p>
+    <p class="loader__tag" aria-hidden="true">BLOOM YOUR CONNECTION</p>
   </div>
+</div>
+
+
+<!-- ============ SVG sprite ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M3 8h18M6.5 6.2h.01M9 6.2h.01"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-4 5 4 5M15 7l4 5-4 5"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 4v2.4M12 17.6V20M20 12h-2.4M6.4 12H4M17.6 6.4l-1.7 1.7M8.1 15.9l-1.7 1.7M17.6 17.6l-1.7-1.7M8.1 8.1 6.4 6.4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.6l1.8 4.5-2.3 1.4a11 11 0 0 0 4.8 4.8l1.4-2.3 4.5 1.8V18a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 1-2z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
+</svg>
+
+<!-- ============ Header ============ -->
+<header class="site-header" id="header">
+  <a class="brand" href="index.html" aria-label="Lilac ホーム">
+    <img src="assets/emblem-trans.png" alt="" />
+    <span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span>
+  </a>
+  <nav class="nav" aria-label="メインナビゲーション">
+    <a href="works.html">Works</a>
+    <a href="services.html">Services</a>
+    <a href="#why">選ばれる理由</a>
+    <a href="about.html">About</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn btn--primary btn--sm header-cta" href="#contact">無料で相談する<svg class="arrow" width="16" height="16"><use href="#i-arrow"/></svg></a>
+  <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 
-<!-- =================== MENU OVERLAY =================== -->
-<div class="menu-overlay" id="menu-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="メニュー">
-  <div class="menu-overlay__inner">
-    <nav class="menu-overlay__nav" aria-label="メニュー">
-      <ul>
-        <li><a href="#services" data-menu-link>Services <span>サービス</span></a></li>
-        <li><a href="#works" data-menu-link>Works <span>実績</span></a></li>
-        <li><a href="#process" data-menu-link>Process <span>進め方</span></a></li>
-        <li><a href="#about" data-menu-link>About <span>私たちについて</span></a></li>
-        <li><a href="#contact" data-menu-link>Contact <span>お問い合わせ</span></a></li>
-      </ul>
-    </nav>
-    <div class="menu-overlay__foot">
-      <a href="tel:000-0000-0000" class="menu-overlay__phone">000-0000-0000</a>
-      <p class="menu-overlay__note">秋田から、つながりを咲かせる。</p>
-    </div>
-  </div>
+<div class="menu-overlay" id="menu">
+  <a href="works.html">制作事例<span>WORKS</span></a>
+  <a href="services.html">サービス<span>SERVICES</span></a>
+  <a href="#why">選ばれる理由<span>WHY LILAC</span></a>
+  <a href="about.html">わたしについて<span>ABOUT</span></a>
+  <a href="#contact">お問い合わせ<span>CONTACT</span></a>
+  <p class="menu-foot">秋田・由利本荘 ｜ lilac.webstudio00@gmail.com</p>
 </div>
 
-<!-- =================== AMBIENT 3D FIELD =================== -->
-<div class="ambient-3d" id="ambient-3d" aria-hidden="true"></div>
-
-<!-- =================== CURSOR GLOW =================== -->
-<div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
-
-<main id="main">
-
-  <!-- =================== HERO =================== -->
-  <section class="hero hero--3d" aria-labelledby="hero-title" data-bg="cream">
-    <div class="hero__bg layer-3d" data-depth="-200" aria-hidden="true">
-      <picture>
-        <source srcset="./assets/hero.webp" type="image/webp" />
-        <img src="./assets/hero.png" alt="" class="hero__image" width="1920" height="1080" fetchpriority="high" decoding="async" />
-      </picture>
-      <div class="hero__overlay"></div>
-    </div>
-
-    <!-- v5: Hero WebGL particle field (Three.js). 装飾レイヤー / aria-hidden -->
-    <canvas class="hero__webgl-canvas" id="hero-webgl" aria-hidden="true"></canvas>
-
-    <!-- Decorative ornaments (3D layered) -->
-    <div class="hero__ornaments layer-3d" aria-hidden="true">
-      <svg class="ornament ornament--petal" data-parallax="0.35" data-depth="-80" style="top:14%;left:6%;width:46px" viewBox="0 0 60 60"><g fill="currentColor"><circle cx="30" cy="14" r="9"/><circle cx="30" cy="46" r="9"/><circle cx="14" cy="30" r="9"/><circle cx="46" cy="30" r="9"/><circle cx="30" cy="30" r="6" fill="#fff"/></g></svg>
-      <svg class="ornament ornament--ring" data-parallax="0.5" data-depth="-120" style="top:22%;right:8%;width:64px" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="40" cy="40" r="20" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/></svg>
-      <svg class="ornament ornament--drop" data-parallax="0.7" data-depth="40" style="top:60%;left:10%;width:28px" viewBox="0 0 30 40"><path fill="currentColor" d="M15 2C8 14 3 22 3 28a12 12 0 0 0 24 0c0-6-5-14-12-26Z"/></svg>
-      <svg class="ornament ornament--star" data-parallax="0.6" data-depth="20" style="top:18%;left:48%;width:24px" viewBox="0 0 30 30"><path fill="currentColor" d="M15 0l3.5 11.5L30 15l-11.5 3.5L15 30l-3.5-11.5L0 15l11.5-3.5z"/></svg>
-      <svg class="ornament ornament--wave" data-parallax="0.4" data-depth="-40" style="bottom:30%;right:14%;width:90px" viewBox="0 0 120 30"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M2 15 Q15 2 30 15 T58 15 T86 15 T118 15"/></svg>
-      <svg class="ornament ornament--tri" data-parallax="0.5" data-depth="60" style="top:48%;right:26%;width:34px" viewBox="0 0 40 40"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" d="M20 4 36 34 4 34Z"/></svg>
-      <svg class="ornament ornament--leaf" data-parallax="0.55" data-depth="-60" style="bottom:18%;left:38%;width:40px" viewBox="0 0 50 50"><path fill="currentColor" d="M25 4C10 10 4 28 12 44 28 38 42 22 38 6 32 4 28 4 25 4Z"/><path fill="#fff" d="M16 36c6-8 14-16 22-24"/></svg>
-      <svg class="ornament ornament--dots" data-parallax="0.3" data-depth="-100" style="top:8%;right:34%;width:60px" viewBox="0 0 70 30"><g fill="currentColor"><circle cx="6" cy="6" r="3"/><circle cx="22" cy="6" r="3"/><circle cx="38" cy="6" r="3"/><circle cx="54" cy="6" r="3"/><circle cx="14" cy="20" r="3"/><circle cx="30" cy="20" r="3"/><circle cx="46" cy="20" r="3"/><circle cx="62" cy="20" r="3"/></g></svg>
-    </div>
-
-    <div class="container hero__inner layer-3d" data-depth="40">
-      <p class="hero__eyebrow"><span class="hero__eyebrow-mark" aria-hidden="true"></span>秋田から、つながりを咲かせる。</p>
-
-      <h1 class="hero__title" id="hero-title">
-        <span class="hero__title-en text-3d" aria-hidden="true">
-          <span class="word">Bloom</span>
-          <span class="word">your</span>
-          <span class="word"><em>connection.</em></span>
-        </span>
-        <span class="hero__title-jp">
-          秋田の事業に、<br />届くWebと続く発信を。
-        </span>
-      </h1>
-
-      <p class="hero__lead">
-        ライラックは、飲食店・士業・サロン・地域団体など、秋田の小さな事業のWebサイト制作・アプリ開発・SNS運用をひとつの窓口で支えるデジタルパートナーです。
-      </p>
-
-      <ul class="hero__service-pills" aria-label="対応領域">
-        <li><span>Web</span>店舗サイト・LP・会社案内</li>
-        <li><span>App</span>予約管理・業務ツール・スマホアプリ</li>
-        <li><span>SNS</span>Instagram・TikTok・X運用</li>
-      </ul>
-
-      <div class="hero__ctas">
-        <a class="btn btn--primary" href="#contact" data-magnetic data-cursor-label="TAP">
-          無料で相談する
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M9 5h10v10"/></svg>
-        </a>
-        <a class="btn btn--ghost" href="#services" data-magnetic>サービスを見る</a>
+<main>
+  <!-- ============ Hero ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__glow"></div>
+    <img class="hero__emblem" src="assets/emblem-trans.png" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" />
+    <div class="container hero__inner">
+      <p class="eyebrow">Web Design Studio &middot; Akita</p>
+      <h1 id="hero-title">届くWebを、<span class="accent">作品</span>で語る。<span class="en">Bloom your connection.</span></h1>
+      <p class="hero__sub">企画から実装・運用まで、一人で完結する。</p>
+      <p class="hero__desc">秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリから、業務システム・自動化まで。AIを使い倒し、制作会社並みの幅を個人の距離と価格で。</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#contact">無料で相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--ghost" href="works.html">制作事例を見る</a>
       </div>
-
       <div class="hero__meta">
-        <span>Akita based</span>
-        <span aria-hidden="true">／</span>
-        <span>初回相談無料</span>
-        <span aria-hidden="true">／</span>
-        <span>令和8年4月1日 設立</span>
+        <div><strong>AKITA</strong>拠点 — 秋田・由利本荘</div>
+        <div><strong>EST. 2026</strong>個人事業 / 一気通貫</div>
+        <div><strong>4 areas</strong>サイト・LP・アプリ・自動化</div>
       </div>
     </div>
-
-    <div class="hero__marquee marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Web Site</span><span class="marquee__dot">●</span>
-        <span>Mobile App</span><span class="marquee__dot">●</span>
-        <span>SNS Operation</span><span class="marquee__dot">●</span>
-        <span>秋田から、つながりを咲かせる</span><span class="marquee__dot">●</span>
-        <span>Lilac Studio Akita</span><span class="marquee__dot">●</span>
-        <span>Web Site</span><span class="marquee__dot">●</span>
-        <span>Mobile App</span><span class="marquee__dot">●</span>
-        <span>SNS Operation</span><span class="marquee__dot">●</span>
-        <span>秋田から、つながりを咲かせる</span><span class="marquee__dot">●</span>
-        <span>Lilac Studio Akita</span><span class="marquee__dot">●</span>
-      </div>
-    </div>
+    <span class="hero__scroll">SCROLL</span>
   </section>
 
-  <!-- =================== SERVICES =================== -->
-  <section class="section services section--3d-flip" data-bg="lilac" id="services" aria-labelledby="services-title">
+  <!-- ============ Works ============ -->
+  <section class="section" id="works" aria-labelledby="works-title">
     <div class="container">
-      <header class="section__head section__head--left">
-        <p class="section__eyebrow">— Services / 01</p>
-        <h2 class="section__title section__title--display text-3d" id="services-title">
-          <span>わたしたちに</span>
-          <span>できること。</span>
-        </h2>
-        <p class="section__lead">
-          つくって終わりにせず、公開後の運用まで見据えて設計します。<br />
-          Web・アプリ・SNSを、ひとりの窓口で。
-        </p>
+      <header class="section__head reveal">
+        <p class="eyebrow">Works &middot; 01</p>
+        <h2 class="display" id="works-title">テンプレではない。<br><em>実際に動く</em>ものを、公開しています。</h2>
+        <p class="lead">「作品で語る」がLilacの方針です。自分で作って運用しているプロダクトで、品質をそのまま確かめられます。<small style="display:block;color:var(--ink-3);margin-top:8px;">※ 画像はプレースホルダー。実案件は守秘のため一般化して掲載しています。</small></p>
       </header>
 
-      <ul class="service-grid service-grid--v2">
-        <li class="service-card service-card--v2 reveal-3d card-3d" data-accent="lilac">
-          <div class="service-card__head">
-            <span class="service-card__num">01</span>
-            <span class="service-card__tag">Web</span>
+      <div class="works-grid">
+        <article class="work-card reveal" data-d="1">
+          <div class="work-card__media"><span class="ph">Citizen Science App</span></div>
+          <div class="work-card__body">
+            <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">PWA / 多言語</span></div>
+            <h3>市民科学アプリ「ザリダス」</h3>
+            <p>AI画像判定・多言語対応・PWAの市民参加型アプリ。地域×環境テーマで企画から開発まで。</p>
+            <p class="work-card__result">公開運用中 — <b>zaridasu.com</b></p>
           </div>
-          <h3 class="service-card__title">Webサイト制作</h3>
-          <p class="service-card__desc">
-            コーポレートサイト、ランディングページ、店舗サイトまで。<br />
-            スマホで読みやすく、検索から出会えるサイトを設計します。
-          </p>
-          <ul class="service-card__list">
-            <li>コーポレート / LP / 店舗サイト</li>
-            <li>予約・問合せフォーム</li>
-            <li>基本的なSEO対策</li>
-          </ul>
-          <a class="service-card__more" href="/services/web/">
-            詳しく見る
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </li>
+        </article>
 
-        <li class="service-card service-card--v2 reveal-3d card-3d" data-accent="sky">
-          <div class="service-card__head">
-            <span class="service-card__num">02</span>
-            <span class="service-card__tag">App</span>
+        <article class="work-card reveal" data-d="2">
+          <div class="work-card__media"><span class="ph">Shift Scheduler</span></div>
+          <div class="work-card__body">
+            <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div>
+            <h3>シフト管理アプリ「シュフト」</h3>
+            <p>週単位でシフトを管理できる、スタッフとマネージャーのためのWebアプリ。希望提出から作成・共有まで一元化。</p>
+            <p class="work-card__result">Webアプリとして — <b>運用中</b></p>
           </div>
-          <h3 class="service-card__title">アプリ開発・運用</h3>
-          <p class="service-card__desc">
-            業務効率化のための小さなアプリから、ユーザー向けのスマホアプリまで。<br />
-            現場に合わせて、無理なく使い続けられる形にします。
-          </p>
-          <ul class="service-card__list">
-            <li>業務効率化ツール</li>
-            <li>顧客向けスマホアプリ</li>
-            <li>要件ヒアリングから伴走</li>
-          </ul>
-          <a class="service-card__more" href="/services/app/">
-            詳しく見る
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </li>
+        </article>
 
-        <li class="service-card service-card--v2 reveal-3d card-3d" data-accent="petal">
-          <div class="service-card__head">
-            <span class="service-card__num">03</span>
-            <span class="service-card__tag">SNS</span>
+        <article class="work-card reveal" data-d="3">
+          <div class="work-card__media"><span class="ph">Multilingual Site</span></div>
+          <div class="work-card__body">
+            <div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">4 Languages</span></div>
+            <h3>複合施設サイト（4言語）</h3>
+            <p>多言語のコーポレート／施設サイトを設計・実装。情報設計から多言語運用まで。</p>
+            <p class="work-card__result">日・英・他 <b>4言語対応</b></p>
           </div>
-          <h3 class="service-card__title">SNS運用代行</h3>
-          <p class="service-card__desc">
-            X / Instagram / TikTok など、お店や事業の発信を継続できる仕組みづくり。<br />
-            投稿企画から振り返りまで、続けられる運用に整えます。
-          </p>
-          <ul class="service-card__list">
-            <li>投稿企画・カレンダー設計</li>
-            <li>月次レポート</li>
-            <li>分析と改善提案</li>
-          </ul>
-          <a class="service-card__more" href="/services/sns/">
-            詳しく見る
-            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
-        </li>
-      </ul>
+        </article>
+
+        <article class="work-card reveal" data-d="4">
+          <div class="work-card__media"><span class="ph">Automation &amp; Analytics</span></div>
+          <div class="work-card__body">
+            <div class="work-card__tags"><span class="tag tag--lilac">自動化 / 分析</span><span class="tag">GAS / GA4</span></div>
+            <h3>運用データの分析自動化</h3>
+            <p>各種データをGASで自動集計・可視化。手作業のレポートを仕組みに変え、改善提案まで内製。</p>
+            <p class="work-card__result">レポートを <b>自動化</b></p>
+          </div>
+        </article>
+      </div>
+
+      <div style="text-align:center;margin-top:44px" class="reveal">
+        <a class="btn btn--ghost" href="works.html">すべての制作事例を見る<svg class="arrow" width="16" height="16"><use href="#i-arrow"/></svg></a>
+      </div>
     </div>
-    <div class="section-divider" aria-hidden="true"></div>
   </section>
 
-  <!-- =================== WORKS =================== -->
-  <section class="section works" data-bg="deep" id="works" aria-labelledby="works-title">
+  <!-- ============ Services ============ -->
+  <section class="section section--tint" id="services" aria-labelledby="services-title">
     <div class="container">
-      <header class="section__head section__head--left">
-        <p class="section__eyebrow">— Works / 02</p>
-        <h2 class="section__title section__title--display text-3d" id="works-title">
-          <span>秋田から、</span>
-          <span>こんなものを<br />つくっています。</span>
-        </h2>
-        <p class="section__lead">
-          実案件はこれから。いまは架空のお店や事業を想定した制作サンプルで、課題の整理、情報設計、運用まで見据えた考え方をご紹介します。
-        </p>
+      <header class="section__head reveal">
+        <p class="eyebrow">Services &middot; 02</p>
+        <h2 class="display" id="services-title">Webも、アプリも、システムも。<br><em>窓口ひとつ</em>で、全部任せられる。</h2>
+        <p class="lead">サイト制作だけで終わりません。予約システム、業務システム、業務の自動化、そして公開後の解析・改善まで。一人で一気通貫だから、話が早くて、つながりが切れません。</p>
       </header>
 
-      <ul class="work-grid work-grid--v2">
-        <li class="work-card work-card--v2 card-3d" data-tilt>
-          <a class="work-card__link" href="/works/sample-akita-cafe">
-            <figure class="work-card__thumb">
-              <img src="./assets/works/sample-akita-cafe.svg" alt="秋田のカフェ向けコーポレートサイトの制作サンプル画面" width="800" height="450" loading="lazy" />
-              <span class="work-card__num" aria-hidden="true">01</span>
-            </figure>
-            <div class="work-card__body">
-              <div class="work-card__meta">
-                <span class="work-card__badge work-card__badge--cat">Web</span>
-                <span class="work-card__badge work-card__badge--sample">サンプル制作</span>
-              </div>
-              <h3 class="work-card__title">秋田のカフェ コーポレートサイト</h3>
-              <p class="work-card__summary">営業時間・アクセス・SNS導線を整理し、初めての来店前に不安を減らす店舗サイトの作例。</p>
-              <span class="work-card__arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M9 5h10v10"/></svg>
-              </span>
-            </div>
-          </a>
-        </li>
-
-        <li class="work-card work-card--v2 card-3d" data-tilt>
-          <a class="work-card__link" href="/works/sample-local-event-app">
-            <figure class="work-card__thumb">
-              <img src="./assets/works/sample-local-event-app.svg" alt="地域イベント運営アプリの制作サンプル画面" width="800" height="450" loading="lazy" />
-              <span class="work-card__num" aria-hidden="true">02</span>
-            </figure>
-            <div class="work-card__body">
-              <div class="work-card__meta">
-                <span class="work-card__badge work-card__badge--cat">App</span>
-                <span class="work-card__badge work-card__badge--sample">サンプル制作</span>
-              </div>
-              <h3 class="work-card__title">地域イベント運営アプリ</h3>
-              <p class="work-card__summary">出店者管理・タイムテーブル・お知らせ通知を一元化し、当日の確認作業を減らす運営ツール。</p>
-              <span class="work-card__arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M9 5h10v10"/></svg>
-              </span>
-            </div>
-          </a>
-        </li>
-
-        <li class="work-card work-card--v2 card-3d" data-tilt>
-          <a class="work-card__link" href="/works/sample-akita-shigyou-sns">
-            <figure class="work-card__thumb">
-              <img src="./assets/works/sample-akita-shigyou-sns.svg" alt="秋田の士業のSNS運用の制作サンプル画面" width="800" height="450" loading="lazy" />
-              <span class="work-card__num" aria-hidden="true">03</span>
-            </figure>
-            <div class="work-card__body">
-              <div class="work-card__meta">
-                <span class="work-card__badge work-card__badge--cat">SNS</span>
-                <span class="work-card__badge work-card__badge--sample">サンプル制作</span>
-              </div>
-              <h3 class="work-card__title">秋田の士業 SNS運用</h3>
-              <p class="work-card__summary">専門性をやさしく伝える投稿設計と、月次レポートで改善を続けるSNS運用の作例。</p>
-              <span class="work-card__arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M9 5h10v10"/></svg>
-              </span>
-            </div>
-          </a>
-        </li>
-      </ul>
-
-      <!-- Client marquee (category names, not fake logos) -->
-      <div class="client-marquee" aria-label="制作対象の業種例">
-        <p class="client-marquee__label">想定する制作対象</p>
-        <div class="marquee">
-          <div class="marquee__track marquee__track--alt">
-            <span>カフェ・飲食店</span><span class="marquee__dot">＋</span>
-            <span>士業オフィス</span><span class="marquee__dot">＋</span>
-            <span>地域イベント</span><span class="marquee__dot">＋</span>
-            <span>個人サロン</span><span class="marquee__dot">＋</span>
-            <span>農家・直売所</span><span class="marquee__dot">＋</span>
-            <span>クリニック</span><span class="marquee__dot">＋</span>
-            <span>建築・工務店</span><span class="marquee__dot">＋</span>
-            <span>NPO・地域団体</span><span class="marquee__dot">＋</span>
-            <span>カフェ・飲食店</span><span class="marquee__dot">＋</span>
-            <span>士業オフィス</span><span class="marquee__dot">＋</span>
-            <span>地域イベント</span><span class="marquee__dot">＋</span>
-            <span>個人サロン</span><span class="marquee__dot">＋</span>
-            <span>農家・直売所</span><span class="marquee__dot">＋</span>
-            <span>クリニック</span><span class="marquee__dot">＋</span>
-            <span>建築・工務店</span><span class="marquee__dot">＋</span>
-            <span>NPO・地域団体</span><span class="marquee__dot">＋</span>
+      <div class="services-list">
+        <div class="service-row reveal" data-d="1">
+          <svg class="svc-icon" viewBox="0 0 24 24"><use href="#i-web"/></svg>
+          <div>
+            <h3><span class="en">Website / LP</span>Webサイト・LP制作</h3>
+            <p>コーポレート、店舗、ブランドサイト、ランディングページ。情報設計とデザインで「伝わる・問い合わせが増える」状態をつくります。</p>
+            <div class="meta"><span>情報設計・構成</span><span>デザイン</span><span>SEO・表示速度</span><span>公開後の運用・改善</span></div>
           </div>
+          <a class="btn btn--ghost btn--sm service-row__cta" href="services.html#web">詳しく</a>
         </div>
-      </div>
 
-      <div class="capabilities" id="capabilities">
-        <h3 class="capabilities__title">あなたの「これ、頼める？」に答えます</h3>
-        <ul class="capabilities__grid">
-          <li class="capability" data-accent="lilac">
-            <h4 class="capability__name">Web制作</h4>
-            <ul class="capability__list">
-              <li>コーポレートサイト / ランディングページ / 店舗サイトの制作</li>
-              <li>予約・お問い合わせフォームの設置</li>
-              <li>スマホで見やすいデザイン（レスポンシブ対応）</li>
-              <li>Googleで見つけてもらうための基本的な検索対策（SEO）</li>
-              <li>既存サイトのリニューアル・改修</li>
-            </ul>
-          </li>
-
-          <li class="capability" data-accent="sky">
-            <h4 class="capability__name">アプリ開発・運用</h4>
-            <ul class="capability__list">
-              <li>予約管理・在庫管理など、業務をラクにする小さなツール</li>
-              <li>お客さま向けのスマホアプリ</li>
-              <li>「何を作るか」の整理（要件のヒアリング・設計）から伴走</li>
-              <li>公開後の改善・運用サポート</li>
-            </ul>
-          </li>
-
-          <li class="capability" data-accent="petal">
-            <h4 class="capability__name">SNS運用代行</h4>
-            <ul class="capability__list">
-              <li>X / Instagram / TikTok の投稿企画・作成</li>
-              <li>投稿カレンダーの設計と継続運用</li>
-              <li>月次レポートの作成（伸びた投稿・課題の振り返り）</li>
-              <li>フォロワー・反応の分析と次の改善提案</li>
-            </ul>
-          </li>
-        </ul>
-      </div>
-
-      <div class="trust-summary" aria-label="ご相談前の目安">
-        <div class="trust-summary__item">
-          <span class="trust-summary__label">料金目安</span>
-          <strong>Web 10万円〜 / App 15万円〜 / SNS 月3万円〜</strong>
-          <p>内容・ページ数・運用範囲に合わせて、着手前にお見積もりします。</p>
+        <div class="service-row reveal" data-d="2">
+          <svg class="svc-icon" viewBox="0 0 24 24"><use href="#i-app"/></svg>
+          <div>
+            <h3><span class="en">Web App / System</span>Webアプリ・システム開発</h3>
+            <p>予約・会員・決済（Stripe）、業務システム、PWA。「動くもの」を実際に作って公開してきた技術力で、テンプレでは届かない要望に応えます。</p>
+            <div class="meta"><span>要件定義</span><span>フロント／バック実装</span><span>認証・決済</span><span>保守</span></div>
+          </div>
+          <a class="btn btn--ghost btn--sm service-row__cta" href="services.html#app">詳しく</a>
         </div>
-        <div class="trust-summary__item">
-          <span class="trust-summary__label">進行目安</span>
-          <strong>小規模サイト 約1ヶ月 / 標準サイト 2〜3ヶ月</strong>
-          <p>急ぎの公開、既存サイトの改修、まずは相談だけでも対応します。</p>
-        </div>
-        <div class="trust-summary__item">
-          <span class="trust-summary__label">対応範囲</span>
-          <strong>秋田県内中心・オンライン相談可</strong>
-          <p>飲食店、士業、サロン、工務店、地域団体などのご相談を想定しています。</p>
-        </div>
-      </div>
 
-      <div class="works__cta">
-        <a class="btn btn--primary" href="#contact" data-magnetic data-cursor-label="TALK">気になったら、まずは気軽に相談する</a>
-        <a class="btn btn--ghost" href="/works/" data-magnetic data-cursor-label="VIEW">実績一覧を見る</a>
-        <p class="works__cta-note">相談だけでも大歓迎です。</p>
+        <div class="service-row reveal" data-d="3">
+          <svg class="svc-icon" viewBox="0 0 24 24"><use href="#i-auto"/></svg>
+          <div>
+            <h3><span class="en">Automation</span>業務自動化・分析</h3>
+            <p>定型業務の自動化、データ集計、AIを使ったパイプライン化。「人がやらなくていいこと」を仕組みに変え、アクセス解析・効果測定まで。</p>
+            <div class="meta"><span>GAS・API連携</span><span>データ集計</span><span>GA4 計測</span><span>ダッシュボード</span></div>
+          </div>
+          <a class="btn btn--ghost btn--sm service-row__cta" href="services.html#auto">詳しく</a>
+        </div>
       </div>
     </div>
-    <div class="section-divider" aria-hidden="true"></div>
   </section>
 
-  <!-- =================== PROCESS =================== -->
-  <section class="section process section--3d-flip" data-bg="sage" id="process" aria-labelledby="process-title">
+  <!-- ============ Why Lilac ============ -->
+  <section class="section" id="why" aria-labelledby="why-title">
     <div class="container">
-      <header class="section__head section__head--left">
-        <p class="section__eyebrow">— Process / 03</p>
-        <h2 class="section__title section__title--display text-3d" id="process-title">
-          <span>はじめての方も</span>
-          <span>安心の4ステップ。</span>
-        </h2>
-        <p class="section__lead">
-          まずは話を聞かせてください。何をつくるかは、そのあと一緒に決めていきます。
-        </p>
+      <header class="section__head section__head--center reveal">
+        <p class="eyebrow eyebrow--center">Why Lilac &middot; 03</p>
+        <h2 class="display" id="why-title">秋田で、<em>選ばれる理由</em>。</h2>
+        <p class="lead">同じ価格帯のフリーランスにも、地元の制作会社にもない交点に立っています。</p>
       </header>
 
-      <ol class="process-grid">
-        <li class="process-step reveal-3d">
-          <span class="process-step__num">01</span>
-          <h3 class="process-step__title">相談・ヒアリング</h3>
-          <p class="process-step__desc">電話・フォームから無料相談。「何ができるか分からない」も大歓迎です。</p>
-        </li>
-        <li class="process-step reveal-3d">
-          <span class="process-step__num">02</span>
-          <h3 class="process-step__title">設計・お見積</h3>
-          <p class="process-step__desc">必要な機能と費用感を整理。納得いただいてから着手します。</p>
-        </li>
-        <li class="process-step reveal-3d">
-          <span class="process-step__num">03</span>
-          <h3 class="process-step__title">制作・実装</h3>
-          <p class="process-step__desc">途中経過を共有しながら進めます。気になる点はその都度すり合わせ。</p>
-        </li>
-        <li class="process-step reveal-3d">
-          <span class="process-step__num">04</span>
-          <h3 class="process-step__title">公開・運用伴走</h3>
-          <p class="process-step__desc">公開して終わりではなく、運用や改善も並走。長くお付き合いします。</p>
-        </li>
-      </ol>
-    </div>
-    <div class="section-divider" aria-hidden="true"></div>
-  </section>
-
-  <!-- =================== ABOUT =================== -->
-  <section class="section about section--3d-flip" data-bg="night" id="about" aria-labelledby="about-title">
-    <div class="container about__grid">
-      <div class="about__copy">
-        <p class="section__eyebrow">— About / 04</p>
-        <h2 class="section__title section__title--display text-3d" id="about-title">
-          <span>秋田で、ちいさく、</span>
-          <span>ていねいに。</span>
-        </h2>
-        <p>
-          ライラックは、秋田を拠点に活動する個人事業です。
-          大規模な制作会社ではできない「顔の見えるおつきあい」を大切に、
-          お客さまの想いを丁寧に汲みながら、Webやアプリ、SNSの形に落とし込んでいきます。
-        </p>
-        <p>
-          四季のうつろい、人とのつながり、土地の物語。
-          秋田で育まれてきた「ていねいに、長く」の価値観を、
-          デジタルの仕事のなかでも大切にしていきたい——そんな想いで活動しています。
-        </p>
-
-        <dl class="about__facts">
-          <div><dt>屋号</dt><dd>ライラック</dd></div>
-          <div><dt>事業形態</dt><dd>個人事業</dd></div>
-          <div><dt>設立</dt><dd>令和8年4月1日</dd></div>
-          <div><dt>所在地</dt><dd>秋田県</dd></div>
-          <div><dt>対応エリア</dt><dd>秋田県内中心・オンライン対応可</dd></div>
-          <div><dt>営業時間</dt><dd>平日 10:00〜18:00</dd></div>
-          <div><dt>事業内容</dt><dd>サイト制作・アプリ開発・SNS運用代行</dd></div>
-          <div><dt>料金目安</dt><dd>Web 10万円〜 / App 15万円〜 / SNS 月3万円〜</dd></div>
-          <div><dt>連絡先</dt><dd><a href="tel:000-0000-0000">000-0000-0000</a></dd></div>
-        </dl>
-      </div>
-
-      <div class="about__visual">
-        <figure class="about__figure">
-          <picture>
-            <source srcset="./assets/about.webp" type="image/webp" />
-            <img src="./assets/about.png" alt="秋田の田園に咲くライラックの花" width="1200" height="800" loading="lazy" decoding="async" />
-          </picture>
-        </figure>
-        <p class="about__caption">— 秋田の四季と、咲きつづける花のように。</p>
+      <div class="why-grid">
+        <article class="why-card reveal" data-d="1"><div class="why-card__no">01</div>
+          <h3>Webもアプリも、システムも、窓口ひとつ。</h3>
+          <p>サイト制作から予約システム、業務システム、自動化まで、一人で一気通貫。やりとりがシンプルです。</p></article>
+        <article class="why-card reveal" data-d="2"><div class="why-card__no">02</div>
+          <h3>AIを使い倒すから、早くて無理のない価格。</h3>
+          <p>自作のAI制作パイプラインで、制作会社並みの幅を、個人ならではの価格と短納期で。</p></article>
+        <article class="why-card reveal" data-d="3"><div class="why-card__no">03</div>
+          <h3>テンプレじゃない。実際に動くものを公開。</h3>
+          <p>市民科学アプリ「ザリダス」など、自分で作って運用中の実物で品質を確かめられます。</p></article>
+        <article class="why-card reveal" data-d="4"><div class="why-card__no">04</div>
+          <h3>作って終わりにしない。解析・改善まで。</h3>
+          <p>アクセス解析・表示速度・改善まで含め、「問い合わせが増える」状態を目指します。</p></article>
+        <article class="why-card reveal" data-d="1"><div class="why-card__no">05</div>
+          <h3>できること・できないことを、正直に。</h3>
+          <p>実績も数字も盛りません。最初に範囲をはっきりお伝えし、ソース・ドメイン・サーバーもお渡しします。</p></article>
+        <article class="why-card reveal" data-d="2" style="background:var(--ink);color:var(--paper);border-color:transparent">
+          <div class="why-card__no" style="color:var(--gold-l)">＋</div>
+          <h3 style="color:var(--paper)">秋田・由利本荘から、伴走します。</h3>
+          <p style="color:rgba(250,248,244,.7)">同じ地域の事業者として、経営やお金まわりの相談にも。顔が見える距離で長くお付き合いします。</p></article>
       </div>
     </div>
-    <div class="section-divider" aria-hidden="true"></div>
   </section>
 
-  <!-- =================== CONTACT =================== -->
-  <section class="section contact section--3d-flip" data-bg="ink" id="contact" aria-labelledby="contact-title">
+  <!-- ============ Pricing ============ -->
+  <section class="section section--cream" id="pricing" aria-labelledby="pricing-title">
     <div class="container">
-      <header class="section__head">
-        <p class="section__eyebrow">— Contact / 05</p>
-        <h2 class="section__title section__title--display text-3d">
-          <span>まずは、</span>
-          <span>話すところから。</span>
-        </h2>
-        <p class="section__lead">
-          「こんなこと相談していいのかな？」も大歓迎です。<br/>
-          お電話、またはフォームからお気軽にどうぞ。
-        </p>
+      <header class="section__head section__head--center reveal">
+        <p class="eyebrow eyebrow--center">Pricing &middot; 04</p>
+        <h2 class="display" id="pricing-title">料金は、<em>正直に</em>。</h2>
+        <p class="lead">目安レンジを最初に提示します。完全非公開にはしません。まずは無料のお見積もりから。</p>
       </header>
 
-      <div class="contact__grid">
-        <a class="contact-card contact-card--phone" href="tel:000-0000-0000">
-          <span class="contact-card__label">お電話で相談</span>
-          <span class="contact-card__value">000-0000-0000</span>
-          <span class="contact-card__note">タップで発信</span>
-          <span class="contact-card__pulse" aria-hidden="true"></span>
-        </a>
+      <div class="pricing">
+        <article class="price-card reveal" data-d="1">
+          <p class="plan-en">Simple</p><p class="plan">シンプル</p>
+          <p class="amount">¥50,000<small> 〜</small></p>
+          <ul><li>1ページLP / 小規模サイト</li><li>スマホ最適化</li><li>お問い合わせ導線</li><li>公開・初期設定</li></ul>
+        </article>
+        <article class="price-card is-featured reveal" data-d="2">
+          <p class="plan-en">Standard</p><p class="plan">スタンダード</p>
+          <p class="amount">¥300,000<small> 〜</small></p>
+          <ul><li>複数ページ・本格デザイン</li><li>SEO・表示速度の作り込み</li><li>Googleマップ・予約連携</li><li>GA4 計測設計</li></ul>
+        </article>
+        <article class="price-card reveal" data-d="3">
+          <p class="plan-en">Custom</p><p class="plan">カスタム</p>
+          <p class="amount">¥500,000<small> 〜</small></p>
+          <ul><li>Webアプリ・予約・決済</li><li>システム / 自動化</li><li>多言語・大規模</li><li>要件定義から</li></ul>
+        </article>
+      </div>
+      <p class="pricing-note reveal">月額保守 <b>¥3,000</b>　／　ソース・ドメイン・サーバーは <b>お渡し＝資産が残る・縛りなし</b>　／　ドメイン・サーバー費用は別途</p>
+    </div>
+  </section>
 
-        <form class="contact-form" id="contact-form" novalidate>
-          <div class="field field--floating">
-            <input type="text" id="f-name" name="name" required maxlength="50" autocomplete="name" placeholder=" " />
-            <label for="f-name">お名前 <span class="req">必須</span></label>
+  <!-- ============ Process ============ -->
+  <section class="section" id="process" aria-labelledby="process-title">
+    <div class="container narrow">
+      <header class="section__head reveal">
+        <p class="eyebrow">Process &middot; 05</p>
+        <h2 class="display" id="process-title">進め方</h2>
+        <p class="lead">小さく始めて、長く育てる。各ステップで認識を合わせながら進めます。</p>
+      </header>
+      <div class="process">
+        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>ヒアリング<span class="en">Hearing</span></h3><p>目的・ターゲット・ご予算をお伺いします。「何を達成したいか」を一緒に言葉にします。無理な営業はしません。</p></div></div>
+        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>設計・ご提案<span class="en">Plan</span></h3><p>情報設計・構成・お見積もりをご提案。できること／できないことと、範囲を最初に正直にお伝えします。</p></div></div>
+        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>デザイン・実装<span class="en">Build</span></h3><p>デザインから実装まで。途中で実際の画面を見ながら、認識のズレを早めに潰していきます。</p></div></div>
+        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>公開<span class="en">Launch</span></h3><p>表示速度・SEO・計測タグを整えて公開。ソース・ドメイン・サーバーはお客様の資産としてお渡しします。</p></div></div>
+        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>運用・改善<span class="en">Grow</span></h3><p>公開してからが本番。アクセス解析を見ながら「増える」状態へ伴走します。</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ About ============ -->
+  <section class="section section--tint" id="about" aria-labelledby="about-title">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-portrait reveal">
+          <div class="frame"><span class="ph">Portrait</span></div>
+          <div class="badge"><span>REPRESENTATIVE</span><strong>西原 一輝</strong></div>
+        </div>
+        <div class="about-body reveal" data-d="1">
+          <p class="eyebrow">About &middot; 06</p>
+          <h2 class="display" id="about-title">秋田から、<em>ひとりで全部</em>。</h2>
+          <p>Lilac（ライラック）は、秋田・由利本荘を拠点にWeb制作・アプリ開発・業務システム・自動化を手がける個人事業です。企画から実装、公開後の運用・改善まで、窓口ひとつで一気通貫します。</p>
+          <p>サイトは「公開してから」が本番。アクセス解析や効果測定まで含めて伴走します。そして個人事業だからこそ、できること・できないことを最初に正直にお伝えします。</p>
+          <div class="about-stats">
+            <div><strong>Web</strong><span>サイト・LP・アプリ</span></div>
+            <div><strong>System</strong><span>予約・会員・決済</span></div>
+            <div><strong>AI</strong><span>制作・自動化を高速化</span></div>
           </div>
-          <div class="field field--floating">
-            <input type="email" id="f-email" name="email" required autocomplete="email" placeholder=" " />
-            <label for="f-email">メールアドレス <span class="req">必須</span></label>
+          <p style="margin-top:1.6rem"><a class="textlink" href="about.html">わたしについて、もっと見る<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Contact ============ -->
+  <section class="section" id="contact" aria-labelledby="contact-title">
+    <div class="container">
+      <div class="contact-wrap">
+        <div class="contact-aside reveal">
+          <p class="eyebrow">Contact &middot; 07</p>
+          <h2 class="display" id="contact-title">まずは、<em>気軽に</em>ご相談を。</h2>
+          <p class="lead">「こんなことできる？」のひと言からで大丈夫です。しつこい営業はしません。無料でお見積もり・簡単なご提案までいたします。</p>
+          <div class="contact-channels">
+            <a href="mailto:lilac.webstudio00@gmail.com"><span class="ico"><svg width="18" height="18"><use href="#i-mail"/></svg></span><span><small>Mail</small><b>lilac.webstudio00@gmail.com</b></span></a>
+            <a href="tel:000-0000-0000"><span class="ico"><svg width="18" height="18"><use href="#i-phone"/></svg></span><span><small>Tel</small><b>000-0000-0000</b></span></a>
+            <a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18"><use href="#i-ig"/></svg></span><span><small>Instagram</small><b>@haranishi.lk</b></span></a>
           </div>
-          <div class="field field--floating">
-            <select id="f-category" name="category">
-              <option value="site">Webサイトについて</option>
-              <option value="app">アプリについて</option>
-              <option value="sns">SNS運用について</option>
-              <option value="other">その他</option>
-            </select>
-            <label for="f-category">ご相談内容</label>
-          </div>
-          <div class="field field--floating">
-            <textarea id="f-message" name="message" required maxlength="1000" rows="5" placeholder=" "></textarea>
-            <label for="f-message">メッセージ <span class="req">必須</span></label>
-          </div>
-          <div class="field field--consent">
-            <label>
-              <input type="checkbox" name="consent" required />
-              <span><a href="/privacy/" target="_blank" rel="noopener">個人情報の取り扱い</a>に同意の上、送信します <span class="req">必須</span></span>
-            </label>
-          </div>
-          <button type="submit" class="btn btn--primary btn--full">
-            送信する
-            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 19 19 5M9 5h10v10"/></svg>
-          </button>
-          <p class="form-note">※ メール送信機能は準備中です。送信ボタンを押すとメールアプリが起動します。</p>
+        </div>
+
+        <form class="contact-form reveal" data-d="1" id="contact-form" novalidate>
+          <div class="field"><label for="f-name">お名前 <span class="req">*</span></label><input id="f-name" name="name" type="text" required placeholder="山田 太郎" /></div>
+          <div class="field"><label for="f-email">メールアドレス <span class="req">*</span></label><input id="f-email" name="email" type="email" required placeholder="you@example.com" /></div>
+          <div class="field"><label for="f-cat">ご相談内容</label>
+            <select id="f-cat" name="category">
+              <option>Webサイト・LP制作</option><option>Webアプリ・システム</option>
+              <option>業務自動化・分析</option><option>サイトの改善・解析</option><option>その他・まだ決まっていない</option>
+            </select></div>
+          <div class="field"><label for="f-msg">ご相談したいこと <span class="req">*</span></label><textarea id="f-msg" name="message" required placeholder="例）飲食店の予約が増えるホームページを作りたい / 予算と納期の目安が知りたい など"></textarea></div>
+          <button class="btn btn--primary" type="submit" style="width:100%;justify-content:center">送信して相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></button>
+          <p class="form-note">※ これはデザインモックです。送信は実際には行われません。本番では実送信を実装します。</p>
         </form>
       </div>
     </div>
   </section>
-
 </main>
 
-<!-- =================== FLOATING CTA =================== -->
-<aside class="floating-cta" id="floating-cta" aria-hidden="true" aria-label="お問い合わせ">
-  <a href="tel:000-0000-0000" class="floating-cta__btn floating-cta__btn--phone" aria-label="電話する">
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.2.4 2.5.6 3.8.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.4.2 2.6.6 3.8.1.4 0 .8-.2 1l-2.3 2Z"/></svg>
-  </a>
-  <a href="#contact" class="floating-cta__btn floating-cta__btn--mail" aria-label="無料相談フォームへ移動する">
-    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18v12H3z M3 6l9 7 9-7"/></svg>
-    <span>無料相談</span>
-  </a>
-</aside>
-
-<!-- =================== CONTACT SUCCESS MODAL =================== -->
-<div class="modal" id="contact-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-  <div class="modal__backdrop" data-modal-close></div>
-  <div class="modal__panel">
-    <h3 class="modal__title" id="modal-title">ありがとうございます</h3>
-    <p class="modal__body">メールアプリが立ち上がります。<br />そのまま送信ボタンを押して完了してください。</p>
-    <button type="button" class="btn btn--primary" data-modal-close>閉じる</button>
-  </div>
-</div>
-
+<!-- ============ Footer ============ -->
 <footer class="site-footer">
   <div class="container">
-    <div class="footer-grid">
-      <div class="footer-brand-block">
-        <div class="footer-brand">
-          <picture>
-            <source srcset="./assets/logo.webp" type="image/webp" />
-            <img src="./assets/logo.png" alt="" class="footer-brand__logo" width="28" height="28" />
-          </picture>
-          <span>ライラック</span>
-        </div>
-        <p>秋田から、つながりを咲かせる。<br />Web・アプリ・SNS。あなたの「届けたい」を、地元のパートナーが支えます。</p>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="wordmark" style="font-size:1.7rem"><i class="dia"></i>Lilac<i class="dia"></i></span>
+        <p>秋田・由利本荘のWeb制作。Webサイト・アプリ・業務システム・自動化を、企画から運用まで一人で。</p>
+        <p class="tagline">Bloom your connection &middot; Akita Est. 2026</p>
       </div>
-
-      <div>
-        <h4>Services</h4>
-        <ul>
-          <li><a href="/services/web/" data-cursor-label="VIEW">Web制作</a></li>
-          <li><a href="/services/app/" data-cursor-label="VIEW">アプリ開発</a></li>
-          <li><a href="/services/sns/" data-cursor-label="VIEW">SNS運用代行</a></li>
-        </ul>
+      <div class="footer-col">
+        <h4>Menu</h4>
+        <a href="works.html">制作事例</a><a href="services.html">サービス</a><a href="about.html">わたしについて</a><a href="news.html">お知らせ</a><a href="blog.html">ブログ</a>
       </div>
-
-      <div>
-        <h4>Explore</h4>
-        <ul>
-          <li><a href="/works/">実績</a></li>
-          <li><a href="/blog/">コラム</a></li>
-          <li><a href="/news/">お知らせ</a></li>
-          <li><a href="/#process">進め方</a></li>
-          <li><a href="/#about">私たちについて</a></li>
-        </ul>
-      </div>
-
-      <div>
+      <div class="footer-col">
         <h4>Contact</h4>
-        <ul>
-          <li><a href="tel:000-0000-0000" data-cursor-label="CALL">000-0000-0000</a></li>
-          <li><a href="/#contact" data-cursor-label="TALK">お問い合わせフォーム</a></li>
-        </ul>
+        <a href="mailto:lilac.webstudio00@gmail.com">lilac.webstudio00@gmail.com</a><a href="tel:000-0000-0000">000-0000-0000</a><a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener">Instagram @haranishi.lk</a>
       </div>
     </div>
-
-    <div class="footer-jumbo" aria-hidden="true">LILAC</div>
-
     <div class="footer-bottom">
-      <p class="footer-meta">秋田県 / 個人事業 / 令和8年4月1日 設立</p>
-      <nav class="footer-legal" aria-label="法的情報">
-        <a href="/privacy/">プライバシーポリシー</a>
-        <span aria-hidden="true">／</span>
-        <a href="/legal/">特定商取引法に基づく表記</a>
-      </nav>
-      <p class="footer-copy">© 2026 ライラック</p>
+      <span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span>
+      <span class="links"><a href="privacy.html">プライバシーポリシー</a><a href="legal.html">特定商取引法に基づく表記</a></span>
     </div>
   </div>
 </footer>
 
-<script src="./script.js" defer></script>
+<!-- ============ Floating CTA (mobile) ============ -->
+<div class="floating-cta">
+  <a class="btn btn--ghost btn--sm" href="tel:000-0000-0000">電話</a>
+  <a class="btn btn--primary btn--sm" href="#contact">無料で相談する</a>
+</div>
 
+<script src="app.js"></script>
 </body>
 </html>
