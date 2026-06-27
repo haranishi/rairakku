@@ -1,62 +1,81 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>ページが見つかりません | ライラック</title>
-  <meta name="robots" content="noindex, follow" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="apple-touch-icon" href="/assets/logo.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Shippori+Mincho:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <style>
-    :root{
-      --cream:#fff8ec; --paper:#fdfcfe; --ink:#2a2333; --ink-soft:#5b5366;
-      --lilac-400:#b987c8; --lilac-600:#7d4f8e; --line:#e8e1ed;
-    }
-    @media (prefers-color-scheme: dark){
-      :root{ --paper:#1a1422; --ink:#f3eaf5; --ink-soft:#c9bdd1; --line:#34293f; }
-    }
-    *{box-sizing:border-box}
-    html,body{margin:0;height:100%}
-    body{
-      font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
-      background:radial-gradient(120% 80% at 50% 30%, var(--cream) 0%, var(--paper) 70%);
-      color:var(--ink); display:grid; place-items:center; padding:24px; text-align:center;
-    }
-    @media (prefers-color-scheme: dark){
-      body{ background:radial-gradient(120% 80% at 50% 30%, #221b2e 0%, var(--paper) 70%); }
-    }
-    .wrap{max-width:520px}
-    .mark{width:64px;height:64px;margin:0 auto 24px;display:block}
-    .code{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(56px,14vw,96px);line-height:1;
-      color:var(--lilac-600);letter-spacing:.04em;margin:0 0 8px}
-    h1{font-family:"Shippori Mincho",serif;font-weight:700;font-size:clamp(1.1rem,3.4vw,1.5rem);margin:0 0 14px;letter-spacing:.04em}
-    p{color:var(--ink-soft);line-height:1.9;margin:0 0 28px;font-size:.96rem}
-    .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:999px;
-      background:linear-gradient(135deg,#7d4f8e,#b987c8);color:#fff;text-decoration:none;font-weight:600;
-      box-shadow:0 14px 30px rgba(90,56,104,.24);transition:transform .2s ease,box-shadow .2s ease}
-    .btn:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(90,56,104,.32)}
-    .sub{margin-top:18px;font-size:.86rem}
-    .sub a{color:var(--lilac-600);text-decoration:none;border-bottom:1px dotted var(--lilac-400)}
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ページが見つかりません｜Lilac（ライラック）</title>
+<meta name="robots" content="noindex" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+<!-- Loading screen: inline critical CSS — instant paint + CSS-only safety fade (must precede styles.css) -->
+<style>
+.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(46% 50% at 82% 20%,rgba(173,143,198,.16),transparent 60%),radial-gradient(40% 44% at 90% 8%,rgba(200,169,106,.16),transparent 60%),#faf8f4;transition:opacity .6s ease,visibility .6s ease;animation:loader-safety .6s ease 3.8s forwards}
+body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
+@keyframes loader-safety{to{opacity:0;visibility:hidden;pointer-events:none}}
+html.loading,body.loading{overflow:hidden}
+.loader__emblem{width:120px;height:auto}
+</style>
+<link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#16181a" />
+  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 <body>
-  <main class="wrap">
-    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b987c8"/><stop offset="1" stop-color="#7d4f8e"/></linearGradient></defs>
-      <rect width="64" height="64" rx="15" fill="url(#g)"/>
-      <g fill="#fff8ec"><circle cx="32" cy="18" r="9"/><circle cx="32" cy="46" r="9"/><circle cx="18" cy="32" r="9"/><circle cx="46" cy="32" r="9"/></g>
-      <circle cx="32" cy="32" r="6" fill="#fff"/>
-    </svg>
-    <p class="code">404</p>
-    <h1>ページが見つかりませんでした</h1>
-    <p>お探しのページは移動または削除された可能性があります。<br />お手数ですが、トップページからお探しください。</p>
-    <a class="btn" href="/">
-      トップへ戻る
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M13 6l6 6-6 6"/></svg>
-    </a>
-    <p class="sub">お急ぎの方は <a href="tel:000-0000-0000">000-0000-0000</a> までお電話ください。</p>
-  </main>
+<!-- ============ Loading screen (preloader) ============ -->
+<div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
+  <div class="loader__glow" aria-hidden="true"></div>
+  <button class="loader__skip" id="loader-skip" type="button" aria-label="ローディングをスキップ">スキップ</button>
+  <div class="loader__stage">
+    <div class="loader__emblem-wrap">
+      <svg class="loader__ring" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="loader__ring-track" cx="60" cy="60" r="54" fill="none" />
+        <circle class="loader__ring-fill" cx="60" cy="60" r="54" fill="none" pathLength="100" />
+      </svg>
+      <img class="loader__emblem" src="assets/emblem-trans.png" alt="" width="120" height="120" />
+    </div>
+    <div class="loader__word" aria-hidden="true"><i class="loader__dia"></i><span class="loader__name">Lilac</span><i class="loader__dia"></i></div>
+    <p class="loader__jp" aria-hidden="true">ライラック</p>
+    <div class="loader__bar" aria-hidden="true"><span class="loader__bar-fill"></span></div>
+    <p class="loader__pct" aria-hidden="true"><span class="loader__pct-num">0</span><span class="loader__pct-sym">%</span></p>
+    <p class="loader__tag" aria-hidden="true">BLOOM YOUR CONNECTION</p>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<header class="site-header is-scrolled" id="header">
+  <a class="brand" href="index.html" aria-label="Lilac ホーム"><img src="assets/emblem-trans.png" alt="" /><span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span></a>
+  <nav class="nav" aria-label="メインナビゲーション"><a href="works.html">Works</a><a href="services.html">Services</a><a href="index.html#why">選ばれる理由</a><a href="about.html">About</a><a href="index.html#contact">Contact</a></nav>
+  <a class="btn btn--primary btn--sm header-cta" href="index.html#contact">無料で相談する</a>
+  <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<div class="menu-overlay" id="menu">
+  <a href="works.html">制作事例<span>WORKS</span></a><a href="services.html">サービス<span>SERVICES</span></a><a href="index.html#why">選ばれる理由<span>WHY LILAC</span></a><a href="about.html">わたしについて<span>ABOUT</span></a><a href="index.html#contact">お問い合わせ<span>CONTACT</span></a>
+  <p class="menu-foot">秋田・由利本荘 ｜ lilac.webstudio00@gmail.com</p>
+</div>
+
+<main>
+  <section class="error-page">
+    <div>
+      <img src="assets/emblem-trans.png" alt="Lilac エンブレム" />
+      <p class="code">404</p>
+      <h1>ページが見つかりませんでした</h1>
+      <p class="lead" style="margin:0 auto 28px">お探しのページは移動または削除された可能性があります。<br>下のボタンからトップページへお戻りください。</p>
+      <a class="btn btn--primary" href="index.html">トップへ戻る<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom" style="margin-top:0;border-top:0;justify-content:center"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span></div>
+  </div>
+</footer>
+<script src="app.js"></script>
 </body>
 </html>
