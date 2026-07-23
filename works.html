@@ -10,13 +10,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
 <!-- Loading screen: inline critical CSS — instant paint + CSS-only safety fade (must precede styles.css) -->
 <style>
-.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(46% 50% at 82% 20%,rgba(173,143,198,.16),transparent 60%),radial-gradient(40% 44% at 90% 8%,rgba(200,169,106,.16),transparent 60%),#faf8f4;transition:opacity .6s ease,visibility .6s ease;animation:loader-safety .6s ease 3.8s forwards}
+.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(46% 50% at 82% 20%,rgba(173,143,198,.16),transparent 60%),radial-gradient(40% 44% at 90% 8%,rgba(200,169,106,.16),transparent 60%),#faf8f4;transition:opacity .6s ease,visibility .6s ease;animation:loader-safety .6s ease 2.4s forwards}
 body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes loader-safety{to{opacity:0;visibility:hidden;pointer-events:none}}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=10" />
+<link rel="stylesheet" href="styles.css?v=11" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -28,17 +28,19 @@ html.loading,body.loading{overflow:hidden}
   <meta property="og:title" content="制作事例 Works｜Lilac（ライラック）秋田のWeb制作" />
   <meta property="og:description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・多言語サイト・業務自動化。実際に動くものを公開しています。" />
   <meta property="og:url" content="https://rairakku.vercel.app/works" />
-  <meta property="og:image" content="https://rairakku.vercel.app/assets/og.png" />
+  <meta property="og:image" content="https://rairakku.vercel.app/assets/og.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ja_JP" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="制作事例 Works｜Lilac（ライラック）秋田のWeb制作" />
   <meta name="twitter:description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・多言語サイト・業務自動化。実際に動くものを公開しています。" />
-  <meta name="twitter:image" content="https://rairakku.vercel.app/assets/og.png" />
+  <meta name="twitter:image" content="https://rairakku.vercel.app/assets/og.jpg" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lilac（ライラック）","alternateName":"ライラック","url":"https://rairakku.vercel.app/","logo":"https://rairakku.vercel.app/assets/emblem.png","founder":{"@type":"Person","name":"西原 一輝"},"areaServed":"秋田県","sameAs":["https://instagram.com/haranishi.lk"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://rairakku.vercel.app/"},{"@type":"ListItem","position":2,"name":"制作事例","item":"https://rairakku.vercel.app/works"}]}</script>
 </head>
 <body>
+<div class="scroll-progress" aria-hidden="true"></div>
 <!-- ============ Loading screen (preloader) ============ -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
   <div class="loader__glow" aria-hidden="true"></div>
@@ -49,7 +51,7 @@ html.loading,body.loading{overflow:hidden}
         <circle class="loader__ring-track" cx="60" cy="60" r="54" fill="none" />
         <circle class="loader__ring-fill" cx="60" cy="60" r="54" fill="none" pathLength="100" />
       </svg>
-      <img class="loader__emblem" src="assets/emblem-trans.png" alt="" width="120" height="120" />
+      <img class="loader__emblem" src="assets/emblem-sm.webp" alt="" width="120" height="120" />
     </div>
     <div class="loader__word" aria-hidden="true"><i class="loader__dia"></i><span class="loader__name">Lilac</span><i class="loader__dia"></i></div>
     <p class="loader__jp" aria-hidden="true">ライラック</p>
@@ -64,42 +66,42 @@ html.loading,body.loading{overflow:hidden}
 </svg>
 
 <header class="site-header" id="header">
-  <a class="brand" href="index.html" aria-label="Lilac ホーム">
-    <img src="assets/emblem-trans.png" alt="" />
+  <a class="brand" href="/" aria-label="Lilac ホーム">
+    <img src="assets/emblem-sm.webp" alt="" width="38" height="38" />
     <span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span>
   </a>
   <nav class="nav" aria-label="メインナビゲーション">
-    <a href="works.html">Works</a><a href="services.html">Services</a>
-    <a href="index.html#why">選ばれる理由</a><a href="about.html">About</a><a href="index.html#contact">Contact</a>
+    <a href="/works">Works</a><a href="/services">Services</a>
+    <a href="/#why">選ばれる理由</a><a href="/about">About</a><a href="/#contact">Contact</a>
   </nav>
-  <a class="btn btn--primary btn--sm header-cta" href="index.html#contact">無料で相談する</a>
+  <a class="btn btn--primary btn--sm header-cta" href="/#contact">無料で相談する</a>
   <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 <div class="menu-overlay" id="menu">
-  <a href="works.html">制作事例<span>WORKS</span></a><a href="services.html">サービス<span>SERVICES</span></a>
-  <a href="index.html#why">選ばれる理由<span>WHY LILAC</span></a><a href="about.html">わたしについて<span>ABOUT</span></a>
-  <a href="index.html#contact">お問い合わせ<span>CONTACT</span></a>
+  <a href="/works">制作事例<span>WORKS</span></a><a href="/services">サービス<span>SERVICES</span></a>
+  <a href="/#why">選ばれる理由<span>WHY LILAC</span></a><a href="/about">わたしについて<span>ABOUT</span></a>
+  <a href="/#contact">お問い合わせ<span>CONTACT</span></a>
   <p class="menu-foot">秋田・由利本荘 ｜ lilac.webstudio00@gmail.com</p>
 </div>
 
 <main>
   <section class="page-hero">
     <div class="container">
-      <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; Works</p>
+      <p class="breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; Works</p>
       <h1><span class="en">Works</span>作品で、語る。</h1>
-      <p class="lead">「テンプレで同じ顔」にしない。実際に作って動かしてきたものを、守秘の範囲で一般化してご紹介します。<br>画像はプレースホルダーです。</p>
+      <p class="lead">「テンプレで同じ顔」にしない。実際に作って動かしてきたものを、守秘の範囲で一般化してご紹介します。</p>
     </div>
   </section>
 
   <section class="section" style="padding-top:10px">
     <div class="container">
-      <div class="works-grid">
-        <article class="work-card reveal" data-d="1"><div class="work-card__media"><span class="ph">Citizen Science App</span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">公開運用中</span></div><h3>市民科学アプリ「ザリダス」</h3><p>AI画像判定・多言語・PWA。地域×環境テーマの市民参加型アプリを企画から開発・運用。</p><p class="work-card__result">zaridasu.com — <b>公開中</b></p></div></article>
-        <article class="work-card reveal" data-d="2"><div class="work-card__media"><span class="ph">Shift Scheduler</span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div><h3>シフト管理アプリ「シュフト」</h3><p>週単位でシフトを管理できる、スタッフとマネージャー向けのWebアプリ。希望提出から作成・共有まで一元化。</p><p class="work-card__result">Webアプリとして — <b>運用中</b></p></div></article>
-        <article class="work-card reveal" data-d="3"><div class="work-card__media"><span class="ph">Multilingual Site</span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">4 Languages</span></div><h3>複合施設サイト（4言語）</h3><p>多言語の施設サイトを情報設計から実装。多言語運用まで対応。</p><p class="work-card__result"><b>4言語対応</b></p></div></article>
-        <article class="work-card reveal" data-d="1"><div class="work-card__media"><span class="ph">Automation &amp; Analytics</span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自動化 / 分析</span><span class="tag">GAS / GA4</span></div><h3>運用データの分析自動化</h3><p>各種データをGASで自動集計・可視化。手作業のレポートを仕組みに変え、改善提案まで内製。</p><p class="work-card__result">レポートを <b>自動化</b></p></div></article>
-        <article class="work-card reveal" data-d="2"><div class="work-card__media"><span class="ph">Self Product (WIP)</span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社プロダクト</span><span class="tag">開発中</span></div><h3>「find」服スワイプアプリ</h3><p>スワイプUIのファッション系アプリ。<b>開発中の自社プロダクト</b>です（実績ではなく取り組みの紹介）。</p><p class="work-card__result"><b>MVP 開発中</b></p></div></article>
-        <article class="work-card reveal" data-d="3"><div class="work-card__media"><span class="ph">This Website</span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社サイト</span><span class="tag">表現の実演</span></div><h3>自社サイト（このサイト）</h3><p>名刺と同じブランドで設計したコーポレートサイト。技術や表現は「自社サイトで実演」してお見せします。</p><p class="work-card__result">rairakku.vercel.app</p></div></article>
+      <div class="works-grid" data-stagger>
+        <article class="work-card"><div class="work-card__media work-card__media--shot"><img src="assets/works/zaridasu.webp" alt="市民科学アプリ「ザリダス」の実際の画面" width="1280" height="800" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">公開運用中</span></div><h3>市民科学アプリ「ザリダス」</h3><p>AI画像判定・多言語・PWA。地域×環境テーマの市民参加型アプリを企画から開発・運用。</p><p class="work-card__result">zaridasu.com — <b>公開中</b></p></div></article>
+        <article class="work-card"><div class="work-card__media"><img src="assets/works/visual-shuft.svg" alt="シフト管理アプリ「シュフト」の画面イメージ" width="800" height="500" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div><h3>シフト管理アプリ「シュフト」</h3><p>週単位でシフトを管理できる、スタッフとマネージャー向けのWebアプリ。希望提出から作成・共有まで一元化。</p><p class="work-card__result">Webアプリとして — <b>運用中</b></p></div></article>
+        <article class="work-card"><div class="work-card__media"><img src="assets/works/visual-multilingual.svg" alt="多言語対応サイトのイメージ" width="800" height="500" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">4 Languages</span></div><h3>複合施設サイト（4言語）</h3><p>多言語の施設サイトを情報設計から実装。多言語運用まで対応。</p><p class="work-card__result"><b>4言語対応</b></p></div></article>
+        <article class="work-card"><div class="work-card__media"><img src="assets/works/visual-automation.svg" alt="業務自動化・データ分析のイメージ" width="800" height="500" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自動化 / 分析</span><span class="tag">GAS / GA4</span></div><h3>運用データの分析自動化</h3><p>各種データをGASで自動集計・可視化。手作業のレポートを仕組みに変え、改善提案まで内製。</p><p class="work-card__result">レポートを <b>自動化</b></p></div></article>
+        <article class="work-card"><div class="work-card__media"><img src="assets/works/visual-find.svg" alt="服スワイプアプリ「find」のイメージ" width="800" height="500" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社プロダクト</span><span class="tag">開発中</span></div><h3>「find」服スワイプアプリ</h3><p>スワイプUIのファッション系アプリ。<b>開発中の自社プロダクト</b>です（実績ではなく取り組みの紹介）。</p><p class="work-card__result"><b>MVP 開発中</b></p></div></article>
+        <article class="work-card"><div class="work-card__media work-card__media--shot"><img src="assets/works/lilac-site.webp" alt="Lilac自社サイト（このサイト）の実際の画面" width="1280" height="800" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社サイト</span><span class="tag">表現の実演</span></div><h3>自社サイト（このサイト）</h3><p>名刺と同じブランドで設計したコーポレートサイト。技術や表現は「自社サイトで実演」してお見せします。</p><p class="work-card__result">rairakku.vercel.app</p></div></article>
       </div>
     </div>
   </section>
@@ -113,7 +115,7 @@ html.loading,body.loading{overflow:hidden}
         <p class="lead">1つの事例を「課題 → アプローチ → 結果」で見せる構成のサンプルです。実案件は許諾・数値の裏取り後に実名・実数で掲載します。</p>
       </header>
       <div class="about-grid">
-        <div class="about-portrait reveal"><div class="frame" style="aspect-ratio:4/3"><span class="ph">Screenshot</span></div></div>
+        <div class="about-portrait reveal"><div class="frame frame--shot" style="aspect-ratio:4/3"><img src="assets/works/zaridasu-case.webp" alt="ザリダスの画面スクリーンショット" width="1200" height="900" loading="lazy" /></div></div>
         <div class="prose reveal" data-d="1">
           <h2>課題</h2><p>地域の生き物を市民が記録・共有できる仕組みがなく、写真からの判定や多言語対応にハードルがあった。</p>
           <h2>アプローチ</h2><p>AI画像判定を組み込んだPWAとして設計。多言語・オフライン対応・投稿フローを最小ステップで実装し、AIで開発を高速化。</p>
@@ -128,7 +130,7 @@ html.loading,body.loading{overflow:hidden}
       <div class="divider"><i class="dia"></i></div>
       <h2 class="display reveal">あなたの「やりたい」も、<em>作品</em>に。</h2>
       <p class="lead reveal" style="margin:14px auto 28px">まずは無料でご相談ください。実現できるか、いくらくらいか、正直にお伝えします。</p>
-      <a class="btn btn--primary reveal" href="index.html#contact">無料で相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn--primary reveal" href="/#contact">無料で相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
 </main>
@@ -137,12 +139,12 @@ html.loading,body.loading{overflow:hidden}
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand"><span class="wordmark" style="font-size:1.7rem"><i class="dia"></i>Lilac<i class="dia"></i></span><p>秋田・由利本荘のWeb制作。企画から運用まで一人で。</p><p class="tagline">Bloom your connection &middot; Akita Est. 2026</p></div>
-      <div class="footer-col"><h4>Menu</h4><a href="works.html">制作事例</a><a href="services.html">サービス</a><a href="about.html">わたしについて</a><a href="news.html">お知らせ</a><a href="blog.html">ブログ</a></div>
+      <div class="footer-col"><h4>Menu</h4><a href="/works">制作事例</a><a href="/services">サービス</a><a href="/about">わたしについて</a><a href="/news">お知らせ</a><a href="/blog">ブログ</a></div>
       <div class="footer-col"><h4>Contact</h4><a href="mailto:lilac.webstudio00@gmail.com">lilac.webstudio00@gmail.com</a><a href="tel:000-0000-0000">000-0000-0000</a><a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener">@haranishi.lk</a></div>
     </div>
-    <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="privacy.html">プライバシーポリシー</a><a href="legal.html">特商法表記</a></span></div>
+    <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="/privacy">プライバシーポリシー</a><a href="/legal">特商法表記</a></span></div>
   </div>
 </footer>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

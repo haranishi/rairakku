@@ -1,7 +1,8 @@
 /* ============================================================
-   Lilac — Light Luxury Redesign (v10 mock)
+   Lilac — Light Luxury (v11 "Quiet Luxury" elevation)
    名刺準拠: 白/クリーム × ゴールド × ライラック紫 × ニアブラック
-   Figma 前のたたき台 / design tokens & components
+   v11: 紙のグレイン質感 / タイポジャンプ率UP / ダークの章(Why) /
+        マーキー帯 / 実スクショ用ブラウザ枠 / FAQ / 花びらCanvas対応
    ============================================================ */
 
 /* ---------- Design Tokens ---------- */
@@ -36,8 +37,8 @@
   --f-serif-jp: "Noto Serif JP", "Playfair Display", serif;
   --f-jp:       "Noto Sans JP", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
 
-  --t-hero:     clamp(2.6rem, 6.4vw, 5.3rem);
-  --t-display:  clamp(1.9rem, 3.8vw, 3.1rem);
+  --t-hero:     clamp(2.5rem, 6.6vw, 5.6rem);
+  --t-display:  clamp(2rem, 4.4vw, 3.5rem);
   --t-h3:       clamp(1.25rem, 2vw, 1.6rem);
   --eyebrow:    .76rem;
   --track-wide: .26em;
@@ -72,11 +73,20 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
-  /* faint warm paper wash */
-  background-image:
+}
+/* faint warm paper wash — fixed composited layer (bg-attachment:fixed はモバイルでジャンクするため不使用) */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
     radial-gradient(120% 80% at 88% -8%, rgba(200,169,106,.10), transparent 46%),
     radial-gradient(90% 60% at 8% 4%, rgba(173,143,198,.07), transparent 50%);
-  background-attachment: fixed;
+}
+/* paper grain — 印刷物の紙質。テキストにも薄く乗るのが意図 */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 2000; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: .045; mix-blend-mode: multiply;
 }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
@@ -219,12 +229,23 @@ ul { list-style: none; }
     radial-gradient(46% 50% at 82% 22%, rgba(173,143,198,.30), transparent 60%),
     radial-gradient(40% 44% at 92% 10%, rgba(200,169,106,.26), transparent 60%);
   filter: blur(6px); }
-.hero__emblem { position: absolute; right: clamp(-60px, -2vw, 0px); top: 14%; width: clamp(220px, 34vw, 460px);
-  opacity: .9; z-index: 0; filter: drop-shadow(0 20px 50px rgba(125,79,142,.16)); animation: floaty 9s ease-in-out infinite; }
+.hero__emblem { position: absolute; right: clamp(24px, 6vw, 120px); top: 16%; width: clamp(230px, 29vw, 420px);
+  opacity: .62; z-index: 0; filter: drop-shadow(0 20px 50px rgba(125,79,142,.14)); animation: floaty 9s ease-in-out infinite; }
+/* orbiting hairline ring behind the emblem */
+.hero__ring { position: absolute; right: clamp(-30px, 1.5vw, 66px); top: 8%; width: clamp(330px, 40vw, 560px); aspect-ratio: 1;
+  border: 1px solid rgba(200,169,106,.38); border-radius: 50%; z-index: 0; pointer-events: none;
+  animation: spin 80s linear infinite; }
+.hero__ring::before { content: ""; position: absolute; top: -5px; left: 50%; width: 9px; height: 9px;
+  background: var(--lilac); rotate: 45deg; border-radius: 1px; box-shadow: 0 0 0 4px rgba(173,143,198,.14); }
+.hero__ring::after { content: ""; position: absolute; bottom: 7%; right: 7%; width: 5px; height: 5px;
+  background: var(--gold); border-radius: 50%; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* petals canvas (index hero only, JS-driven) */
+.petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 .hero__inner { position: relative; z-index: 1; max-width: 760px; }
 .hero h1 { font-family: var(--f-serif-jp); font-weight: 700; font-size: var(--t-hero); line-height: 1.22; letter-spacing: .005em; margin: 1.1rem 0 0; }
-.hero h1 .accent { color: var(--lilac-d); white-space: nowrap; }
+.hero h1 .accent { color: var(--lilac-d); }
 /* screenshot/cap helper: collapse full-height hero so long pages flow */
 .cap .hero { min-height: auto; padding-top: 150px; padding-bottom: 90px; }
 .hero h1 .en { display: block; font-family: var(--f-serif-en); font-style: italic; font-weight: 500; color: var(--gold-ink); font-size: .42em; letter-spacing: .04em; margin-top: .5rem; }
@@ -425,7 +446,8 @@ ul { list-style: none; }
   .works-grid, .pricing { grid-template-columns: 1fr; }
   .service-row { grid-template-columns: 40px 1fr; }
   .service-row__cta { grid-column: 2; justify-self: start; margin-top: 10px; }
-  .hero__emblem { opacity: .42; width: 280px; top: auto; bottom: 6%; }
+  .hero__emblem { opacity: .16; width: 230px; top: auto; bottom: 3%; right: -30px; }
+  .hero__ring { display: none; }
   .hero { min-height: auto; padding-top: 130px; }
   .floating-cta { display: flex; }
   .footer-top { grid-template-columns: 1fr; }
@@ -622,4 +644,110 @@ body.is-loaded .loader {
     filter: none !important;
     transition: opacity .2s linear, visibility .2s linear !important;
   }
+}
+
+/* ============================================================
+   v11 — Quiet Luxury elevation components
+   ============================================================ */
+
+/* ---------- Scroll progress hairline ---------- */
+.scroll-progress { position: fixed; top: 0; left: 0; width: 100%; height: 2px; z-index: 130;
+  background: linear-gradient(90deg, var(--gold), var(--lilac)); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+
+/* ---------- Title mask reveal & stagger (progressive enhancement) ---------- */
+.js .reveal-title { opacity: 0; transform: translateY(30px); clip-path: inset(0 0 100% 0);
+  transition: opacity .85s var(--ease), transform .85s var(--ease), clip-path .85s var(--ease); }
+.js .reveal-title.is-in { opacity: 1; transform: none; clip-path: inset(0 0 -14% 0); }
+.js [data-stagger] > * { opacity: 0; transform: translateY(26px);
+  transition: opacity .75s var(--ease), transform .75s var(--ease); transition-delay: calc(var(--si, 0) * 85ms); }
+.js [data-stagger].is-in > * { opacity: 1; transform: none; }
+
+/* ---------- Primary button gold sheen ---------- */
+.btn--primary { position: relative; overflow: hidden; }
+.btn--primary::before { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 42%;
+  background: linear-gradient(100deg, transparent, rgba(222,196,143,.38), transparent);
+  transform: skewX(-18deg); transition: left .65s var(--ease); pointer-events: none; }
+.btn--primary:hover::before, .btn--primary:focus-visible::before { left: 130%; }
+
+/* ---------- Focus ring (keyboard) ---------- */
+a:focus-visible, button:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--lilac-d); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- Work media: real screenshots & visuals ---------- */
+.work-card__media > img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease); }
+.work-card:hover .work-card__media > img { transform: scale(1.03); }
+/* browser-chrome frame for real screenshots */
+.work-card__media--shot { display: block; background: #fdfcfa; }
+.work-card__media--shot::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 28px; z-index: 1;
+  background: linear-gradient(180deg, #f4eee1, #ece3d2); border-bottom: 1px solid var(--line-soft); }
+.work-card__media--shot::after { content: ""; position: absolute; top: 10px; left: 14px; width: 8px; height: 8px; z-index: 2;
+  border-radius: 50%; background: rgba(200,169,106,.8);
+  box-shadow: 14px 0 0 rgba(173,143,198,.65), 28px 0 0 rgba(22,24,26,.18); }
+.work-card__media--shot img { position: absolute; inset: 28px 0 0 0; width: 100%; height: calc(100% - 28px);
+  object-fit: cover; object-position: top; transition: transform .8s var(--ease); }
+.work-card:hover .work-card__media--shot img { transform: scale(1.035); }
+.frame--shot { position: relative; }
+.frame--shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+/* ---------- Dark chapter (Why section) ---------- */
+.section--dark { background: var(--ink); color: var(--paper); }
+.section--dark .eyebrow { color: var(--gold-l); }
+.section--dark .eyebrow::before { background: linear-gradient(90deg, transparent, var(--gold-l)); }
+.section--dark .eyebrow--center::after { background: linear-gradient(90deg, var(--gold-l), transparent); }
+.section--dark .display { color: var(--paper); }
+.section--dark .display em { color: var(--gold-l); }
+.section--dark .lead { color: rgba(250,248,244,.72); }
+.section--dark .why-card { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); box-shadow: none; }
+.section--dark .why-card:hover { box-shadow: 0 18px 50px rgba(0,0,0,.35); border-color: rgba(200,169,106,.45); }
+.section--dark .why-card h3 { color: var(--paper); }
+.section--dark .why-card p { color: rgba(250,248,244,.68); }
+.section--dark .why-card__no { color: var(--gold); opacity: 1; }
+.why-card--accent { background: linear-gradient(150deg, rgba(200,169,106,.18), rgba(173,143,198,.14)) !important;
+  border-color: rgba(200,169,106,.42) !important; }
+
+/* ---------- Marquee band ---------- */
+.marquee { overflow: hidden; padding-block: clamp(30px, 5vw, 54px); border-block: 1px solid var(--line-soft); }
+.marquee__track { display: flex; width: max-content; animation: marquee 46s linear infinite; }
+.marquee__set { display: flex; align-items: center; gap: clamp(36px, 5vw, 72px); padding-right: clamp(36px, 5vw, 72px); }
+.marquee__set span { font-family: var(--f-caps); font-size: clamp(2.1rem, 5.6vw, 4.4rem); letter-spacing: .1em;
+  text-transform: uppercase; white-space: nowrap; color: transparent;
+  -webkit-text-stroke: 1px rgba(138,106,46,.42); }
+.marquee__set i { width: 10px; height: 10px; flex: none; rotate: 45deg; background: var(--lilac); opacity: .55; border-radius: 1px; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- FAQ ---------- */
+.faq { max-width: 860px; margin-inline: auto; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { display: flex; align-items: baseline; gap: 16px; padding: 22px 6px; cursor: pointer; list-style: none;
+  font-family: var(--f-serif-jp); font-weight: 600; font-size: 1.05rem; line-height: 1.6; transition: color .3s; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary:hover { color: var(--lilac-d); }
+.faq summary .q { font-family: var(--f-serif-en); font-style: italic; font-weight: 500; color: var(--gold-ink); flex: none; font-size: 1.15rem; }
+.faq summary .x { margin-left: auto; flex: none; color: var(--gold-ink); font-family: var(--f-serif-en); font-size: 1.3rem; line-height: 1;
+  transition: transform .35s var(--ease); align-self: center; }
+.faq details[open] summary .x { transform: rotate(45deg); }
+.faq .faq__a { padding: 2px 6px 24px 43px; color: var(--ink-2); font-size: .95rem; max-width: 66ch; }
+.faq .faq__a b { color: var(--ink); font-weight: 600; }
+
+/* ---------- Footer watermark ---------- */
+.site-footer { overflow: hidden; }
+.site-footer::after { content: "Lilac" / ""; position: absolute; right: -1%; bottom: -0.32em; z-index: 0; pointer-events: none;
+  font-family: var(--f-serif-en); font-style: italic; font-weight: 600; line-height: 1;
+  font-size: clamp(7rem, 20vw, 17rem); color: transparent; -webkit-text-stroke: 1px rgba(200,169,106,.20); }
+.site-footer .container { position: relative; z-index: 1; }
+
+/* ---------- Contact form success ---------- */
+.form-success { text-align: center; padding: clamp(30px, 5vw, 56px) 20px; }
+.form-success .mark { width: 60px; height: 60px; margin: 0 auto 18px; border-radius: 50%;
+  border: 1px solid var(--line-gold); display: grid; place-items: center; color: var(--gold-ink); }
+.form-success h3 { font-family: var(--f-serif-jp); font-size: 1.3rem; font-weight: 600; margin-bottom: 8px; }
+.form-success p { color: var(--ink-3); font-size: .92rem; }
+
+/* honeypot (bot trap) */
+.hp-field { position: absolute !important; left: -9999px !important; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+
+/* ---------- v11 responsive touches ---------- */
+@media (max-width: 760px) {
+  .faq .faq__a { padding-left: 6px; }
+  .site-footer::after { font-size: 34vw; opacity: .8; }
 }

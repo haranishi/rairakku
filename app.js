@@ -19,7 +19,8 @@
   var STORE_KEY = 'lilac-loader-shown';
   var SESS_KEY  = 'lilac-loader-seen';
   var WEEK_MS   = 7 * 24 * 60 * 60 * 1000;
-  var MIN_MS = 800, MAX_MS = 2500, SAFETY_MS = 4000;
+  /* v11: 初回訪問の体感を優先し 2500→1400ms に短縮（REQ-v11 FR-4） */
+  var MIN_MS = 600, MAX_MS = 1400, SAFETY_MS = 2600;
 
   var now = (window.performance && performance.now)
     ? function () { return performance.now(); }
@@ -147,7 +148,7 @@
     var ready = loaded && elapsed >= MIN_MS;
     var cap = ready ? 100 : 99;          // never show 100 until truly loaded
     var aim = Math.min(target, cap);
-    displayed += (aim - displayed) * 0.08 + 0.18;   // ease toward aim + gentle creep
+    displayed += (aim - displayed) * 0.1 + 0.3;     // ease toward aim + gentle creep (v11: faster)
     if (displayed > cap) displayed = cap;
     var floor = (elapsed / MAX_MS) * 100;            // time-based floor → always advances
     if (floor > cap) floor = cap;
@@ -164,7 +165,7 @@
   setTimeout(function () { close(); }, SAFETY_MS);
 })();
 
-/* Lilac light-luxury mock — minimal interactions */
+/* ============ Lilac v11 — interactions ============ */
 (function () {
   'use strict';
 
@@ -175,6 +176,25 @@
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+
+  // Scroll progress hairline
+  var prog = document.querySelector('.scroll-progress');
+  if (prog) {
+    var progTick = false;
+    var onProg = function () {
+      if (progTick) return;
+      progTick = true;
+      requestAnimationFrame(function () {
+        var d = document.documentElement;
+        var max = d.scrollHeight - window.innerHeight;
+        prog.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.scrollY / max) : 0) + ')';
+        progTick = false;
+      });
+    };
+    onProg();
+    window.addEventListener('scroll', onProg, { passive: true });
+    window.addEventListener('resize', onProg, { passive: true });
+  }
 
   // Mobile menu
   var burger = document.getElementById('hamburger');
@@ -193,10 +213,13 @@
     a.addEventListener('click', function () { setMenu(false); });
   });
 
-  // Reveal on scroll (skip entirely in ?static mode → everything stays visible)
+  // Reveal on scroll: .reveal / .reveal-title / [data-stagger]（?static では全表示のまま）
   var STATIC = location.search.indexOf('static') > -1 || location.hash.indexOf('static') > -1;
   if (STATIC) document.documentElement.classList.add('cap'); // collapse 100svh hero for full-page capture
-  var reveals = document.querySelectorAll('.reveal');
+  document.querySelectorAll('[data-stagger]').forEach(function (el) {
+    Array.prototype.forEach.call(el.children, function (c, i) { c.style.setProperty('--si', i); });
+  });
+  var reveals = document.querySelectorAll('.reveal, .reveal-title, [data-stagger]');
   if (!STATIC && 'IntersectionObserver' in window && reveals.length) {
     document.documentElement.classList.add('js');
     var io = new IntersectionObserver(function (entries) {
@@ -207,12 +230,149 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
-  // Contact form (mock only)
+  /* ---- Hero petals — 超軽量Canvas演出（ライブラリなし / REQ-v11 FR-3）
+     ガード: reduced-motion無効・画面外/非表示タブで完全停止・DPR上限2・約30fps ---- */
+  (function () {
+    var canvas = document.getElementById('petals');
+    if (!canvas || !canvas.getContext) return;
+    var mq = null;
+    try { mq = window.matchMedia('(prefers-reduced-motion: reduce)'); } catch (e) {}
+    if (mq && mq.matches) { canvas.parentNode && canvas.parentNode.removeChild(canvas); return; }
+
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, petals = [], raf = 0;
+    var running = false, inView = true;
+    var COUNT = 14, FRAME = 1000 / 30;
+
+    function size() {
+      var r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = Math.max(1, Math.round(W * dpr));
+      canvas.height = Math.max(1, Math.round(H * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function mk(seed) {
+      return {
+        x: Math.random() * W,
+        y: seed ? Math.random() * H : -24,
+        s: 6 + Math.random() * 9,
+        vy: 0.22 + Math.random() * 0.5,
+        drift: 0.5 + Math.random() * 1.1,
+        ph: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.012,
+        lilac: Math.random() < 0.74,
+        a: 0.16 + Math.random() * 0.26
+      };
+    }
+    function draw(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.beginPath();
+      ctx.moveTo(0, -p.s);
+      ctx.quadraticCurveTo(p.s * 0.82, -p.s * 0.25, 0, p.s);
+      ctx.quadraticCurveTo(-p.s * 0.82, -p.s * 0.25, 0, -p.s);
+      ctx.fillStyle = p.lilac
+        ? 'rgba(173,143,198,' + p.a + ')'
+        : 'rgba(200,169,106,' + (p.a * 0.85) + ')';
+      ctx.fill();
+      ctx.restore();
+    }
+    var last = 0;
+    function tick(t) {
+      if (!running) return;
+      raf = requestAnimationFrame(tick);
+      if (t - last < FRAME) return;
+      last = t;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < petals.length; i++) {
+        var p = petals[i];
+        p.ph += 0.008; p.rot += p.vr;
+        p.y += p.vy; p.x += Math.sin(p.ph) * p.drift * 0.4;
+        if (p.y > H + 26) { petals[i] = mk(false); continue; }
+        if (p.x < -30) p.x = W + 24;
+        if (p.x > W + 30) p.x = -24;
+        draw(p);
+      }
+    }
+    function start() { if (running || !inView || document.hidden) return; running = true; last = 0; raf = requestAnimationFrame(tick); }
+    function stop() { running = false; if (raf) cancelAnimationFrame(raf); }
+
+    size();
+    for (var i = 0; i < COUNT; i++) petals.push(mk(true));
+    window.addEventListener('resize', function () { size(); }, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) {
+        inView = en[0].isIntersecting;
+        inView ? start() : stop();
+      }, { threshold: 0 }).observe(canvas);
+    } else { start(); }
+    document.addEventListener('visibilitychange', function () {
+      document.hidden ? stop() : start();
+    });
+    if (mq && mq.addEventListener) mq.addEventListener('change', function (ev) {
+      if (ev.matches) { stop(); canvas.parentNode && canvas.parentNode.removeChild(canvas); }
+    });
+  })();
+
+  /* ---- Contact form — 実送信（REQ-v11 FR-1.1）
+     GFORM設定済み → Googleフォームへ送信（no-cors）
+     未設定      → mailto フォールバック（メーラー起動）。モック動作は廃止 ---- */
+  var GFORM = {
+    action: '',   // 例: 'https://docs.google.com/forms/d/e/XXXXXXXX/formResponse'
+    fields: { name: '', email: '', category: '', message: '' }  // 例: 'entry.1234567890'
+  };
+  var MAIL_TO = 'lilac.webstudio00@gmail.com';
+
   var form = document.getElementById('contact-form');
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
+    var hp = form.querySelector('.hp-field');
+    if (hp && hp.value) return;                       // honeypot: silently drop bots
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    var v = function (sel) { var el = form.querySelector(sel); return el ? el.value.trim() : ''; };
+    var data = { name: v('#f-name'), email: v('#f-email'), category: v('#f-cat'), message: v('#f-msg') };
     var btn = form.querySelector('button[type="submit"]');
-    if (btn) { btn.textContent = 'ありがとうございます（モック）'; btn.style.background = 'var(--lilac-d)'; }
+
+    function showSuccess() {
+      form.innerHTML =
+        '<div class="form-success" role="status">' +
+        '<div class="mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>' +
+        '<h3>ありがとうございます。</h3>' +
+        '<p>内容を確認のうえ、順次ご返信します。<br>お急ぎの場合はお電話（<a href="tel:000-0000-0000">000-0000-0000</a>）でどうぞ。</p>' +
+        '</div>';
+    }
+    function mailtoFallback() {
+      var subject = '【ご相談】' + (data.name || 'お名前未入力') + ' 様より（Webサイト）';
+      var bodyText = 'お名前: ' + data.name + '\nメールアドレス: ' + data.email +
+        '\nご相談内容: ' + data.category + '\n\n' + data.message + '\n';
+      location.href = 'mailto:' + MAIL_TO +
+        '?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(bodyText);
+      var note = form.querySelector('.form-note');
+      if (note) note.innerHTML = 'メールソフトが開きます。開かない場合は <b>' + MAIL_TO + '</b> へ直接お送りください。';
+    }
+
+    if (GFORM.action && GFORM.fields.name) {
+      if (btn) { btn.disabled = true; btn.textContent = '送信しています…'; }
+      var fd = new FormData();
+      fd.append(GFORM.fields.name, data.name);
+      fd.append(GFORM.fields.email, data.email);
+      if (GFORM.fields.category) fd.append(GFORM.fields.category, data.category);
+      fd.append(GFORM.fields.message, data.message);
+      fetch(GFORM.action, { method: 'POST', mode: 'no-cors', body: fd })
+        .then(showSuccess)
+        .catch(function () {
+          if (btn) { btn.disabled = false; btn.textContent = '送信して相談する'; }
+          mailtoFallback();
+        });
+    } else {
+      mailtoFallback();
+    }
   });
 
   // Year (if any placeholder)

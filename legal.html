@@ -11,13 +11,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
 <!-- Loading screen: inline critical CSS — instant paint + CSS-only safety fade (must precede styles.css) -->
 <style>
-.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(46% 50% at 82% 20%,rgba(173,143,198,.16),transparent 60%),radial-gradient(40% 44% at 90% 8%,rgba(200,169,106,.16),transparent 60%),#faf8f4;transition:opacity .6s ease,visibility .6s ease;animation:loader-safety .6s ease 3.8s forwards}
+.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(46% 50% at 82% 20%,rgba(173,143,198,.16),transparent 60%),radial-gradient(40% 44% at 90% 8%,rgba(200,169,106,.16),transparent 60%),#faf8f4;transition:opacity .6s ease,visibility .6s ease;animation:loader-safety .6s ease 2.4s forwards}
 body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes loader-safety{to{opacity:0;visibility:hidden;pointer-events:none}}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=10" />
+<link rel="stylesheet" href="styles.css?v=11" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -25,6 +25,7 @@ html.loading,body.loading{overflow:hidden}
   <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 <body>
+<div class="scroll-progress" aria-hidden="true"></div>
 <!-- ============ Loading screen (preloader) ============ -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
   <div class="loader__glow" aria-hidden="true"></div>
@@ -35,7 +36,7 @@ html.loading,body.loading{overflow:hidden}
         <circle class="loader__ring-track" cx="60" cy="60" r="54" fill="none" />
         <circle class="loader__ring-fill" cx="60" cy="60" r="54" fill="none" pathLength="100" />
       </svg>
-      <img class="loader__emblem" src="assets/emblem-trans.png" alt="" width="120" height="120" />
+      <img class="loader__emblem" src="assets/emblem-sm.webp" alt="" width="120" height="120" />
     </div>
     <div class="loader__word" aria-hidden="true"><i class="loader__dia"></i><span class="loader__name">Lilac</span><i class="loader__dia"></i></div>
     <p class="loader__jp" aria-hidden="true">ライラック</p>
@@ -46,20 +47,20 @@ html.loading,body.loading{overflow:hidden}
 </div>
 
 <header class="site-header" id="header">
-  <a class="brand" href="index.html" aria-label="Lilac ホーム"><img src="assets/emblem-trans.png" alt="" /><span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span></a>
-  <nav class="nav" aria-label="メインナビゲーション"><a href="works.html">Works</a><a href="services.html">Services</a><a href="index.html#why">選ばれる理由</a><a href="about.html">About</a><a href="index.html#contact">Contact</a></nav>
-  <a class="btn btn--primary btn--sm header-cta" href="index.html#contact">無料で相談する</a>
+  <a class="brand" href="/" aria-label="Lilac ホーム"><img src="assets/emblem-sm.webp" alt="" width="38" height="38" /><span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span></a>
+  <nav class="nav" aria-label="メインナビゲーション"><a href="/works">Works</a><a href="/services">Services</a><a href="/#why">選ばれる理由</a><a href="/about">About</a><a href="/#contact">Contact</a></nav>
+  <a class="btn btn--primary btn--sm header-cta" href="/#contact">無料で相談する</a>
   <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
 <div class="menu-overlay" id="menu">
-  <a href="works.html">制作事例<span>WORKS</span></a><a href="services.html">サービス<span>SERVICES</span></a><a href="index.html#why">選ばれる理由<span>WHY LILAC</span></a><a href="about.html">わたしについて<span>ABOUT</span></a><a href="index.html#contact">お問い合わせ<span>CONTACT</span></a>
+  <a href="/works">制作事例<span>WORKS</span></a><a href="/services">サービス<span>SERVICES</span></a><a href="/#why">選ばれる理由<span>WHY LILAC</span></a><a href="/about">わたしについて<span>ABOUT</span></a><a href="/#contact">お問い合わせ<span>CONTACT</span></a>
   <p class="menu-foot">秋田・由利本荘 ｜ lilac.webstudio00@gmail.com</p>
 </div>
 
 <main>
   <section class="page-hero">
     <div class="container">
-      <p class="breadcrumb"><a href="index.html">Home</a> &nbsp;/&nbsp; Legal</p>
+      <p class="breadcrumb"><a href="/">Home</a> &nbsp;/&nbsp; Legal</p>
       <h1><span class="en">Legal</span>特定商取引法に基づく表記</h1>
     </div>
   </section>
@@ -92,12 +93,12 @@ html.loading,body.loading{overflow:hidden}
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand"><span class="wordmark" style="font-size:1.7rem"><i class="dia"></i>Lilac<i class="dia"></i></span><p>秋田・由利本荘のWeb制作。企画から運用まで一人で。</p><p class="tagline">Bloom your connection &middot; Akita Est. 2026</p></div>
-      <div class="footer-col"><h4>Menu</h4><a href="works.html">制作事例</a><a href="services.html">サービス</a><a href="about.html">わたしについて</a><a href="news.html">お知らせ</a><a href="blog.html">ブログ</a></div>
+      <div class="footer-col"><h4>Menu</h4><a href="/works">制作事例</a><a href="/services">サービス</a><a href="/about">わたしについて</a><a href="/news">お知らせ</a><a href="/blog">ブログ</a></div>
       <div class="footer-col"><h4>Contact</h4><a href="mailto:lilac.webstudio00@gmail.com">lilac.webstudio00@gmail.com</a><a href="tel:000-0000-0000">000-0000-0000</a><a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener">@haranishi.lk</a></div>
     </div>
-    <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="privacy.html">プライバシーポリシー</a><a href="legal.html">特商法表記</a></span></div>
+    <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="/privacy">プライバシーポリシー</a><a href="/legal">特商法表記</a></span></div>
   </div>
 </footer>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
