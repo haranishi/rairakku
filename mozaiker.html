@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>モザイカー｜YouTubeの誹謗中傷を目に入る前に隠すChrome拡張</title>
+<meta name="description" content="YouTubeコメント欄の誹謗中傷を端末内で判定し、読む前にモザイク表示。クリックで開示でき、外部通信なし・アカウント不要・無料のChrome拡張です。">
+<link rel="canonical" href="https://rairakku.vercel.app/mozaiker">
+<meta name="theme-color" content="#07101f">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lilac（ライラック）">
+<meta property="og:title" content="モザイカー｜見てから傷つくを、見る前に守る">
+<meta property="og:description" content="YouTubeの誹謗中傷を端末内で判定してモザイク表示。消さずに隠す、無料のChrome拡張。">
+<meta property="og:url" content="https://rairakku.vercel.app/mozaiker">
+<meta property="og:image" content="https://rairakku.vercel.app/assets/og-mozaiker.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="モザイカー — 見てから傷つくを、見る前に守る">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="モザイカー｜見てから傷つくを、見る前に守る">
+<meta name="twitter:description" content="YouTubeの誹謗中傷を端末内で判定してモザイク表示。消さずに隠す、無料のChrome拡張。">
+<meta name="twitter:image" content="https://rairakku.vercel.app/assets/og-mozaiker.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap">
+<style>
+:root{
+  --navy:#07101f;--navy-2:#0a1629;--navy-3:#0e1d35;--panel:#101f38;
+  --blue:#2f6ae0;--blue-hi:#7da7ff;--cyan:#8edcff;--white:#f5f8ff;
+  --text:#d9e4f6;--muted:#94a7c4;--line:#213858;--good:#53d5a1;
+  --display:"Zen Kaku Gothic New","Hiragino Sans",sans-serif;
+  --mono:"IBM Plex Mono",Menlo,monospace
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:78px;background:var(--navy)}
+body{min-width:0;overflow-x:hidden;background:var(--navy);color:var(--text);font-family:var(--display);font-size:16px;line-height:1.85;word-break:auto-phrase;-webkit-font-smoothing:antialiased}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 78% 4%,rgba(47,106,224,.16),transparent 31rem),radial-gradient(circle at 8% 44%,rgba(38,91,173,.1),transparent 27rem)}
+::selection{background:var(--blue);color:#fff}
+a{color:var(--blue-hi)}
+img{display:block;max-width:100%;height:auto}
+button,a{touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.wrap{width:min(1120px,100%);margin-inline:auto;padding-inline:28px}
+.eyebrow{font-family:var(--mono);font-size:12px;line-height:1.5;letter-spacing:.17em;text-transform:uppercase;color:var(--blue-hi)}
+h1,h2,h3{color:var(--white);text-wrap:balance}
+h2{margin-top:13px;font-size:clamp(30px,4.4vw,50px);line-height:1.35;letter-spacing:-.02em}
+.section-lede{max-width:680px;margin-top:20px;color:var(--muted);font-size:17px}
+section{padding:108px 0}
+.topbar{position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(82,125,187,.3);background:rgba(7,16,31,.88);backdrop-filter:blur(14px)}
+.topbar .wrap{height:64px;display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--white);font-weight:900;text-decoration:none;letter-spacing:.04em}
+.brand img{width:32px;height:32px}
+.store-status{margin-left:auto;color:#91a4bf;font:500 11.5px/1.4 var(--mono);white-space:nowrap}
+.hero{padding:86px 0 92px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(420px,.72fr);align-items:center;gap:54px}
+.hero-kicker{display:flex;align-items:center;gap:10px;font:500 12px/1.5 var(--mono);letter-spacing:.12em;color:var(--blue-hi)}
+.hero-kicker span{padding:5px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);letter-spacing:.06em}
+h1{margin-top:22px;font-size:clamp(32px,4.8vw,54px);font-weight:900;line-height:1.25;letter-spacing:-.045em}
+h1 .phrase{white-space:nowrap}
+h1 em{color:var(--blue-hi);font-style:normal}
+.hero-lede{max-width:26em;margin-top:26px;font-size:18px;color:#b7c8df}
+.hero-lede strong{color:#fff}
+.badges{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}
+.badge{padding:7px 12px;border:1px solid var(--line);border-radius:7px;background:rgba(16,31,56,.62);font:500 11.5px/1.5 var(--mono);color:var(--muted)}
+.badge.primary{border-color:#315b9d;color:#bcd1ff}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:13px 20px;margin-top:32px}
+.cta-primary{display:inline-flex;flex-wrap:wrap;align-items:center;gap:10px}
+.cta{display:inline-flex;min-height:50px;align-items:center;justify-content:center;padding:12px 22px;border-radius:9px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;box-shadow:0 12px 36px rgba(40,100,226,.24);transition:transform .2s ease,background .2s ease}
+.cta:hover{background:#2559c5;transform:translateY(-2px)}
+.release-chip{display:inline-flex;align-items:center;min-height:28px;padding:5px 9px;border:1px solid #263b58;border-radius:999px;background:#0b1729;color:#91a4bf;font:500 10.5px/1.4 var(--mono);white-space:nowrap}
+.text-link{min-height:44px;display:inline-flex;align-items:center;font:500 13px var(--mono);text-decoration:none;border-bottom:1px solid var(--line)}
+.visual{position:relative;padding:16px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(19,42,78,.88),rgba(8,20,39,.86));box-shadow:0 26px 80px rgba(0,0,0,.3)}
+.visual:before{content:"MASKED BEFORE VIEW";position:absolute;top:-13px;right:20px;padding:4px 9px;background:var(--navy);border:1px solid var(--line);border-radius:4px;color:var(--blue-hi);font:500 9px var(--mono);letter-spacing:.14em}
+.visual img{width:100%;border-radius:11px;border:1px solid rgba(139,171,219,.18)}
+.visual-cap{margin-top:12px;display:flex;justify-content:space-between;gap:12px;color:var(--muted);font:400 10.5px/1.5 var(--mono)}
+.metric-strip{border-block:1px solid var(--line);background:rgba(10,22,41,.55)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr)}
+.metric{padding:25px 20px;text-align:center;border-right:1px solid var(--line)}
+.metric:last-child{border:0}
+.metric b{display:block;color:var(--white);font:600 clamp(20px,3vw,30px)/1.2 var(--mono)}
+.metric span{display:block;margin-top:7px;color:var(--muted);font-size:12px}
+.demo-section{background:linear-gradient(180deg,rgba(13,29,53,.8),rgba(7,16,31,.2));border-bottom:1px solid var(--line)}
+.demo-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(360px,1.18fr);gap:64px;align-items:center;margin-top:42px}
+.demo-copy{max-width:500px}
+.demo-copy p{margin-top:18px;color:var(--muted)}
+.demo-note{font:400 11px/1.8 var(--mono);color:#7489a9!important}
+.yt-demo{overflow:hidden;border:1px solid #263854;border-radius:15px;background:#0f0f0f;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.yt-head{padding:15px 18px;border-bottom:1px solid #272727;color:#aeb8c7;font:400 11px var(--mono)}
+.comment{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:22px}
+.avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#34405a;color:#c7d5e9;font:600 13px var(--mono)}
+.comment-meta{color:#fff;font-size:14px}.comment-meta span{margin-left:8px;color:#8c929b;font-size:12px}
+.comment-body{position:relative;min-height:64px;margin-top:8px;padding:12px 13px;border-radius:8px;background:#191919;overflow:hidden}
+.comment-text{color:#e8e8e8;transition:filter .22s ease,opacity .22s ease}
+.is-masked .comment-text{filter:blur(7px);opacity:.72;user-select:none}
+.reveal-btn{position:absolute;z-index:2;left:10px;top:10px;min-height:40px;padding:8px 13px;border:1px solid #586071;border-radius:999px;background:#181a1f;color:#fff;font:600 12px var(--display);cursor:pointer}
+.is-revealed .reveal-btn{top:auto;bottom:7px;color:#b9c8df}
+.count-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px 20px;color:#aab1bc;font-size:12px}
+.count{color:#a8c2f4;font-family:var(--mono)}
+.feature-list{margin-top:54px;border-top:1px solid var(--line)}
+.feature{display:grid;grid-template-columns:44px minmax(200px,.55fr) minmax(0,1fr);gap:25px;padding:37px 0;border-bottom:1px solid var(--line)}
+.feature-num{color:#5f8ee9;font:500 13px var(--mono)}
+.feature h3{font-size:22px;line-height:1.5}
+.feature p{max-width:580px;color:var(--muted);font-size:15px}
+.feature strong{color:#d9e7ff}
+.settings{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.setting{padding:5px 9px;border:1px solid #2a4770;border-radius:5px;color:#a9c3f5;font:400 11px var(--mono)}
+.gallery{background:var(--navy-2);border-block:1px solid var(--line)}
+.shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;margin-top:46px}
+.shot{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.shot img{width:100%;aspect-ratio:716/700;object-fit:cover}
+.shot figcaption{padding:20px 21px 22px}
+.shot b{display:block;color:#fff;font-size:17px}.shot span{display:block;margin-top:5px;color:var(--muted);font-size:13px}
+.shot-info{position:relative;display:flex;min-height:100%;align-items:center;padding:clamp(30px,4.5vw,54px);background:linear-gradient(145deg,rgba(21,45,81,.96),rgba(12,27,50,.98))}
+.shot-info:before{content:"";position:absolute;top:0;left:0;width:100%;height:4px;background:var(--blue)}
+.shot-info h3{font-size:clamp(23px,2.5vw,31px);line-height:1.45}
+.shot-info p{max-width:31em;margin-top:18px;color:#b6c7df;font-size:15px;line-height:1.9}
+.shot-info small{display:block;margin-top:28px;color:#91a4bf;font:500 11.5px/1.7 var(--mono)}
+.honesty-grid{display:grid;grid-template-columns:minmax(260px,.72fr) minmax(0,1.28fr);gap:70px;margin-top:45px}
+.honesty-intro{color:var(--muted)}
+.honesty-intro strong{color:var(--white)}
+.test-proof{margin-top:28px;padding:18px 20px;border:1px solid #29476f;border-radius:10px;background:#071321;color:#9fb4d2;font:500 12px/1.9 var(--mono);white-space:pre-wrap}
+.test-proof .command{color:#dbe8fb}.test-proof .pass{color:var(--good)}
+.not-list{border-top:1px solid var(--line)}
+.not-item{display:grid;grid-template-columns:190px 1fr;gap:22px;padding:22px 0;border-bottom:1px solid var(--line)}
+.not-item b{color:#8395b0;text-decoration:line-through;text-decoration-color:#3c5c8e;text-decoration-thickness:2px}
+.not-item p{color:var(--muted);font-size:14px}
+.trust-panel{margin-top:42px;padding:34px;border:1px solid #2c5086;border-radius:16px;background:linear-gradient(125deg,rgba(33,70,125,.35),rgba(12,25,47,.55));display:grid;grid-template-columns:1fr auto;align-items:center;gap:28px}
+.trust-panel h3{font-size:23px}.trust-panel p{margin-top:8px;color:var(--muted)}
+.permission{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.permission code{padding:8px 11px;border:1px solid #3560a0;border-radius:6px;color:#bed2fa;background:#0a1830;font:500 12px var(--mono)}
+.followup-cta{margin-top:24px;padding:38px 34px;border:1px solid #2f5793;border-radius:16px;background:linear-gradient(125deg,rgba(47,106,224,.2),rgba(10,24,48,.7));display:flex;align-items:center;justify-content:space-between;gap:28px}
+.followup-cta h3{font-size:clamp(20px,3vw,27px)}.followup-cta p{margin-top:7px;color:var(--muted)}
+footer{padding:76px 0 88px;border-top:1px solid var(--line);background:#050c17}
+.footer-grid{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:72px;align-items:start}
+.footer-brand{display:flex;align-items:center;gap:14px}.footer-brand img{width:46px;height:46px}.footer-brand b{display:block;color:#fff;font-size:19px}.footer-brand span{color:var(--muted);font-size:13px}
+.footer-store{margin-top:25px;color:#91a4bf;font:500 12px var(--mono)}
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.share-label{margin-right:5px;color:var(--muted);font:500 11px var(--mono);letter-spacing:.12em}
+.share-btn{min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:transparent;color:#b0c0d7;font:500 12px var(--mono);text-decoration:none;cursor:pointer;transition:border-color .2s ease,color .2s ease}
+.share-btn:hover{border-color:var(--blue);color:#fff}
+.share-msg{color:var(--good);font:500 12px var(--mono)}
+.share-note{max-width:650px;margin-top:12px;color:#697d9c;font-size:11.5px}
+.legal{margin-top:34px;color:#687b97;font-size:12px;line-height:2}.legal a{color:#9cb1d0}
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity .55s ease,transform .55s ease}.js .rv.on{opacity:1;transform:none}
+@media(max-width:1100px){.hero-grid{grid-template-columns:1fr}.hero-copy{max-width:680px}}
+@media(max-width:900px){
+  .hero-grid,.demo-grid,.honesty-grid{grid-template-columns:1fr}.hero-grid{gap:58px}.hero-copy{max-width:680px}.demo-grid{gap:34px}.feature{grid-template-columns:44px 1fr}.feature p,.feature .settings{grid-column:2}.trust-panel{grid-template-columns:1fr}.permission{justify-content:flex-start}
+}
+@media(max-width:680px){
+  .wrap{padding-inline:20px}.topbar .wrap{padding-inline:16px}.brand{font-size:14px}.store-status{font-size:10px}
+  section{padding:78px 0}.hero{padding:65px 0 70px}h1{font-size:clamp(26px,8.2vw,36px)}.hero-lede{font-size:16.5px}.hero-grid{grid-template-columns:minmax(0,1fr)}
+  .visual{padding:9px;border-radius:13px}.visual-cap{font-size:9px}.metrics{grid-template-columns:repeat(3,1fr)}
+  .demo-grid{grid-template-columns:minmax(0,1fr)}.comment{grid-template-columns:34px 1fr;padding:17px 13px}.avatar{width:34px;height:34px}.count-row{padding-inline:13px}
+  .feature{grid-template-columns:1fr;gap:8px}.feature p,.feature .settings{grid-column:auto}.feature-num{margin-bottom:3px}.shot-grid{grid-template-columns:1fr;gap:18px}.shot-info{min-height:300px}.not-item{grid-template-columns:1fr;gap:7px}.trust-panel{padding:24px 20px}.followup-cta{padding:28px 20px;align-items:stretch;flex-direction:column}.followup-cta .cta{width:100%}.footer-grid{grid-template-columns:1fr;gap:38px}
+}
+@media(max-width:380px){.wrap{padding-inline:16px}.store-status .wide{display:none}.hero-actions{align-items:stretch}.cta-primary,.cta{width:100%}.visual-cap span:last-child{display:none}.permission code{font-size:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .rv{opacity:1;transform:none;transition:none}.cta,.comment-text{transition:none}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="/" aria-label="Lilac トップへ"><img src="assets/mozaiker/icon128.png" width="128" height="128" alt=""><span>モザイカー</span></a>
+  <!-- STORE-LINK: 公開後、この表示をストアへのリンクに差し替える -->
+  <span class="store-status"><span class="wide">Chrome Web Store&nbsp;</span>公開準備中</span>
+</div></div>
+
+<main>
+<header class="hero"><div class="wrap hero-grid">
+  <div class="hero-copy">
+    <p class="hero-kicker">MOZAIKER <span>Chrome Extension</span></p>
+    <h1><span class="phrase">「見てから傷つく」を、</span><br><em><span class="phrase">「見る前に守る」へ。</span></em></h1>
+    <p class="hero-lede">YouTubeのコメント欄にある誹謗中傷や攻撃的な言葉を、<strong>端末の中だけで判定</strong>してモザイク表示するChrome拡張です。</p>
+    <div class="badges" aria-label="特徴">
+      <span class="badge primary">外部通信 0</span><span class="badge">無料</span><span class="badge">アカウント不要</span><span class="badge">消さずに隠す</span>
+    </div>
+    <div class="hero-actions">
+      <!-- STORE-LINK: 公開後、このCTAをストアへのリンクに差し替える -->
+      <div class="cta-primary"><a class="cta" href="#screenshots">画面を見る</a><span class="release-chip">公開準備中</span></div>
+      <a class="text-link" href="#how-it-works">仕組みを知る ↓</a>
+    </div>
+  </div>
+  <figure class="visual">
+    <img src="assets/mozaiker/01-mask.webp" width="716" height="700" alt="YouTubeコメント欄で攻撃的なコメントだけがモザイク表示された動作画面" fetchpriority="high">
+    <figcaption class="visual-cap"><span>01 / AUTOMATIC MASK</span><span>コメントを見る前に、隠す</span></figcaption>
+  </figure>
+</div></header>
+
+<div class="metric-strip" aria-label="主な仕様"><div class="wrap metrics">
+  <div class="metric"><b>0</b><span>外部への通信</span></div>
+  <div class="metric"><b>3</b><span>強度の段階</span></div>
+  <div class="metric"><b>10</b><span>自作NGワード上限</span></div>
+</div></div>
+
+<section class="demo-section" id="how-it-works"><div class="wrap rv">
+  <p class="eyebrow">Reveal by choice — 再現イメージ</p>
+  <h2>消さない。読むかどうかを、<br>あなたに返す。</h2>
+  <div class="demo-grid">
+    <div class="demo-copy">
+      <p>モザイクはコメントを削除しません。クリックすれば全文を開示し、もう一度押せば再び隠せます。隠した件数は、いつでも画面に残ります。</p>
+      <p class="demo-note">このミニデモは見え方の再現です。拡張本体の判定エンジンは、このページには含まれていません。</p>
+    </div>
+    <div class="yt-demo" aria-label="コメントのモザイクと開示の再現イメージ">
+      <div class="yt-head">youtube.com / comments</div>
+      <div class="comment">
+        <div class="avatar" aria-hidden="true">U</div>
+        <div><p class="comment-meta">@viewer <span>2時間前</span></p>
+          <div class="comment-body is-masked" id="demoBody">
+            <button class="reveal-btn" type="button" id="demoToggle" aria-expanded="false">クリックで表示</button>
+            <p class="comment-text">正直つまらなかった。前回のほうが良かったと思う。</p>
+          </div>
+        </div>
+      </div>
+      <div class="count-row"><span>参考になった 3</span><span class="count">隠した件数 1</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap rv">
+  <p class="eyebrow">Designed for your boundary — 5つの柱</p>
+  <h2>守り方まで、<br>誰かに決めさせない。</h2>
+  <p class="section-lede">強すぎるフィルターも、弱すぎるフィルターも使いづらいもの。モザイカーは、どこから隠すかを自分で調整できます。</p>
+  <div class="feature-list">
+    <article class="feature"><span class="feature-num">01</span><h3>消さずに「隠す」だけ</h3><p>クリックで開示し、もう一度押せば再モザイク。<strong>隠した件数は常に表示</strong>するため、何が起きているか分からない不安を残しません。</p></article>
+    <article class="feature"><span class="feature-num">02</span><h3>通信が発生しない</h3><p>判定は<strong>内蔵辞書70語＋Chrome内蔵AI（Gemini Nano）</strong>で端末内完結。コメントが外へ出ることはありません。外部へ通信するコードが1行も入っていないことをテストで固定しています。内蔵AI（Gemini Nano）が使えない環境でも、辞書だけでそのまま動きます。</p></article>
+    <article class="feature"><span class="feature-num">03</span><h3>不快の境界は自分で決める</h3><div><p>強度、自作NGワード、辞書の個別オフ、チャンネル指定を組み合わせ、自分に合う見え方へ。</p><div class="settings" aria-label="調整できる設定"><span class="setting">強度 弱 / 中 / 強</span><span class="setting">自作NGワード 10個まで</span><span class="setting">内蔵辞書 個別OFF</span><span class="setting">チャンネル指定</span></div></div></article>
+    <article class="feature"><span class="feature-num">04</span><h3>ネタバレ対策は任意</h3><p>ネタバレらしい表現もモザイクにできます。必要な人だけが使えるよう、<strong>既定ではオフ</strong>です。</p></article>
+    <article class="feature"><span class="feature-num">05</span><h3>無料、登録なし</h3><p>全機能を無料で利用でき、アカウント登録も不要です。宣言する権限は<strong>storage と youtube.com のみ</strong>です。</p></article>
+  </div>
+</div></section>
+
+<section class="gallery" id="screenshots"><div class="wrap rv">
+  <p class="eyebrow">Screens — 動作イメージ</p>
+  <h2>隠す、開く、選ぶ。<br>すべて手元で。</h2>
+  <div class="shot-grid">
+    <figure class="shot"><img src="assets/mozaiker/02-reveal.webp" width="716" height="700" alt="モザイクをクリックして穏当な批評コメントを開示した画面"><figcaption><b>読みたいときだけ開示</b><span>同じ操作で、すぐに再モザイクできます。</span></figcaption></figure>
+    <figure class="shot"><img src="assets/mozaiker/03-local.webp" width="716" height="700" alt="端末内AIと本日のモザイク件数を表示する設定画面"><figcaption><b>判定は端末の中だけ</b><span>内蔵辞書とChrome内蔵AIで完結します。</span></figcaption></figure>
+    <figure class="shot"><img src="assets/mozaiker/04-custom.webp" width="716" height="700" alt="強度と自作NGワードを調整する設定画面"><figcaption><b>自分の境界に合わせる</b><span>強度や言葉を、細かく調整できます。</span></figcaption></figure>
+    <article class="shot shot-info"><div><h3>対応している場所</h3><p>動画ページのコメント欄・返信・Shortsで動作を確認済み。YouTubeのPC版（Chrome）が対象です。</p><small>実DOMのコメント要素 40/40 一致を確認</small></div></article>
+  </div>
+</div></section>
+
+<section><div class="wrap rv">
+  <p class="eyebrow">Honestly not built — 作っていないもの</p>
+  <h2>見る側の自衛に、<br>必要ないものは持たない。</h2>
+  <div class="honesty-grid">
+    <div><p class="honesty-intro"><strong>モザイカーは検閲ツールではありません。</strong><br>書き込みを消すのではなく、見る側が読むタイミングを選ぶための道具です。</p><pre class="test-proof" aria-label="テスト結果"><span class="command">$ node --test</span>
+tests 80 / <span class="pass">pass 80</span> / fail 0
+うち「出荷コードに通信ゼロ」を固定するテスト 3件</pre></div>
+    <div class="not-list">
+      <div class="not-item"><b>アクセス解析</b><p>利用状況を追跡する仕組みは入れていません。</p></div>
+      <div class="not-item"><b>アカウント・ログイン</b><p>登録も個人情報の入力も必要ありません。</p></div>
+      <div class="not-item"><b>外部送信</b><p>表示中のコメントや設定を、外へ送りません。</p></div>
+      <div class="not-item"><b>削除・通報</b><p>投稿には手を加えず、あなたの画面上でモザイクにするだけです。</p></div>
+      <div class="not-item"><b>収益化導線</b><p>購入を促す画面や広告はありません。全機能を無料で使えます。</p></div>
+    </div>
+  </div>
+  <div class="trust-panel">
+    <div><h3>必要な権限も、2つだけ。</h3><p>設定を端末内に保存し、YouTubeのコメントを判定して表示を変えるためだけに使います。</p></div>
+    <div class="permission" aria-label="使用する権限"><code>storage</code><code>https://*.youtube.com/*</code></div>
+  </div>
+  <div class="followup-cta">
+    <div><h3>Chrome Web Storeで公開したら、Xで知らせます</h3><p>公開のお知らせは、運営者のXからお届けします。</p></div>
+    <a class="cta" href="https://x.com/haranishi_ikki" target="_blank" rel="noopener">Xで続報を受け取る</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap footer-grid">
+  <div>
+    <div class="footer-brand"><img src="assets/mozaiker/icon128.png" width="128" height="128" alt=""><div><b>モザイカー</b><span>見てから傷つくを、見る前に守る。</span></div></div>
+    <!-- STORE-LINK: 公開後、この表示をストアへのリンクに差し替える -->
+    <p class="footer-store">Chrome Web Store 公開準備中</p>
+  </div>
+  <div>
+    <div class="share">
+      <span class="share-label">SHARE</span>
+      <a class="share-btn" href="https://x.com/intent/post?text=%E3%80%8C%E8%A6%8B%E3%81%A6%E3%81%8B%E3%82%89%E5%82%B7%E3%81%A4%E3%81%8F%E3%80%8D%E3%82%92%E3%80%8C%E8%A6%8B%E3%82%8B%E5%89%8D%E3%81%AB%E5%AE%88%E3%82%8B%E3%80%8DChrome%E6%8B%A1%E5%BC%B5%E3%80%8C%E3%83%A2%E3%82%B6%E3%82%A4%E3%82%AB%E3%83%BC%E3%80%8D&amp;url=https%3A%2F%2Frairakku.vercel.app%2Fmozaiker" target="_blank" rel="noopener">X で共有</a>
+      <a class="share-btn" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Frairakku.vercel.app%2Fmozaiker" target="_blank" rel="noopener">LINE で送る</a>
+      <button class="share-btn" type="button" id="systemShare" hidden>共有…</button>
+      <button class="share-btn" type="button" id="copyLink">リンクをコピー</button>
+      <span class="share-msg" id="shareMsg" role="status" aria-live="polite"></span>
+    </div>
+    <p class="share-note">InstagramとYouTubeは、Webから投稿画面を開く公式の仕組みがありません。「共有…」かリンクのコピーで渡してください。</p>
+    <p class="legal">運営者: Lilac（ライラック）｜<a href="/">トップ</a>｜<a href="/privacy-mozaiker">プライバシーポリシー</a><br>YouTubeはGoogle LLCの商標です。本拡張はGoogle/YouTubeの公式製品ではありません。</p>
+  </div>
+</div></footer>
+
+<script>
+document.documentElement.classList.add('js');
+(function(){
+  'use strict';
+  var body=document.getElementById('demoBody');
+  var toggle=document.getElementById('demoToggle');
+  toggle.addEventListener('click',function(){
+    var open=body.classList.toggle('is-revealed');
+    body.classList.toggle('is-masked',!open);
+    toggle.textContent=open?'再度隠す':'クリックで表示';
+    toggle.setAttribute('aria-expanded',String(open));
+  });
+
+  var reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reveal=document.querySelectorAll('.rv');
+  if(reduced||!('IntersectionObserver' in window)){reveal.forEach(function(el){el.classList.add('on');});}
+  else{
+    var observer=new IntersectionObserver(function(entries){entries.forEach(function(entry){if(entry.isIntersecting){entry.target.classList.add('on');observer.unobserve(entry.target);}});},{threshold:.12});
+    reveal.forEach(function(el){observer.observe(el);});
+  }
+
+  var pageUrl='https://rairakku.vercel.app/mozaiker';
+  var shareText='「見てから傷つく」を「見る前に守る」Chrome拡張「モザイカー」';
+  var message=document.getElementById('shareMsg');
+  function say(text){message.textContent=text;window.setTimeout(function(){message.textContent='';},2400);}
+  var system=document.getElementById('systemShare');
+  if(navigator.share){system.hidden=false;system.addEventListener('click',function(){navigator.share({title:'モザイカー',text:shareText,url:pageUrl}).catch(function(){});});}
+  document.getElementById('copyLink').addEventListener('click',function(){
+    function fallback(){var area=document.createElement('textarea');area.value=pageUrl;area.setAttribute('readonly','');area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{document.execCommand('copy');say('コピーしました');}catch(error){say('コピーできませんでした');}document.body.removeChild(area);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(pageUrl).then(function(){say('コピーしました');},fallback);}else{fallback();}
+  });
+})();
+</script>
+</body>
+</html>

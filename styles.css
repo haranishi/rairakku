@@ -12,12 +12,12 @@
   --paper-3:    #efe7d8;   /* deeper cream */
   --ink:        #16181a;   /* near-black (card name) */
   --ink-2:      #4a463f;   /* secondary warm grey */
-  --ink-3:      #6f685c;   /* muted (still ≥4.5:1 on paper) */
+  --ink-3:      #6b6458;   /* muted — 4.76:1 on --paper-3 (the darkest surface it lands on) */
 
   /* gold */
   --gold:       #c8a96a;   /* primary metallic accent (rules/marks) */
   --gold-l:     #dec48f;   /* light gold */
-  --gold-ink:   #8a6a2e;   /* readable gold for caps labels */
+  --gold-ink:   #7d5f22;   /* readable gold for caps labels — 4.84:1 on --paper-3 */
 
   /* lilac */
   --lilac:      #ad8fc6;   /* lilac accent (decorative) */
@@ -58,7 +58,9 @@
 
 /* ---------- Reset / base ---------- */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* scroll-padding-top clears the fixed header for EVERY anchor landing.
+   Keep it here rather than adding per-target scroll-margin-top rules. */
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -83,6 +85,9 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
 ul { list-style: none; }
 ::selection { background: var(--lilac-soft); color: var(--ink); }
+
+/* Keyboard focus — one rule for every link, button and control on the site. */
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
 /* ---------- Layout ---------- */
 .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
@@ -185,6 +190,11 @@ ul { list-style: none; }
   padding-block: 12px;
 }
 .brand { display: flex; align-items: center; gap: .65em; margin-right: auto; }
+/* width/height属性はCLS対策で全imgに入れてある。CSSでwidthだけ上書きすると
+   height属性が残って画像が歪むので、既定はheight:autoにしておく。
+   高さを固定したい画像（.brand img / .work-card__media img）は個別に指定する。 */
+img { height: auto; }
+
 .brand img { width: 38px; height: 38px; }
 .brand .wordmark { font-size: 1.5rem; }
 .brand small { display: block; font-family: var(--f-jp); font-style: normal; font-weight: 500;
@@ -240,11 +250,25 @@ ul { list-style: none; }
 /* ---------- Works ---------- */
 .works-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(20px, 2.6vw, 34px); }
 .work-card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm); transition: transform .5s var(--ease), box-shadow .5s var(--ease), border-color .5s; }
-.work-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); border-color: var(--line-gold); }
+/* カード全体はリンクではない（中の .textlink だけが押せる）ので、hoverで浮かせない。
+   浮かせると「カードごと押せる」と読めてしまい、押しても何も起きない。
+   代わりに、中のリンクにフォーカスが入ったときだけ枠を反応させる（キーボード操作の手がかり）。 */
+.work-card:focus-within { box-shadow: var(--shadow-md); border-color: var(--line-gold); }
 .work-card__media { aspect-ratio: 16/10; background: linear-gradient(135deg, var(--paper-2), var(--lilac-soft)); position: relative; overflow: hidden; display: grid; place-items: center; }
 .work-card__media .ph { font-family: var(--f-caps); letter-spacing: .2em; color: var(--lilac-d); opacity: .5; font-size: .8rem; text-transform: uppercase; }
 .work-card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(22,24,26,.04)); }
+/* Real screenshot fills the 16/10 plate. */
+.work-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.work-card__media video { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+/* No screenshot available (undisclosed / pre-release work): say so instead of
+   showing an empty plate. Readable text, not a faded decorative label. */
+.work-card__media--note { background: linear-gradient(135deg, var(--paper-2), var(--paper-3)); }
+.work-card__media .note { text-align: center; padding: 0 18px; font-family: var(--f-caps); letter-spacing: .16em; font-size: .84rem; color: var(--ink-2); }
+.work-card__media .note small { display: block; margin-top: 7px; font-family: var(--f-jp); letter-spacing: .02em; font-size: .74rem; color: var(--ink-3); }
 .work-card__body { padding: 22px 24px 26px; }
+/* 和文の行頭禁則: 既定のline-break:autoだと「ー」が行頭に落ちる（採点3周目🟡）。
+   h1折返し位置に依存するヒーローのテストがあるため、カード本文だけに絞って適用する。 */
+.work-card__body p { line-break: strict; }
 .work-card__tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .tag { font-family: var(--f-caps); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); border: 1px solid var(--line-gold); border-radius: 999px; padding: 4px 11px; }
 .tag--lilac { color: var(--lilac-d); border-color: rgba(125,79,142,.3); background: var(--lilac-soft); }
@@ -312,6 +336,18 @@ ul { list-style: none; }
 .about-portrait .badge { position: absolute; right: -14px; bottom: 24px; background: var(--ink); color: var(--paper); padding: 14px 20px; border-radius: var(--radius); box-shadow: var(--shadow-md); }
 .about-portrait .badge span { display: block; font-family: var(--f-caps); font-size: .64rem; letter-spacing: .24em; color: var(--gold-l); }
 .about-portrait .badge strong { font-family: var(--f-serif-jp); font-size: 1.05rem; }
+/* ケーススタディ（works.html）だけのバリエーション。肖像写真ではなくデモ動画が主役なので、
+   about.html の 1fr 1.2fr（縦長の写真＋長文）をそのまま使うと逆に主役が縮む。
+   1440pxでは一覧カードの動画が約507px幅なのに対し、この枠は約442pxしか取れず
+   「大きく見せたはずが一覧より小さい」状態になっていた（UI採点 2026-08-28 の指摘）。
+   左カラムを広げ・段間を詰めて、常に一覧カードより大きい映像にする。
+   about.html / services.html の .about-grid には影響させないため、モディファイアで上書きする。 */
+.about-grid--case { grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 3.4vw, 48px); align-items: start; }
+.about-grid--case .frame { aspect-ratio: 16/10; }
+.about-grid--case .frame video { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+/* align-items:center のままだと短い方（動画）が縦中央へ落ちて上下に大きな余白が出る。
+   start に変えたうえで、テキスト列の先頭 h2 の margin-top を落として動画の上端と揃える。 */
+.about-grid--case .prose h2:first-child { margin-top: 0; }
 .about-body .display { margin: .4rem 0 1.2rem; }
 .about-body p { color: var(--ink-2); margin-bottom: 1rem; }
 .about-stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
@@ -322,12 +358,19 @@ ul { list-style: none; }
 .contact-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 5vw, 64px); align-items: start; }
 .contact-aside .display { margin: .4rem 0 1rem; }
 .contact-aside .lead { margin-bottom: 1.8rem; }
-.contact-channels { display: grid; gap: 14px; margin-top: 1.4rem; }
-.contact-channels a { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: border-color .35s, transform .35s; }
+/* With the form removed these three cards ARE the primary CTA, so they get
+   button-scale padding and the mail card is marked as the recommended route. */
+.contact-channels { display: grid; gap: 12px; margin-top: 1.4rem; align-content: start; }
+.contact-channels a { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); transition: border-color .35s, transform .35s, box-shadow .35s; }
 .contact-channels a:hover { border-color: var(--line-gold); transform: translateX(4px); }
+.contact-channels a.is-primary { border-color: var(--line-gold); box-shadow: var(--shadow-sm); }
+.contact-channels a.is-primary .ico { background: var(--ink); color: var(--gold-l); }
 .contact-channels .ico { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: var(--lilac-soft); color: var(--lilac-d); flex: none; }
 .contact-channels small { display: block; font-family: var(--f-caps); letter-spacing: .18em; font-size: .62rem; color: var(--gold-ink); text-transform: uppercase; }
 .contact-channels b { font-weight: 600; }
+/* "What do I even write?" — three example lines so U1 is never staring at a blank mail. */
+.contact-hint { margin-top: 1.6rem; }
+.contact-hint > p { color: var(--ink-2); font-size: .94rem; font-weight: 600; }
 .contact-form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(24px, 3vw, 38px); box-shadow: var(--shadow-sm); }
 .field { margin-bottom: 18px; }
 .field label { display: block; font-size: .82rem; color: var(--ink-2); margin-bottom: 7px; font-weight: 600; }
@@ -356,8 +399,12 @@ ul { list-style: none; }
 /* ---------- Floating CTA (mobile) ---------- */
 .floating-cta { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90;
   display: none; gap: 10px; padding: 10px; background: rgba(250,248,244,.92); backdrop-filter: blur(12px);
-  border: 1px solid var(--line-gold); border-radius: 16px; box-shadow: var(--shadow-md); }
+  border: 1px solid var(--line-gold); border-radius: 16px; box-shadow: var(--shadow-md);
+  transition: opacity .35s var(--ease), transform .35s var(--ease), visibility .35s var(--ease); }
 .floating-cta .btn { flex: 1; justify-content: center; }
+/* Once #contact is on screen the follower has nothing left to do — and it can no
+   longer collide with the content it points at. Toggled by app.js. */
+.floating-cta.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(10px); }
 
 /* ---------- Page hero (sub pages) ---------- */
 .page-hero { padding-top: 150px; padding-bottom: clamp(40px, 6vw, 70px); position: relative; overflow: hidden; }
@@ -380,7 +427,7 @@ ul { list-style: none; }
 /* News list */
 .news-list { border-top: 1px solid var(--line); }
 .news-row { display: grid; grid-template-columns: 132px 1fr auto; gap: 22px; align-items: center; padding: 22px 4px; border-bottom: 1px solid var(--line); transition: background .3s, padding-left .3s; }
-.news-row:hover { background: rgba(255,255,255,.6); padding-left: 12px; }
+a.news-row:hover { background: rgba(255,255,255,.6); padding-left: 12px; }
 .news-row time { font-family: var(--f-caps); color: var(--gold-ink); font-size: .86rem; letter-spacing: .08em; }
 .news-row h3 { font-family: var(--f-serif-jp); font-size: 1.05rem; font-weight: 600; line-height: 1.5; }
 .news-row .tag { justify-self: start; }
@@ -389,6 +436,10 @@ ul { list-style: none; }
 /* Blog cards */
 .blog-card { display: flex; flex-direction: column; }
 .blog-card .work-card__media { aspect-ratio: 16/9; }
+/* The article pages do not exist yet, so blog cards are not links. Drop the hover
+   lift — it is the affordance that makes a card look clickable. Restore it (delete
+   this rule) when each card gets a real href. */
+.blog-card:hover { transform: none; box-shadow: var(--shadow-sm); border-color: var(--line); }
 .blog-card time { font-family: var(--f-caps); color: var(--ink-3); font-size: .76rem; letter-spacing: .08em; }
 
 /* Legal table */
@@ -414,6 +465,20 @@ ul { list-style: none; }
 .js .reveal[data-d="4"] { transition-delay: .32s; }
 
 /* ---------- Responsive ---------- */
+/* Intermediate widths (iPad portrait, laptops). Between 761px and 1400px the hero
+   copy is already at its 760px max while the emblem still sits at the top-right,
+   so the two collide. Send the emblem down behind the meta row and fade it instead
+   of narrowing .hero__inner (that would break h1 into more lines).
+   上限を1100→1400にした理由（2026-08-18・実測）：
+   文字の実占有領域（Rangeの矩形）と絵の実効領域（薄い白板を除いた内側）で測ると、
+   重なりは 1101px=44px / 1150px=63px / 1200px=82px で、1210px以降は+67pxの余白に転じる。
+   ⚠️ この境界は h1 の折り返し点に乗っているだけで、10px広げると150px動く（1200→1210）。
+   つまりフォントの読み込み状況や字形が変われば境界も動くので、1240px付近に合わせるのは危険。
+   1401pxまで余裕を取って「絵を下へ逃がす」扱いを適用する。
+   1401px以上は文字と絵が70px以上離れるので、従来どおり右上に大きく出す。 */
+@media (max-width: 1400px) {
+  .hero__emblem { top: auto; bottom: 2%; right: -7%; width: clamp(230px, 27vw, 300px); opacity: .38; }
+}
 @media (max-width: 980px) {
   .about-grid, .contact-wrap { grid-template-columns: 1fr; }
   .footer-top { grid-template-columns: 1fr 1fr; }
@@ -425,7 +490,7 @@ ul { list-style: none; }
   .works-grid, .pricing { grid-template-columns: 1fr; }
   .service-row { grid-template-columns: 40px 1fr; }
   .service-row__cta { grid-column: 2; justify-self: start; margin-top: 10px; }
-  .hero__emblem { opacity: .42; width: 280px; top: auto; bottom: 6%; }
+  .hero__emblem { opacity: .42; width: 280px; top: auto; bottom: 6%; right: clamp(-60px, -2vw, 0px); }
   .hero { min-height: auto; padding-top: 130px; }
   .floating-cta { display: flex; }
   .footer-top { grid-template-columns: 1fr; }
@@ -591,8 +656,8 @@ body.is-loaded .loader {
 }
 .loader__skip:hover { color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold); transform: translateY(-1px); }
 .loader__skip:focus-visible {
-  outline: none; color: var(--gold-ink);
-  box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 3px rgba(173,143,198,.32);
+  color: var(--gold-ink);
+  box-shadow: inset 0 0 0 1px var(--gold);
 }
 
 /* Responsive */

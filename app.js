@@ -207,16 +207,55 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
-  // Contact form (mock only)
-  var form = document.getElementById('contact-form');
-  if (form) form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = form.querySelector('button[type="submit"]');
-    if (btn) { btn.textContent = 'ありがとうございます（モック）'; btn.style.background = 'var(--lilac-d)'; }
-  });
+  // Floating CTA: hide it while the Contact section is on screen.
+  // It points at #contact, so once you are there it is only noise — and this is
+  // also what structurally removes the "follower overlaps the contact cards" bug.
+  var fab = document.querySelector('.floating-cta');
+  var contact = document.getElementById('contact');
+  if (fab && contact && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { fab.classList.toggle('is-hidden', e.isIntersecting); });
+    }, { threshold: 0 }).observe(contact);
+  }
 
   // Year (if any placeholder)
   document.querySelectorAll('[data-year]').forEach(function (el) {
     el.textContent = new Date().getFullYear();
+  });
+})();
+
+/* Work demo videos: play only while visible, respecting motion/data preferences. */
+(function () {
+  'use strict';
+
+  var videos = document.querySelectorAll('video.work-demo');
+  if (!videos.length) return;
+
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var connection = navigator.connection;
+  var allowed = !motion.matches && !(connection && connection.saveData);
+
+  if (!allowed || !('IntersectionObserver' in window)) return;
+
+  var pauseAll = function () {
+    videos.forEach(function (video) { video.pause(); });
+  };
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.play().catch(function () {});
+      } else {
+        entry.target.pause();
+      }
+    });
+  });
+
+  videos.forEach(function (video) { observer.observe(video); });
+  motion.addEventListener('change', function (event) {
+    if (event.matches) {
+      observer.disconnect();
+      pauseAll();
+    }
   });
 })();

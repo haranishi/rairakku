@@ -16,7 +16,7 @@ body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=10" />
+<link rel="stylesheet" href="styles.css?v=11" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -76,7 +76,7 @@ html.loading,body.loading{overflow:hidden}
 <!-- ============ Header ============ -->
 <header class="site-header" id="header">
   <a class="brand" href="index.html" aria-label="Lilac ホーム">
-    <img src="assets/emblem-trans.png" alt="" />
+    <img src="assets/emblem-trans.png" alt="" width="330" height="330" />
     <span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span>
   </a>
   <nav class="nav" aria-label="メインナビゲーション">
@@ -103,7 +103,7 @@ html.loading,body.loading{overflow:hidden}
   <!-- ============ Hero ============ -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__glow"></div>
-    <img class="hero__emblem" src="assets/emblem-trans.png" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" />
+    <img class="hero__emblem" src="assets/emblem-trans.png" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" width="330" height="330" />
     <div class="container hero__inner">
       <p class="eyebrow">Web Design Studio &middot; Akita</p>
       <h1 id="hero-title">届くWebを、<span class="accent">作品</span>で語る。<span class="en">Bloom your connection.</span></h1>
@@ -128,32 +128,32 @@ html.loading,body.loading{overflow:hidden}
       <header class="section__head reveal">
         <p class="eyebrow">Works &middot; 01</p>
         <h2 class="display" id="works-title">テンプレではない。<br><em>実際に動く</em>ものを、公開しています。</h2>
-        <p class="lead">「作品で語る」がLilacの方針です。自分で作って運用しているプロダクトで、品質をそのまま確かめられます。<small style="display:block;color:var(--ink-3);margin-top:8px;">※ 画像はプレースホルダー。実案件は守秘のため一般化して掲載しています。</small></p>
+        <p class="lead">「作品で語る」がLilacの方針です。公開しているものは実物の画面とリンクを載せています。そのまま触って品質を確かめてください。<small style="display:block;color:var(--ink-3);margin-top:8px;">※ クライアント案件は、掲載の許諾を得たものだけ載せています。</small></p>
       </header>
 
       <div class="works-grid">
         <article class="work-card reveal" data-d="1">
-          <div class="work-card__media"><span class="ph">Citizen Science App</span></div>
+          <div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">PWA / 多言語</span></div>
             <h3>市民科学アプリ「ザリダス」</h3>
-            <p>AI画像判定・多言語対応・PWAの市民参加型アプリ。地域×環境テーマで企画から開発まで。</p>
-            <p class="work-card__result">公開運用中 — <b>zaridasu.com</b></p>
+            <p>多言語対応・PWA・AI画像判定の市民参加型アプリ。地域×環境テーマで企画から開発まで。</p>
+            <p class="work-card__result">公開運用中<a class="textlink" href="https://zaridasu.com" target="_blank" rel="noopener">zaridasu.com を開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
           </div>
         </article>
 
         <article class="work-card reveal" data-d="2">
-          <div class="work-card__media"><span class="ph">Shift Scheduler</span></div>
+          <div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/shufuto-demo-poster.webp" width="1200" height="750" aria-label="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる様子のデモ映像"><source src="assets/works/shufuto-demo.mp4" type="video/mp4" /><img src="assets/works/shufuto-demo-poster.webp" alt="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div>
             <h3>シフト管理アプリ「シュフト」</h3>
-            <p>週単位でシフトを管理できる、スタッフとマネージャーのためのWebアプリ。希望提出から作成・共有まで一元化。</p>
-            <p class="work-card__result">Webアプリとして — <b>運用中</b></p>
+            <p>週単位でシフトを管理できる、スタッフとマネージャーのためのWebアプリ。シフトの作成・共有から人件費の把握まで一元化。</p>
+            <p class="work-card__result">公開運用中<a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">シュフトを開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
           </div>
         </article>
 
         <article class="work-card reveal" data-d="3">
-          <div class="work-card__media"><span class="ph">Multilingual Site</span></div>
+          <div class="work-card__media work-card__media--note"><span class="note">非公開案件<small>公開の許諾をいただいていないため、画面は掲載していません</small></span></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">4 Languages</span></div>
             <h3>複合施設サイト（4言語）</h3>
@@ -163,7 +163,7 @@ html.loading,body.loading{overflow:hidden}
         </article>
 
         <article class="work-card reveal" data-d="4">
-          <div class="work-card__media"><span class="ph">Automation &amp; Analytics</span></div>
+          <div class="work-card__media work-card__media--note"><span class="note">社内向け<small>お客様の業務データを扱うため、画面は掲載していません</small></span></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">自動化 / 分析</span><span class="tag">GAS / GA4</span></div>
             <h3>運用データの分析自動化</h3>
@@ -335,25 +335,21 @@ html.loading,body.loading{overflow:hidden}
           <p class="eyebrow">Contact &middot; 07</p>
           <h2 class="display" id="contact-title">まずは、<em>気軽に</em>ご相談を。</h2>
           <p class="lead">「こんなことできる？」のひと言からで大丈夫です。しつこい営業はしません。無料でお見積もり・簡単なご提案までいたします。</p>
-          <div class="contact-channels">
-            <a href="mailto:lilac.webstudio00@gmail.com"><span class="ico"><svg width="18" height="18"><use href="#i-mail"/></svg></span><span><small>Mail</small><b>lilac.webstudio00@gmail.com</b></span></a>
-            <a href="tel:000-0000-0000"><span class="ico"><svg width="18" height="18"><use href="#i-phone"/></svg></span><span><small>Tel</small><b>000-0000-0000</b></span></a>
-            <a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18"><use href="#i-ig"/></svg></span><span><small>Instagram</small><b>@haranishi.lk</b></span></a>
+          <div class="prose contact-hint">
+            <p>メールなら、この3つだけ書いていただければ十分です。</p>
+            <ul class="check">
+              <li>やりたいこと（例：飲食店の予約が増えるホームページを作りたい）</li>
+              <li>希望の時期（例：3か月後までに公開したい／まだ決めていない）</li>
+              <li>ご予算の目安（例：20万円くらい／相場が分からないので教えてほしい）</li>
+            </ul>
           </div>
         </div>
 
-        <form class="contact-form reveal" data-d="1" id="contact-form" novalidate>
-          <div class="field"><label for="f-name">お名前 <span class="req">*</span></label><input id="f-name" name="name" type="text" required placeholder="山田 太郎" /></div>
-          <div class="field"><label for="f-email">メールアドレス <span class="req">*</span></label><input id="f-email" name="email" type="email" required placeholder="you@example.com" /></div>
-          <div class="field"><label for="f-cat">ご相談内容</label>
-            <select id="f-cat" name="category">
-              <option>Webサイト・LP制作</option><option>Webアプリ・システム</option>
-              <option>業務自動化・分析</option><option>サイトの改善・解析</option><option>その他・まだ決まっていない</option>
-            </select></div>
-          <div class="field"><label for="f-msg">ご相談したいこと <span class="req">*</span></label><textarea id="f-msg" name="message" required placeholder="例）飲食店の予約が増えるホームページを作りたい / 予算と納期の目安が知りたい など"></textarea></div>
-          <button class="btn btn--primary" type="submit" style="width:100%;justify-content:center">送信して相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></button>
-          <p class="form-note">※ これはデザインモックです。送信は実際には行われません。本番では実送信を実装します。</p>
-        </form>
+        <div class="contact-channels reveal" data-d="1">
+          <a class="is-primary" href="mailto:lilac.webstudio00@gmail.com?subject=Web%E5%88%B6%E4%BD%9C%E3%81%AE%E3%81%94%E7%9B%B8%E8%AB%87%EF%BC%88Lilac%EF%BC%89"><span class="ico"><svg width="18" height="18"><use href="#i-mail"/></svg></span><span><small>Mail &middot; 件名が入った状態で開きます</small><b>lilac.webstudio00@gmail.com</b></span></a>
+          <a href="tel:000-0000-0000"><span class="ico"><svg width="18" height="18"><use href="#i-phone"/></svg></span><span><small>Tel &middot; そのまま発信できます</small><b>000-0000-0000</b></span></a>
+          <a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18"><use href="#i-ig"/></svg></span><span><small>Instagram &middot; プロフィールが開きます</small><b>@haranishi.lk</b></span></a>
+        </div>
       </div>
     </div>
   </section>
@@ -370,7 +366,7 @@ html.loading,body.loading{overflow:hidden}
       </div>
       <div class="footer-col">
         <h4>Menu</h4>
-        <a href="works.html">制作事例</a><a href="services.html">サービス</a><a href="about.html">わたしについて</a><a href="news.html">お知らせ</a><a href="blog.html">ブログ</a>
+        <a href="works.html">制作事例</a><a href="services.html">サービス</a><a href="about.html">わたしについて</a>
       </div>
       <div class="footer-col">
         <h4>Contact</h4>
@@ -390,6 +386,6 @@ html.loading,body.loading{overflow:hidden}
   <a class="btn btn--primary btn--sm" href="#contact">無料で相談する</a>
 </div>
 
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
