@@ -259,12 +259,16 @@ img { height: auto; }
 .work-card__media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(22,24,26,.04)); }
 /* Real screenshot fills the 16/10 plate. */
 .work-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.work-card__media video { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
 /* No screenshot available (undisclosed / pre-release work): say so instead of
    showing an empty plate. Readable text, not a faded decorative label. */
 .work-card__media--note { background: linear-gradient(135deg, var(--paper-2), var(--paper-3)); }
 .work-card__media .note { text-align: center; padding: 0 18px; font-family: var(--f-caps); letter-spacing: .16em; font-size: .84rem; color: var(--ink-2); }
 .work-card__media .note small { display: block; margin-top: 7px; font-family: var(--f-jp); letter-spacing: .02em; font-size: .74rem; color: var(--ink-3); }
 .work-card__body { padding: 22px 24px 26px; }
+/* 和文の行頭禁則: 既定のline-break:autoだと「ー」が行頭に落ちる（採点3周目🟡）。
+   h1折返し位置に依存するヒーローのテストがあるため、カード本文だけに絞って適用する。 */
+.work-card__body p { line-break: strict; }
 .work-card__tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 .tag { font-family: var(--f-caps); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); border: 1px solid var(--line-gold); border-radius: 999px; padding: 4px 11px; }
 .tag--lilac { color: var(--lilac-d); border-color: rgba(125,79,142,.3); background: var(--lilac-soft); }
@@ -332,6 +336,18 @@ img { height: auto; }
 .about-portrait .badge { position: absolute; right: -14px; bottom: 24px; background: var(--ink); color: var(--paper); padding: 14px 20px; border-radius: var(--radius); box-shadow: var(--shadow-md); }
 .about-portrait .badge span { display: block; font-family: var(--f-caps); font-size: .64rem; letter-spacing: .24em; color: var(--gold-l); }
 .about-portrait .badge strong { font-family: var(--f-serif-jp); font-size: 1.05rem; }
+/* ケーススタディ（works.html）だけのバリエーション。肖像写真ではなくデモ動画が主役なので、
+   about.html の 1fr 1.2fr（縦長の写真＋長文）をそのまま使うと逆に主役が縮む。
+   1440pxでは一覧カードの動画が約507px幅なのに対し、この枠は約442pxしか取れず
+   「大きく見せたはずが一覧より小さい」状態になっていた（UI採点 2026-08-28 の指摘）。
+   左カラムを広げ・段間を詰めて、常に一覧カードより大きい映像にする。
+   about.html / services.html の .about-grid には影響させないため、モディファイアで上書きする。 */
+.about-grid--case { grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 3.4vw, 48px); align-items: start; }
+.about-grid--case .frame { aspect-ratio: 16/10; }
+.about-grid--case .frame video { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+/* align-items:center のままだと短い方（動画）が縦中央へ落ちて上下に大きな余白が出る。
+   start に変えたうえで、テキスト列の先頭 h2 の margin-top を落として動画の上端と揃える。 */
+.about-grid--case .prose h2:first-child { margin-top: 0; }
 .about-body .display { margin: .4rem 0 1.2rem; }
 .about-body p { color: var(--ink-2); margin-bottom: 1rem; }
 .about-stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }

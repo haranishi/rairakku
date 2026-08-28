@@ -223,3 +223,39 @@
     el.textContent = new Date().getFullYear();
   });
 })();
+
+/* Work demo videos: play only while visible, respecting motion/data preferences. */
+(function () {
+  'use strict';
+
+  var videos = document.querySelectorAll('video.work-demo');
+  if (!videos.length) return;
+
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var connection = navigator.connection;
+  var allowed = !motion.matches && !(connection && connection.saveData);
+
+  if (!allowed || !('IntersectionObserver' in window)) return;
+
+  var pauseAll = function () {
+    videos.forEach(function (video) { video.pause(); });
+  };
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        entry.target.play().catch(function () {});
+      } else {
+        entry.target.pause();
+      }
+    });
+  });
+
+  videos.forEach(function (video) { observer.observe(video); });
+  motion.addEventListener('change', function (event) {
+    if (event.matches) {
+      observer.disconnect();
+      pauseAll();
+    }
+  });
+})();
