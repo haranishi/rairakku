@@ -28,3 +28,9 @@ ChatGPT Image*.png
 
 # 別リポジトリ(マーケティングスキル集・サイトとは無関係)
 marketingskills/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+.playwright/

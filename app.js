@@ -207,13 +207,16 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
-  // Contact form (mock only)
-  var form = document.getElementById('contact-form');
-  if (form) form.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = form.querySelector('button[type="submit"]');
-    if (btn) { btn.textContent = 'ありがとうございます（モック）'; btn.style.background = 'var(--lilac-d)'; }
-  });
+  // Floating CTA: hide it while the Contact section is on screen.
+  // It points at #contact, so once you are there it is only noise — and this is
+  // also what structurally removes the "follower overlaps the contact cards" bug.
+  var fab = document.querySelector('.floating-cta');
+  var contact = document.getElementById('contact');
+  if (fab && contact && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { fab.classList.toggle('is-hidden', e.isIntersecting); });
+    }, { threshold: 0 }).observe(contact);
+  }
 
   // Year (if any placeholder)
   document.querySelectorAll('[data-year]').forEach(function (el) {
