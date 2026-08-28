@@ -2,7 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 
 // The site is plain static files served from the repo root (Vercel serves it the
 // same way, minus cleanUrls). A stdlib http.server is enough and needs no deps.
-const PORT = 4173;
+// 4173 is a common default (vite preview等) — 他プロセスが専有していると
+// reuseExistingServerがそれを掴んで全テストが404になるので、環境変数で逃がせるようにする。
+const PORT = Number(process.env.RAIRAKKU_TEST_PORT || 4173);
 
 export default defineConfig({
   testDir: './tests',
