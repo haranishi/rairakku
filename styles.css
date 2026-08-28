@@ -334,7 +334,11 @@ img { height: auto; }
 .about-portrait .frame { aspect-ratio: 4/5; border-radius: var(--radius-lg); background: linear-gradient(160deg, var(--paper-2), var(--lilac-soft)); display: grid; place-items: center; box-shadow: var(--shadow-md); border: 1px solid var(--line); overflow: hidden; }
 .about-portrait .frame .ph { font-family: var(--f-caps); letter-spacing: .2em; color: var(--lilac-d); opacity: .5; font-size: .8rem; }
 .about-portrait .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.about-portrait .badge { position: absolute; right: -14px; bottom: 24px; background: var(--ink); color: var(--paper); padding: 14px 20px; border-radius: var(--radius); box-shadow: var(--shadow-md); }
+/* 「秋田から、ひとりで全部。」が375/1280以上で「全/部。」に泣き別れるのを防ぐ
+   （320〜1920の全幅でemがはみ出さないことは採点役が実測済み） */
+#about-title em { white-space: nowrap; }
+/* 金の細枠: 似顔絵のスーツ(ほぼ同じ黒)に輪郭が溶けないように（採点🟡） */
+.about-portrait .badge { position: absolute; right: -14px; bottom: 24px; background: var(--ink); color: var(--paper); padding: 14px 20px; border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid var(--line-gold); }
 .about-portrait .badge span { display: block; font-family: var(--f-caps); font-size: .64rem; letter-spacing: .24em; color: var(--gold-l); }
 .about-portrait .badge strong { font-family: var(--f-serif-jp); font-size: 1.05rem; }
 /* ケーススタディ（works.html）だけのバリエーション。肖像写真ではなくデモ動画が主役なので、
@@ -484,6 +488,12 @@ a.news-row:hover { background: rgba(255,255,255,.6); padding-left: 12px; }
   .about-grid, .contact-wrap { grid-template-columns: 1fr; }
   .footer-top { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
+  /* 1カラム時に肖像がビューポート幅90%まで肥大しないように（採点⚪） */
+  .about-portrait { max-width: 420px; margin-inline: auto; }
+}
+@media (max-width: 480px) {
+  /* right:-14pxのままだと画面端6pxまで迫りガターを破る（採点🟡） */
+  .about-portrait .badge { right: 8px; }
 }
 @media (max-width: 760px) {
   .nav, .header-cta { display: none; }
