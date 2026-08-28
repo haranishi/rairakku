@@ -230,7 +230,11 @@ img { height: auto; }
     radial-gradient(40% 44% at 92% 10%, rgba(200,169,106,.26), transparent 60%);
   filter: blur(6px); }
 .hero__emblem { position: absolute; right: clamp(-60px, -2vw, 0px); top: 14%; width: clamp(220px, 34vw, 460px);
-  opacity: .9; z-index: 0; filter: drop-shadow(0 20px 50px rgba(125,79,142,.16)); animation: floaty 9s ease-in-out infinite; }
+  opacity: .9; z-index: 0; animation: floaty 9s ease-in-out infinite;
+  /* emblem-trans.pngは全面にアルファ50〜63の白板が焼き付いている（完全透明0.006%）。
+     multiplyで白＝背景と同化させて板を消す（1401px以上でopacity .9のとき四角い板が
+     露出していた）。drop-shadowも板の矩形に付いて四角い影になるため外した。 */
+  mix-blend-mode: multiply; }
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
 .hero__inner { position: relative; z-index: 1; max-width: 760px; }
 .hero h1 { font-family: var(--f-serif-jp); font-weight: 700; font-size: var(--t-hero); line-height: 1.22; letter-spacing: .005em; margin: 1.1rem 0 0; }
