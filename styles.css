@@ -333,6 +333,7 @@ img { height: auto; }
 .about-portrait { position: relative; }
 .about-portrait .frame { aspect-ratio: 4/5; border-radius: var(--radius-lg); background: linear-gradient(160deg, var(--paper-2), var(--lilac-soft)); display: grid; place-items: center; box-shadow: var(--shadow-md); border: 1px solid var(--line); overflow: hidden; }
 .about-portrait .frame .ph { font-family: var(--f-caps); letter-spacing: .2em; color: var(--lilac-d); opacity: .5; font-size: .8rem; }
+.about-portrait .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .about-portrait .badge { position: absolute; right: -14px; bottom: 24px; background: var(--ink); color: var(--paper); padding: 14px 20px; border-radius: var(--radius); box-shadow: var(--shadow-md); }
 .about-portrait .badge span { display: block; font-family: var(--f-caps); font-size: .64rem; letter-spacing: .24em; color: var(--gold-l); }
 .about-portrait .badge strong { font-family: var(--f-serif-jp); font-size: 1.05rem; }
