@@ -4,23 +4,25 @@ import { fileURLToPath } from 'node:url';
 import { test, expect } from '@playwright/test';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// 動画にできたのはザリダスだけ。シュフトはログイン後が実データで録画できず、
-// ログイン画面だけの動画は静止画より情報量が減るため静止画のまま（2026-08-28 採点1周目）。
+// 動画化した2案件。シュフトはログイン後が実データなので公開サイトからは録画できないが、
+// ローカルSupabaseにダミーデータを入れてシフト表本体を録画した（2026-08-28）。
+// 値は説明文の本体（文末の「。」なし）。alt=「(本体)。」/ aria-label=「(本体)様子のデモ映像」を組み立てる。
 const demos = {
-  zaridasu: 'ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。',
+  zaridasu: 'ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる',
+  shufuto:
+    'シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる',
 };
-const shufutoAlt =
-  'シュフトの画面。「シフト管理システム」の見出しと、店舗ごとの管理・招待制・確定シフトの確認・モバイル対応という4つの機能、ログインボタンが並んでいる。';
 
 async function open(page, file) {
   await page.goto(`/${file}?skip-loader`, { waitUntil: 'load' });
   await expect(page.locator('.loader')).toHaveCount(0);
 }
 
-test('1. 対象3枠が必須属性とフォールバックを持つ動画になっている', async ({ page }) => {
+test('1. 対象5枠が必須属性とフォールバックを持つ動画になっている', async ({ page }) => {
+  // DOM順。works.html は 一覧カード（ザリダス→シュフト）→ ケーススタディ（ザリダス）。
   for (const [file, expectedNames] of [
-    ['works.html', ['zaridasu', 'zaridasu']],
-    ['index.html', ['zaridasu']],
+    ['works.html', ['zaridasu', 'shufuto', 'zaridasu']],
+    ['index.html', ['zaridasu', 'shufuto']],
   ]) {
     await open(page, file);
     const videos = page.locator('video.work-demo');
@@ -49,36 +51,17 @@ test('1. 対象3枠が必須属性とフォールバックを持つ動画にな�
         poster: `assets/works/${name}-demo-poster.webp`,
         width: '1200',
         height: '750',
-        ariaLabel: `${demos[name]}のデモ映像`,
+        ariaLabel: `${demos[name]}様子のデモ映像`,
         autoplay: false,
       });
       await expect(video.locator('source')).toHaveAttribute('src', `assets/works/${name}-demo.mp4`);
       await expect(video.locator('source')).toHaveAttribute('type', 'video/mp4');
       await expect(video.locator('img')).toHaveAttribute('src', `assets/works/${name}-demo-poster.webp`);
-      await expect(video.locator('img')).toHaveAttribute('alt', demos[name]);
+      await expect(video.locator('img')).toHaveAttribute('alt', `${demos[name]}。`);
       await expect(video.locator('img')).toHaveAttribute('loading', 'lazy');
       await expect(video.locator('img')).toHaveAttribute('width', '1200');
       await expect(video.locator('img')).toHaveAttribute('height', '750');
     }
-  }
-});
-
-test('1b. シュフトのカードは動画ではなく静止画のまま', async ({ page }) => {
-  for (const file of ['works.html', 'index.html']) {
-    await open(page, file);
-    const card = page.locator('.work-card', {
-      has: page.getByRole('heading', { name: 'シフト管理アプリ「シュフト」' }),
-    });
-    await expect(card).toHaveCount(1);
-    await expect(card.locator('video')).toHaveCount(0);
-
-    const image = card.locator('.work-card__media img');
-    await expect(image).toHaveCount(1);
-    await expect(image).toHaveAttribute('src', 'assets/works/shufuto.webp');
-    await expect(image).toHaveAttribute('alt', shufutoAlt);
-    await expect(image).toHaveAttribute('loading', 'lazy');
-    await expect(image).toHaveAttribute('width', '1200');
-    await expect(image).toHaveAttribute('height', '750');
   }
 });
 
@@ -114,8 +97,8 @@ test('4. カード動画はビューポート外へ戻ると停止する', async
   await expect.poll(() => video.evaluate((element) => element.paused)).toBe(true);
 });
 
-test('5. 対象3枠の表示矩形が16:10に収まる', async ({ page }) => {
-  for (const [file, count] of [['works.html', 2], ['index.html', 1]]) {
+test('5. 対象5枠の表示矩形が16:10に収まる', async ({ page }) => {
+  for (const [file, count] of [['works.html', 3], ['index.html', 2]]) {
     await open(page, file);
     const videos = page.locator('video.work-demo');
     await expect(videos).toHaveCount(count);
@@ -156,7 +139,7 @@ test('7. HTMLに旧WebPへの参照が残っていない', async () => {
   const hits = [];
   for (const file of htmlFiles) {
     const html = await readFile(path.join(rootDir, file), 'utf8');
-    if (/assets\/works\/zaridasu\.webp/.test(html)) hits.push(file);
+    if (/assets\/works\/(zaridasu|shufuto)\.webp/.test(html)) hits.push(file);
   }
   expect(hits).toEqual([]);
 });

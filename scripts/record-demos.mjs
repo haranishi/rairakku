@@ -10,7 +10,7 @@ await mkdir(rawDir, { recursive: true });
 
 const browser = await chromium.launch();
 
-async function record(name, run) {
+async function record(name, run, extraContextOptions = {}) {
   const context = await browser.newContext({
     // ja-JP: 見込み客は日本語話者。デフォルト(en-US)だとザリダスが英語UIで録れてしまう
     locale: 'ja-JP',
@@ -22,6 +22,7 @@ async function record(name, run) {
     // （大きくすると実寸が左上に置かれ余白がグレーの帯になる事故）。
     viewport: { width: 1024, height: 640 },
     recordVideo: { dir: rawDir, size: { width: 1024, height: 640 } },
+    ...extraContextOptions,
   });
   const page = await context.newPage();
   const video = page.video();
@@ -90,9 +91,61 @@ try {
     await page.waitForTimeout(2200);
   });
 
-  // シュフトはログイン後画面が実データのため録画しない（採点1周目でログイン画面のみの
-  // 動画は静止画より劣ると判定→静止画に戻した）。ローカル環境＋ダミーデータで
-  // シフト表を録れるようになったらここに record('shufuto', ...) を復活させる。
+  // シュフト: 本番はログイン後が実データのため録画不可。ローカル環境＋ダミーデータで撮る。
+  // 前提（REQ-works-demo-videos-2026-08.md「シュフト録画のローカル環境」参照）:
+  //   1. tensor-curie で `supabase start` → `supabase db reset` → seedスクリプトでダミーデータ投入
+  //   2. NEXT_PUBLIC_SUPABASE_URL/ANON_KEY をローカルに向けて `npm run dev -- -p 3947`
+  //   3. アクセスは必ず localhost（127.0.0.1だとNext devがクロスオリジン扱いでJSを配らない）
+  // bypassCSP: 監査ブランチのCSPが connect-src で *.supabase.co 限定のため、
+  // ローカルSupabase(127.0.0.1:54341)への接続を録画用ブラウザだけ許可する。
+  const SHUFUTO = 'http://localhost:3947';
+  const authState = path.join(rawDir, 'shufuto-auth.json');
+  {
+    // 録画に含めない事前ログイン（デモ店長アカウント）→ storageState に保存
+    const pre = await browser.newContext({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo', bypassCSP: true });
+    const p = await pre.newPage();
+    await p.goto(`${SHUFUTO}/auth/login`, { waitUntil: 'load' });
+    await p.locator('input[type="email"]').fill('demo-manager@example.com');
+    await p.locator('input[type="password"]').fill('demo-pass-1234');
+    await p.getByRole('button', { name: /^ログイン$/ }).click();
+    await p.waitForFunction(() => location.pathname === '/dashboard', null, { timeout: 20000 });
+    await pre.storageState({ path: authState });
+    await pre.close();
+  }
+
+  await record('shufuto', async (page) => {
+    // Next.js devインジケータ（左下のNバッジ）を映さない
+    await page.addInitScript(() => {
+      const style = document.createElement('style');
+      style.textContent = 'nextjs-portal{display:none!important}';
+      document.addEventListener('DOMContentLoaded', () => document.head.appendChild(style));
+    });
+
+    await page.goto(`${SHUFUTO}/dashboard`, { waitUntil: 'load' });
+    await page.waitForTimeout(1200);
+
+    // 週間シフト表（全体表示）＝本命。エンコード時に先頭をトリムしてここから始める
+    await page.getByText('全体表示', { exact: true }).first().click();
+    await page.locator('text=スタッフ名').waitFor({ state: 'visible', timeout: 15000 });
+    await page.waitForTimeout(2400);
+
+    // 下のスタッフ行と週計までゆっくり見せる
+    await page.mouse.wheel(0, 260);
+    await page.waitForTimeout(1600);
+    await page.mouse.wheel(0, -260);
+    await page.waitForTimeout(1000);
+
+    // 翌週へ切り替え（未確定シフトの黄バッジ＝提出→確定の流れが伝わる）
+    await page.getByRole('button', { name: /翌週/ }).click();
+    await page.waitForTimeout(2200);
+
+    // 管理タブ: 人件費・勤務時間のKPIカード → スタッフ別ランキングで締める
+    // （推移グラフはアプリのfetch窓が当月±1のため点が少なく、終盤の絵にならない）
+    await page.getByText('管理', { exact: true }).first().click();
+    await page.waitForTimeout(2400);
+    await page.locator('text=今月のスタッフ別勤務時間ランキング').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2200);
+  }, { storageState: authState, bypassCSP: true });
 } finally {
   await browser.close();
 }

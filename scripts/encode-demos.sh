@@ -40,6 +40,13 @@ encode_demo() {
     -frames:v 1 -c:v libwebp -quality 82 "$poster"
 }
 
-encode_demo zaridasu "${ZARIDASU_TRIM:-3.0}"
-# shufuto は録画対象外（ログイン後画面が実データのため）。復活時はここに追加:
-# encode_demo shufuto "${SHUFUTO_TRIM:-0.5}"
+# 引数で対象を絞れる（例: `sh encode-demos.sh shufuto`）。無指定なら両方。
+# shufuto はローカル環境＋ダミーデータの録画（record-demos.mjs の前提コメント参照）。
+targets="${*:-zaridasu shufuto}"
+for t in $targets; do
+  case "$t" in
+    zaridasu) encode_demo zaridasu "${ZARIDASU_TRIM:-3.0}" ;;
+    shufuto)  encode_demo shufuto "${SHUFUTO_TRIM:-3.2}" ;;
+    *) echo "unknown target: $t" >&2; exit 1 ;;
+  esac
+done
