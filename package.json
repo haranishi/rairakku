@@ -1,10 +1,13 @@
 {
   "name": "rairakku-hp",
   "version": "1.0.0",
-  "description": "Lilac（ライラック）の事業サイト。素の静的HTML/CSS/JSをVercelでそのまま配信している。npmはPlaywright E2Eのためだけに入っており、ビルド工程は無い。",
+  "description": "Lilac（ライラック）の事業サイト。素の静的HTML/CSS/JSを Cloudflare Pages で配信している（2026-09〜。旧 Vercel は名刺QR用の転送だけ）。ビルド工程は無く、scripts/build-dist.sh が公開ファイルを dist/ に集めるだけ。",
   "private": true,
   "scripts": {
-    "test": "playwright test"
+    "test": "playwright test",
+    "build": "bash scripts/build-dist.sh",
+    "preview": "npm run build && wrangler pages dev --port 8788",
+    "deploy": "npm run build && wrangler pages deploy --branch main --commit-dirty=true"
   },
   "repository": {
     "type": "git",
@@ -13,6 +16,7 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "@playwright/test": "^1.62.1"
+    "@playwright/test": "^1.62.1",
+    "wrangler": "^4.130.0"
   }
 }

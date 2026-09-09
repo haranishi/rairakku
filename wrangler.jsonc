@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Pages プロジェクト名（→ https://rairakku.pages.dev）
+  "name": "rairakku",
+  // 公開するのは scripts/build-dist.sh が作る dist/ だけ
+  "pages_build_output_dir": "dist",
+  "compatibility_date": "2026-09-01"
+  // 出し先アカウントは .env の CLOUDFLARE_ACCOUNT_ID（事業用アカウントのID）で固定する。
+  // ログイン（大学メール）は複数アカウントのメンバーなので、指定が無いと毎回選択を求められる。
+}
