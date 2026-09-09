@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>そのままコード｜開いてるページを、そのまま二次元コードに（無料のChrome拡張）</title>
 <meta name="description" content="開いているページを1クリックで二次元コードに。中身は生のURL全文で、短縮もリダイレクトも外部通信もしません。権限は activeTab のみ・アカウント不要・無料のChrome拡張。">
-<link rel="canonical" href="https://rairakku.vercel.app/sonomama-code">
+<link rel="canonical" href="https://rairakku.pages.dev/sonomama-code">
 <meta name="theme-color" content="#0B110E">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABEUlEQVR4nO2ZUQ7DIAiGKfEW//2Pxjls9mCyNDEiSlpo/6dlKnZ8SMEdtdZKgcUUXKV9AGA2IiKmddiwZx4CFm/2PNi+19qShT3zEdDE58hj13EtERj2zEtgp6xZSqPwBNjD6C+WV3L8jD4Cjz3EsnDwemtH6VQMe+YjgI2H7+rxERmLwhM4vobmZjEFF1O2HwBFGTCa0xufKTGgnJs/C2GyPfSy8V4CTf/xqG0NtR7HAqG8BPCw2EfHVl4CntKQgZJeHgK44XK36dVZqHhc7u7shTFYm4/Ajstd7XwoYj99FmIKruJhdBQaO0sMpuAqHkZn/8GxlOz5CYhD++fxQmMKruMJxdyK8hCIKr77AVZ1AuyArpt+JWqVAAAAAElFTkSuQmCC">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Lilac（ライラック）">
 <meta property="og:title" content="そのままコード｜開いてるページを、そのまま二次元コードに（無料のChrome拡張）">
 <meta property="og:description" content="開いているページを1クリックで二次元コードに。中身は生のURL全文で、短縮もリダイレクトも外部通信もしません。権限は activeTab のみ・アカウント不要・無料のChrome拡張。">
-<meta property="og:url" content="https://rairakku.vercel.app/sonomama-code">
-<meta property="og:image" content="https://rairakku.vercel.app/assets/og-sonomama-code.png">
+<meta property="og:url" content="https://rairakku.pages.dev/sonomama-code">
+<meta property="og:image" content="https://rairakku.pages.dev/assets/og-sonomama-code.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="そのままコード — 開いてるページを、そのまま二次元コードに。">
@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="そのままコード｜開いてるページを、そのまま二次元コードに（無料のChrome拡張）">
 <meta name="twitter:description" content="開いているページを1クリックで二次元コードに。中身は生のURL全文で、短縮もリダイレクトも外部通信もしません。権限は activeTab のみ・アカウント不要・無料のChrome拡張。">
-<meta name="twitter:image" content="https://rairakku.vercel.app/assets/og-sonomama-code.png">
+<meta name="twitter:image" content="https://rairakku.pages.dev/assets/og-sonomama-code.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
@@ -173,7 +173,7 @@ footer .legal a{color:var(--sub)}
     </div>
   </div>
   <div class="heroqr">
-    <div class="qframe"><canvas id="heroQr" width="640" height="640" aria-label="rairakku.vercel.app への二次元コード"></canvas></div>
+    <div class="qframe"><canvas id="heroQr" width="640" height="640" aria-label="rairakku.pages.dev への二次元コード"></canvas></div>
     <p class="cap">読み取れます（作者のサイトに飛びます）<br>点線の外側が、読み取りに必要な余白</p>
   </div>
 </div></header>
@@ -184,7 +184,7 @@ footer .legal a{color:var(--sub)}
   <div class="grid">
     <div>
       <div class="field">
-        <input type="url" id="url" value="https://rairakku.vercel.app/works/?utm_source=flyer&utm_medium=print&utm_campaign=2026aki" aria-label="二次元コードにするURL" spellcheck="false">
+        <input type="url" id="url" value="https://rairakku.pages.dev/works/?utm_source=flyer&utm_medium=print&utm_campaign=2026aki" aria-label="二次元コードにするURL" spellcheck="false">
       </div>
       <p class="warn" id="warn"></p>
       <p class="plabel">このコードの中身（全文）</p>
@@ -243,8 +243,8 @@ footer .legal a{color:var(--sub)}
   </div>
   <div class="share">
     <span class="slabel">誰かに渡す</span>
-    <a class="sbtn" href="https://x.com/intent/post?text=%E9%96%8B%E3%81%84%E3%81%A6%E3%82%8B%E3%83%9A%E3%83%BC%E3%82%B8%E3%82%921%E3%82%AF%E3%83%AA%E3%83%83%E3%82%AF%E3%81%A7%E4%BA%8C%E6%AC%A1%E5%85%83%E3%82%B3%E3%83%BC%E3%83%89%E3%81%AB%E3%81%97%E3%81%A6%E3%80%81%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E3%82%B9%E3%83%9E%E3%83%9B%E3%81%A7%E9%96%8B%E3%81%91%E3%82%8BChrome%E6%8B%A1%E5%BC%B5%E3%80%8C%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E3%82%B3%E3%83%BC%E3%83%89%E3%80%8D&url=https%3A//rairakku.vercel.app/sonomama-code" target="_blank" rel="noopener">X で共有</a>
-    <a class="sbtn" href="https://social-plugins.line.me/lineit/share?url=https%3A//rairakku.vercel.app/sonomama-code" target="_blank" rel="noopener">LINE で送る</a>
+    <a class="sbtn" href="https://x.com/intent/post?text=%E9%96%8B%E3%81%84%E3%81%A6%E3%82%8B%E3%83%9A%E3%83%BC%E3%82%B8%E3%82%921%E3%82%AF%E3%83%AA%E3%83%83%E3%82%AF%E3%81%A7%E4%BA%8C%E6%AC%A1%E5%85%83%E3%82%B3%E3%83%BC%E3%83%89%E3%81%AB%E3%81%97%E3%81%A6%E3%80%81%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E3%82%B9%E3%83%9E%E3%83%9B%E3%81%A7%E9%96%8B%E3%81%91%E3%82%8BChrome%E6%8B%A1%E5%BC%B5%E3%80%8C%E3%81%9D%E3%81%AE%E3%81%BE%E3%81%BE%E3%82%B3%E3%83%BC%E3%83%89%E3%80%8D&url=https%3A//rairakku.pages.dev/sonomama-code" target="_blank" rel="noopener">X で共有</a>
+    <a class="sbtn" href="https://social-plugins.line.me/lineit/share?url=https%3A//rairakku.pages.dev/sonomama-code" target="_blank" rel="noopener">LINE で送る</a>
     <button class="sbtn" type="button" id="sysShare" hidden>共有…</button>
     <button class="sbtn" type="button" id="copyLink">リンクをコピー</button>
     <span class="scopied" id="shareMsg" role="status" aria-live="polite"></span>
@@ -252,7 +252,7 @@ footer .legal a{color:var(--sub)}
   <p class="snote">InstagramとYouTubeは、Webから投稿画面を開く公式の仕組みがありません。「共有…」かリンクのコピーで渡してください。</p>
 
   <p class="legal">
-    制作: Lilac（ライラック）｜<a href="https://rairakku.vercel.app/privacy-sonomama-code">プライバシーポリシー</a><br>
+    制作: Lilac（ライラック）｜<a href="https://rairakku.pages.dev/privacy-sonomama-code">プライバシーポリシー</a><br>
     QRコードは株式会社デンソーウェーブの登録商標です。本拡張および本ページは同社とは無関係です。
   </p>
 </div></footer>
@@ -2749,7 +2749,7 @@ var qrcode = function() {
   })();
 
   // ヒーロー: 実際に読めるコードが組み上がる
-  var heroUrl = 'https://rairakku.vercel.app/';
+  var heroUrl = 'https://rairakku.pages.dev/';
   var heroQr = makeQr(heroUrl);
   var heroCv = document.getElementById('heroQr');
   if (reduced) draw(heroCv, heroQr, null);
@@ -2799,7 +2799,7 @@ var qrcode = function() {
 
 <script>
 (function(){
-  var URL_='https://rairakku.vercel.app/sonomama-code', TXT_='開いてるページを1クリックで二次元コードにして、そのままスマホで開けるChrome拡張「そのままコード」';
+  var URL_='https://rairakku.pages.dev/sonomama-code', TXT_='開いてるページを1クリックで二次元コードにして、そのままスマホで開けるChrome拡張「そのままコード」';
   var msg=document.getElementById('shareMsg');
   function say(t){ msg.textContent=t; setTimeout(function(){ msg.textContent=''; },2400); }
   var sys=document.getElementById('sysShare');

@@ -35,3 +35,6 @@ playwright-report/
 blob-report/
 .playwright/
 scripts/raw/
+
+# Cloudflare wrangler のローカル状態
+.wrangler/

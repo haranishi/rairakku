@@ -1,0 +1,43 @@
+# Cloudflare Pages 用ヘッダー。vercel.json の headers を移植したもの（build-dist.sh が dist/ に複製する）。
+# 注意: Pages は複数ルールに一致すると同名ヘッダーの値を「,」で連結する。
+#       上書きしたいルールでは先に「! Cache-Control」で外してから設定する。
+#       パターンに使えるスプラット(*)は1ルールに1つだけ。
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# 画像・フォント・動画は同名更新しない前提で1年キャッシュ（Vercel時代と同じ）
+/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+/*.jpg
+  Cache-Control: public, max-age=31536000, immutable
+/*.jpeg
+  Cache-Control: public, max-age=31536000, immutable
+/*.png
+  Cache-Control: public, max-age=31536000, immutable
+/*.svg
+  Cache-Control: public, max-age=31536000, immutable
+/*.gif
+  Cache-Control: public, max-age=31536000, immutable
+/*.ico
+  Cache-Control: public, max-age=31536000, immutable
+/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/*.woff
+  Cache-Control: public, max-age=31536000, immutable
+/*.mp4
+  Cache-Control: public, max-age=31536000, immutable
+
+# 実績デモ（動画・ポスター）は同名で差し替える運用なので7日・再検証あり
+/assets/works/*-demo.mp4
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, must-revalidate
+/assets/works/*-demo-poster.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, must-revalidate
+
+/styles.css
+  Cache-Control: public, max-age=86400, must-revalidate
+/app.js
+  Cache-Control: public, max-age=86400, must-revalidate
