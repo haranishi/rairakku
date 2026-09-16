@@ -703,3 +703,255 @@ body.is-loaded .loader {
     transition: opacity .2s linear, visibility .2s linear !important;
   }
 }
+
+/* ============================================================
+   Loading screen — Bloom
+   黒・金・ライラック。背景の動画を薄く重ね、花の線画と余白で
+   ブランドを見せる。ホーム限定。他ページは上の紙色ローダー。
+   ============================================================ */
+.loader--bloom {
+  --loader-edge: clamp(24px, 4.5vw, 72px);
+  color: #f3ece1;
+  overflow: hidden;
+  will-change: transform;
+  transition: transform .7s var(--ease);
+}
+body.is-loaded .loader--bloom {
+  opacity: 1; visibility: visible; filter: none;
+  transform: translateY(-100%);
+  transition: transform .7s var(--ease);
+}
+.loader--bloom::after {
+  content: ""; position: absolute; z-index: 3;
+  left: 0; right: 0; bottom: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-l), transparent);
+  pointer-events: none;
+}
+
+/* 動画は空気感だけを残す。ロゴや文字の焼き込みを背景に溶かす。 */
+.loader--bloom .loader__video {
+  position: absolute; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transform: scale(1.14);
+  filter: blur(22px) brightness(.65);
+  opacity: .42;
+  pointer-events: none;
+}
+.loader--bloom .loader__glow {
+  z-index: 1;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(11,8,18,.68) 0%, transparent 48%),
+    radial-gradient(34% 15% at 50% 72%, rgba(11,8,18,.8), transparent),
+    radial-gradient(ellipse at 80% 18%, rgba(173,143,198,.09), transparent 55%),
+    linear-gradient(0deg, #0b0812, transparent 28%, transparent 76%, rgba(11,8,18,.55));
+  filter: none;
+}
+.loader--bloom::before {
+  content: ""; position: absolute; z-index: 2;
+  top: calc(var(--loader-edge) + 56px);
+  left: var(--loader-edge); right: var(--loader-edge); height: 1px;
+  background: linear-gradient(90deg, rgba(222,196,143,.24), rgba(222,196,143,.06));
+  pointer-events: none;
+}
+.loader--bloom .loader__caption {
+  position: absolute; z-index: 2;
+  top: var(--loader-edge); left: var(--loader-edge);
+  min-height: 44px;
+  display: flex; align-items: center; gap: 12px;
+  color: #c9bba7;
+  font-family: var(--f-caps);
+  font-size: .65rem; letter-spacing: .22em;
+}
+.loader--bloom .loader__caption span {
+  width: 5px; height: 5px;
+  background: var(--lilac); transform: rotate(45deg);
+}
+
+/* 4つの楕円からなる花。動きは一度だけ、transform と opacity に限定。 */
+.loader--bloom .loader__bloom {
+  position: absolute; z-index: 1;
+  width: min(66vw, 650px, 77svh); height: auto;
+  left: 50%; top: 48%;
+  overflow: visible; pointer-events: none;
+  transform: translate(-50%, -50%);
+  color: var(--lilac);
+  animation: loader-flower-open 2.6s var(--ease) both;
+}
+.loader--bloom .loader__petals {
+  stroke: currentColor; stroke-width: .65; opacity: .3;
+}
+.loader--bloom .loader__orbit {
+  stroke: var(--gold-l); stroke-width: .5; opacity: .16;
+  stroke-dasharray: 1 11; stroke-linecap: round;
+}
+@keyframes loader-flower-open {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(.82); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(1); }
+}
+
+/* ブランドのまとまり。進捗は画面下へ分離。 */
+.loader--bloom .loader__stage {
+  z-index: 2;
+  width: 100%; gap: 14px;
+  padding: 112px 24px 148px;
+  transition: opacity .3s ease;
+}
+.loader--bloom .loader__emblem-wrap {
+  width: clamp(124px, 12vw, 160px); margin-bottom: 8px;
+}
+.loader--bloom .loader__emblem-wrap::before {
+  content: ""; position: absolute; inset: -20%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(11,8,18,.6), transparent 70%);
+  pointer-events: none;
+}
+.loader--bloom .loader__emblem {
+  width: 80%;
+  filter: drop-shadow(0 0 16px rgba(173,143,198,.16));
+  animation: loader-bloom-in .9s var(--ease) .05s forwards;
+}
+@keyframes loader-bloom-in {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+.loader--bloom .loader__ring-track {
+  stroke: rgba(222,196,143,.2); stroke-width: .65; opacity: 1;
+}
+.loader--bloom .loader__ring-fill {
+  stroke: var(--gold-l); stroke-width: .85;
+  filter: none; transition: stroke-dashoffset .12s linear;
+}
+@keyframes loader-bloom-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.loader--bloom .loader__word {
+  gap: .3em; font-size: clamp(4.2rem, 7.5vw, 6.5rem);
+  font-weight: 500; letter-spacing: -.055em;
+  animation: loader-bloom-rise .9s var(--ease) .18s forwards;
+}
+.loader--bloom .loader__name { color: #e8d1a2; padding-right: .08em; }
+.loader--bloom .loader__dia {
+  width: 4px; height: 4px; border-radius: 0;
+  background: var(--lilac); box-shadow: none; opacity: .8;
+}
+.loader--bloom .loader__jp {
+  color: #ccbfce; font-size: .65rem;
+  letter-spacing: .6em; text-indent: .6em; margin-top: 2px;
+  animation: loader-bloom-rise .9s var(--ease) .28s forwards;
+}
+.loader--bloom .loader__tag {
+  position: relative; margin-top: 22px; padding-top: 24px;
+  color: #d5c5a8; font-size: .64rem; letter-spacing: .28em;
+  animation: loader-bloom-rise .9s var(--ease) .4s forwards;
+}
+.loader--bloom .loader__tag::before {
+  content: ""; position: absolute;
+  top: 0; left: calc(50% - 16px); width: 32px; height: 1px;
+  background: rgba(222,196,143,.6);
+}
+
+/* 下辺の細い進捗線。数字の桁が変わってもレイアウトは動かない。 */
+.loader--bloom .loader__progress {
+  position: absolute; z-index: 2;
+  left: var(--loader-edge); right: var(--loader-edge);
+  bottom: max(var(--loader-edge), env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: end; gap: 18px 24px;
+  transition: opacity .3s ease;
+}
+.loader--bloom .loader__progress-copy {
+  display: flex; align-items: center; gap: 24px;
+  padding-bottom: 2px; text-align: left;
+}
+.loader--bloom .loader__location {
+  color: #c9bba7; font-family: var(--f-caps);
+  font-size: .62rem; letter-spacing: .2em; white-space: nowrap;
+}
+.loader--bloom .loader__status {
+  color: #b6acbe; font-size: .65rem; letter-spacing: .12em;
+}
+.loader--bloom .loader__bar {
+  grid-column: 1 / -1; width: 100%; height: 1px;
+  margin: 0; border-radius: 0;
+  background: rgba(222,196,143,.2);
+  opacity: 1; animation: none;
+}
+.loader--bloom .loader__bar-fill {
+  border-radius: 0; box-shadow: none;
+  background: linear-gradient(90deg, var(--lilac), var(--gold-l));
+  transition: width .12s linear;
+}
+.loader--bloom .loader__pct {
+  min-width: 4ch; text-align: right;
+  font-size: 1.7rem; line-height: 1;
+  letter-spacing: .015em; color: #e8d1a2;
+  opacity: 1; animation: none;
+}
+.loader--bloom .loader__pct-sym {
+  color: #b6acbe; font-size: .42em; margin-left: .3em;
+  opacity: 1;
+}
+
+/* スキップは初めから見え、キーボードでも操作できる。 */
+.loader--bloom .loader__skip {
+  z-index: 4; top: var(--loader-edge); right: var(--loader-edge);
+  display: inline-flex; align-items: center; justify-content: center; gap: 18px;
+  min-height: 44px; min-width: 44px;
+  padding: 0 2px 0 16px; border-radius: 0;
+  color: #d5cbbd; font-size: .7rem; font-weight: 400;
+  background: none; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.loader--bloom .loader__skip span { font-size: 1.1rem; }
+.loader--bloom .loader__skip:hover,
+.loader--bloom .loader__skip:focus-visible {
+  color: #fff; transform: none; box-shadow: none;
+}
+.loader--bloom .loader__skip:focus-visible { outline-color: var(--gold-l); }
+body.is-loaded .loader--bloom .loader__stage,
+body.is-loaded .loader--bloom .loader__progress,
+body.is-loaded .loader--bloom .loader__caption,
+body.is-loaded .loader--bloom .loader__bloom,
+body.is-loaded .loader--bloom .loader__skip {
+  opacity: 0; transition: opacity .2s ease;
+}
+body.is-loaded .loader--bloom .loader__bloom { animation: none; }
+
+@media (max-width: 760px) {
+  .loader--bloom .loader__bloom { width: min(116vw, 580px, 70svh); max-width: none; }
+  .loader--bloom .loader__stage { gap: 13px; }
+  .loader--bloom .loader__emblem-wrap { width: 136px; }
+  .loader--bloom .loader__word { font-size: clamp(3.8rem, 17vw, 5rem); }
+  .loader--bloom .loader__caption { gap: 9px; font-size: .56rem; letter-spacing: .15em; }
+  .loader--bloom .loader__tag { font-size: .56rem; letter-spacing: .24em; }
+  .loader--bloom .loader__progress-copy { flex-direction: column; align-items: flex-start; gap: 5px; }
+  .loader--bloom .loader__status { font-size: .6rem; }
+  .loader--bloom .loader__pct { font-size: 1.6rem; }
+  .loader--bloom .loader__video { opacity: .32; }
+}
+@media (max-height: 600px) {
+  .loader--bloom { --loader-edge: 20px; }
+  .loader--bloom::before { top: 70px; }
+  .loader--bloom .loader__stage { gap: 6px; padding-block: 80px 108px; }
+  .loader--bloom .loader__emblem-wrap { width: 76px; margin-bottom: 0; }
+  .loader--bloom .loader__word { font-size: 3rem; }
+  .loader--bloom .loader__tag { margin-top: 7px; padding-top: 12px; font-size: .54rem; }
+  .loader--bloom .loader__progress { gap: 12px; }
+}
+@media (max-height: 600px) and (min-width: 600px) {
+  .loader--bloom .loader__progress-copy { flex-direction: row; gap: 16px; }
+}
+@media (max-height: 400px) {
+  .loader--bloom .loader__emblem-wrap { width: 52px; }
+  .loader--bloom .loader__stage { gap: 4px; padding-block: 74px 92px; }
+  .loader--bloom .loader__word { font-size: 2.4rem; }
+  .loader--bloom .loader__tag { margin-top: 2px; padding-top: 8px; }
+}
+
+/* 動画と花の動きを止め、幕上げの代わりに素早く消す。 */
+@media (prefers-reduced-motion: reduce) {
+  .loader--bloom .loader__video { display: none; }
+  .loader--bloom .loader__bloom { animation: none; }
+  body.is-loaded .loader--bloom { opacity: 0; visibility: hidden; }
+}
