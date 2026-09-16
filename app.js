@@ -19,7 +19,7 @@
   var STORE_KEY = 'lilac-loader-shown';
   var SESS_KEY  = 'lilac-loader-seen';
   var WEEK_MS   = 7 * 24 * 60 * 60 * 1000;
-  var MIN_MS = 800, MAX_MS = 2500, SAFETY_MS = 4000;
+  var MIN_MS = 3200, MAX_MS = 3400, SAFETY_MS = 4000;   // MIN: 動画の開花(1.35-2.35s)とLilacの立ち上がりが終わるまで保持（初回のみ表示）
 
   var now = (window.performance && performance.now)
     ? function () { return performance.now(); }
@@ -59,6 +59,23 @@
     reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   } catch (e) {}
 
+  // Background video (Bloom loader). The src lives in data-src, never in src, so
+  // save-data / 2G visitors never fetch the mp4 — they get the poster on black.
+  // No autoplay attribute either: we call play() ourselves and swallow the reject.
+  (function startBackgroundVideo() {
+    var video = loader.querySelector('.loader__video');
+    if (!video || reduced) return;
+    var src = video.getAttribute('data-src');
+    if (!src) return;
+    var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (conn && (conn.saveData === true || /^(slow-2g|2g)$/.test(conn.effectiveType || ''))) return;
+    video.setAttribute('src', src);
+    try {
+      var played = video.play();
+      if (played && typeof played.catch === 'function') played.catch(function () {});
+    } catch (e) {}
+  })();
+
   // Progress targets
   var ring  = loader.querySelector('.loader__ring-fill');
   var bar   = loader.querySelector('.loader__bar-fill');
@@ -80,25 +97,33 @@
   }
 
   var closed = false;
-  function close() {
+  var DWELL_MS = 300;   // 100% を見せてから幕を上げるまでの間（自然完了のみ。スキップ／Esc は 0）
+  function close(immediate) {
     if (closed) return;
     closed = true;
+    // 100% は即座に閉じ切る（線とリングの transition を外す）。数字だけ先に 100 になって線が遅れるのを防ぐ。
+    if (bar)  bar.style.transition  = 'none';
+    if (ring) ring.style.transition = 'none';
     paint(100);
-    body.classList.add('is-loaded');
-    doc.classList.remove('loading');
-    body.classList.remove('loading');
     try {
       localStorage.setItem(STORE_KEY, String(Date.now()));
       sessionStorage.setItem(SESS_KEY, '1');
     } catch (e) {}
-    setTimeout(removeLoader, 700);
+    var dwell = immediate === true ? 0 : DWELL_MS;
+    setTimeout(function () {
+      body.classList.add('is-loaded');
+      doc.classList.remove('loading');
+      body.classList.remove('loading');
+      setTimeout(removeLoader, 700);   // = 幕上げ transition の 0.7s
+    }, dwell);
   }
+  function closeNow() { close(true); }
 
   // Skip button + Escape — always available, same close path.
   var skipBtn = loader.querySelector('#loader-skip');
-  if (skipBtn) skipBtn.addEventListener('click', close);
+  if (skipBtn) skipBtn.addEventListener('click', closeNow);
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' || e.keyCode === 27) close();
+    if (e.key === 'Escape' || e.keyCode === 27) closeNow();
   });
 
   // ?loader-hold → show a partially-filled state and never auto-close.
@@ -116,8 +141,8 @@
   // reduced-motion → show briefly, no progress animation, quick close.
   if (reduced) {
     paint(100);
-    setTimeout(close, 400);
-    setTimeout(close, SAFETY_MS);   // safety net
+    setTimeout(closeNow, 400);
+    setTimeout(closeNow, SAFETY_MS);   // safety net
     return;
   }
 
@@ -145,7 +170,9 @@
     if (closed) return;
     var elapsed = now() - START;
     var ready = loaded && elapsed >= MIN_MS;
-    var cap = ready ? 100 : 99;          // never show 100 until truly loaded
+    // never show 100 until truly loaded. 未完了のうちは時間比例の上限にして、
+    // 最短表示（MIN_MS）の間は数字が止まらず一定に上がるようにする（99%で長く固まらない）。
+    var cap = ready ? 100 : Math.min(99, (elapsed / MIN_MS) * 100);
     var aim = Math.min(target, cap);
     displayed += (aim - displayed) * 0.08 + 0.18;   // ease toward aim + gentle creep
     if (displayed > cap) displayed = cap;

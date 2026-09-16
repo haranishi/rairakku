@@ -37,6 +37,12 @@
   ! Cache-Control
   Cache-Control: public, max-age=604800, must-revalidate
 
+# ローディング用の素材（動画・ポスター・エンブレム）も同名で差し替える運用なので7日。
+# /*.mp4 や /*.png の immutable が先に当たるため、必ず外してから設定する。
+/assets/loader/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
 /styles.css
   Cache-Control: public, max-age=86400, must-revalidate
 /app.js

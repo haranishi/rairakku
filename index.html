@@ -8,15 +8,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
-<!-- Loading screen: inline critical CSS — instant paint + CSS-only safety fade (must precede styles.css) -->
+<!-- Loading screen (Bloom): inline critical CSS — 黒地とポスターを即描画し、CSS だけの
+     安全フェードも持たせる（styles.css より前に置くこと）。前面の本番スタイルは styles.css の
+     .loader--bloom ブロック。退場は幕上げなので opacity は落とさない。 -->
 <style>
-.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:radial-gradient(46% 50% at 82% 20%,rgba(173,143,198,.16),transparent 60%),radial-gradient(40% 44% at 90% 8%,rgba(200,169,106,.16),transparent 60%),#faf8f4;transition:opacity .6s ease,visibility .6s ease;animation:loader-safety .6s ease 3.8s forwards}
-body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
+.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#0b0812;transition:transform .7s cubic-bezier(.22,1,.36,1);animation:loader-safety .6s ease 4.6s forwards}
+.loader__video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14);filter:blur(22px) brightness(.65);opacity:.42;pointer-events:none}
+body.is-loaded .loader{transform:translateY(-100%);pointer-events:none}
 @keyframes loader-safety{to{opacity:0;visibility:hidden;pointer-events:none}}
 html.loading,body.loading{overflow:hidden}
-.loader__emblem{width:120px;height:auto}
+.loader__emblem{width:clamp(120px,22vw,176px);height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=12" />
+<link rel="stylesheet" href="styles.css?v=14" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -42,22 +45,42 @@ html.loading,body.loading{overflow:hidden}
 </head>
 <body>
 <!-- ============ Loading screen (preloader) ============ -->
-<div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
+<div class="loader loader--bloom" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
+  <!-- 背景動画。src は app.js が付ける（saveData / 2G ではポスターと黒地だけで済ませたいので、
+       HTML に src を書かない）。動画中央には Firefly が焼き込んだロゴがあるため、CSS のぼかしで
+       光に溶かして前面の本物のエンブレムと二重に見えないようにしている。 -->
+  <video class="loader__video" muted playsinline preload="auto" aria-hidden="true"
+         poster="assets/loader/bloom-poster.jpg"
+         data-src="assets/loader/bloom-2x-720.mp4"
+         width="1280" height="720"></video>
   <div class="loader__glow" aria-hidden="true"></div>
-  <button class="loader__skip" id="loader-skip" type="button" aria-label="ローディングをスキップ">スキップ</button>
+  <p class="loader__caption" aria-hidden="true"><span></span>WEB DESIGN STUDIO</p>
+  <svg class="loader__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true">
+    <g class="loader__petals">
+      <ellipse cx="320" cy="320" rx="126" ry="282" />
+      <ellipse cx="320" cy="320" rx="126" ry="282" transform="rotate(45 320 320)" />
+      <ellipse cx="320" cy="320" rx="126" ry="282" transform="rotate(90 320 320)" />
+      <ellipse cx="320" cy="320" rx="126" ry="282" transform="rotate(135 320 320)" />
+    </g>
+    <circle class="loader__orbit" cx="320" cy="320" r="306" />
+  </svg>
+  <button class="loader__skip" id="loader-skip" type="button" aria-label="ローディングをスキップ">スキップ<span aria-hidden="true">↗</span></button>
   <div class="loader__stage">
     <div class="loader__emblem-wrap">
       <svg class="loader__ring" viewBox="0 0 120 120" aria-hidden="true">
         <circle class="loader__ring-track" cx="60" cy="60" r="54" fill="none" />
         <circle class="loader__ring-fill" cx="60" cy="60" r="54" fill="none" pathLength="100" />
       </svg>
-      <img class="loader__emblem" src="assets/emblem-trans.png" alt="" width="120" height="120" />
+      <img class="loader__emblem" src="assets/loader/emblem-dark.png" alt="" width="330" height="330" />
     </div>
     <div class="loader__word" aria-hidden="true"><i class="loader__dia"></i><span class="loader__name">Lilac</span><i class="loader__dia"></i></div>
     <p class="loader__jp" aria-hidden="true">ライラック</p>
-    <div class="loader__bar" aria-hidden="true"><span class="loader__bar-fill"></span></div>
-    <p class="loader__pct" aria-hidden="true"><span class="loader__pct-num">0</span><span class="loader__pct-sym">%</span></p>
     <p class="loader__tag" aria-hidden="true">BLOOM YOUR CONNECTION</p>
+  </div>
+  <div class="loader__progress" aria-hidden="true">
+    <div class="loader__progress-copy"><span class="loader__location">AKITA, JAPAN</span><span class="loader__status">ページを準備しています</span></div>
+    <p class="loader__pct"><span class="loader__pct-num">0</span><span class="loader__pct-sym">%</span></p>
+    <div class="loader__bar"><span class="loader__bar-fill"></span></div>
   </div>
 </div>
 
@@ -386,6 +409,6 @@ html.loading,body.loading{overflow:hidden}
   <a class="btn btn--primary btn--sm" href="#contact">無料で相談する</a>
 </div>
 
-<script src="app.js?v=11"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
