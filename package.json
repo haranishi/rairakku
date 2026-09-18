@@ -4,8 +4,12 @@
   "description": "Lilac（ライラック）の事業サイト。素の静的HTML/CSS/JSを Cloudflare Pages で配信している（2026-09〜。旧 Vercel は名刺QR用の転送だけ）。ビルド工程は無く、scripts/build-dist.sh が公開ファイルを dist/ に集めるだけ。",
   "private": true,
   "scripts": {
+    "dev": "node scripts/local-server.mjs",
     "test": "playwright test",
+    "test:unit": "node --test tests/unit/*.test.cjs",
+    "test:api": "npm run build:functions && node --test tests/runtime/*.test.cjs",
     "build": "bash scripts/build-dist.sh",
+    "build:functions": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false WRANGLER_SEND_METRICS=false wrangler pages functions build --outfile .local/pages-worker.mjs",
     "preview": "npm run build && wrangler pages dev --port 8788",
     "deploy": "npm run build && wrangler pages deploy --branch main --commit-dirty=true"
   },
@@ -17,6 +21,10 @@
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.62.1",
+    "miniflare": "5.20260908.0-alpha",
     "wrangler": "^4.130.0"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0"
   }
 }

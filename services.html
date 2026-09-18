@@ -16,12 +16,12 @@ body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=14" />
+<link rel="stylesheet" href="styles.css?v=15" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#16181a" />
-  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <script defer src="site-events.js?v=1"></script>
   <link rel="canonical" href="https://rairakku.pages.dev/services" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lilac（ライラック）" />
@@ -72,7 +72,7 @@ html.loading,body.loading{overflow:hidden}
   <a class="btn btn--primary btn--sm header-cta" href="index.html#contact">無料で相談する</a>
   <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
-<div class="menu-overlay" id="menu">
+<div class="menu-overlay" id="menu" inert aria-hidden="true">
   <a href="works.html">制作事例<span>WORKS</span></a><a href="services.html">サービス<span>SERVICES</span></a><a href="index.html#why">選ばれる理由<span>WHY LILAC</span></a><a href="about.html">わたしについて<span>ABOUT</span></a><a href="index.html#contact">お問い合わせ<span>CONTACT</span></a>
   <p class="menu-foot">秋田・由利本荘 ｜ lilac.webstudio00@gmail.com</p>
 </div>
@@ -140,6 +140,12 @@ html.loading,body.loading{overflow:hidden}
         <article class="price-card reveal" data-d="3"><p class="plan-en">Custom</p><p class="plan">カスタム</p><p class="amount">¥500,000<small> 〜</small></p><ul><li>Webアプリ・予約・決済</li><li>システム / 自動化</li><li>要件定義から</li></ul></article>
       </div>
       <p class="pricing-note reveal">月額保守 <b>¥3,000</b>　／　ソース・ドメイン・サーバーは <b>お渡し・縛りなし</b>　／　ドメイン・サーバー費用は別途</p>
+      <dl class="pricing-details">
+        <div><dt>制作期間の目安</dt><dd>Simpleは2〜4週間、Standardは2〜3か月。Customは要件整理後にご提案します。素材と要件が確定してからの目安で、ご希望の公開日と合わせて調整します。</dd></div>
+        <div><dt>修正回数・対象範囲</dt><dd>ページ数、機能、素材のご用意、修正回数はお見積もりで確認します。合意した範囲を超える追加対応は、事前に料金をご案内します。</dd></div>
+        <div><dt>月額保守について</dt><dd>月額3,000円を目安に、対象とする作業・頻度をご契約前に確認します。更新や機能追加を無制限に含むプランではありません。</dd></div>
+        <div><dt>お支払い前に、総額を確認</dt><dd>表示額は参考価格です。税の扱い、ドメイン・サーバー代、外部サービスの利用料を含め、発生する費用をお見積もりで明示します。</dd></div>
+      </dl>
       <div style="text-align:center;margin-top:30px" class="reveal"><a class="btn btn--primary" href="index.html#contact">無料で見積もりを相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a></div>
     </div>
   </section>
@@ -155,6 +161,6 @@ html.loading,body.loading{overflow:hidden}
     <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="privacy.html">プライバシーポリシー</a><a href="legal.html">特商法表記</a></span></div>
   </div>
 </footer>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

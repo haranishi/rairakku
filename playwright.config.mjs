@@ -1,13 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// The site is plain static files served from the repo root (Vercel serves it the
-// same way, minus cleanUrls). A stdlib http.server is enough and needs no deps.
+// Loopback-only static preview + contact receipt API. Test receipts are isolated.
 // 4173 is a common default (vite preview等) — 他プロセスが専有していると
 // reuseExistingServerがそれを掴んで全テストが404になるので、環境変数で逃がせるようにする。
 const PORT = Number(process.env.RAIRAKKU_TEST_PORT || 4173);
 
 export default defineConfig({
   testDir: './tests',
+  testIgnore: ['**/unit/**', '**/runtime/**'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
@@ -17,12 +17,15 @@ export default defineConfig({
     locale: 'ja-JP',
     timezoneId: 'Asia/Tokyo',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'webkit-mobile', use: { ...devices['iPhone 13'] }, testMatch: /site-improvements\.spec\.mjs/ },
+  ],
   webServer: {
-    command: `python3 -m http.server ${PORT} --bind 127.0.0.1`,
+    command: `RAIRAKKU_PORT=${PORT} RAIRAKKU_LOCAL_DATA=.local/test-${PORT} node scripts/local-server.mjs`,
     url: `http://127.0.0.1:${PORT}/index.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
-    stdout: 'ignore',   // http.server logs one line per asset; it drowns the report
+    stdout: 'ignore',
   },
 });

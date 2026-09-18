@@ -4,7 +4,27 @@
   "name": "rairakku",
   // 公開するのは scripts/build-dist.sh が作る dist/ だけ
   "pages_build_output_dir": "dist",
-  "compatibility_date": "2026-09-01"
+  "compatibility_date": "2026-09-15",
+  "compatibility_flags": ["nodejs_compat"],
+  // 既定は受付停止。本番だけ、秘密情報の登録を確認したうえで有効にする。
+  "vars": { "CONTACT_ENABLED": "false" },
+  "env": {
+    // Preview は本番DB・本番Turnstileを使わないため停止したまま。
+    "preview": { "vars": { "CONTACT_ENABLED": "false" } },
+    "production": {
+      "vars": {
+        "CONTACT_ENABLED": "true",
+        // 末尾スラッシュ・パス・ワイルドカードは付けない。localhost は入れない。
+        "CONTACT_ALLOWED_ORIGINS": "https://rairakku.pages.dev",
+        // Turnstile の公開 sitekey（ブラウザへ渡してよいキー）。秘密キーは Pages Secrets 側。
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAE7QaoyF_gFqwJ5f",
+        // 受付通知と自動返信の差出人・宛先。Brevo で検証済みの送信元にすること。
+        // BREVO_API_KEY（Secrets 側）と合わせて3つ揃ったときだけメールを送る。
+        "CONTACT_NOTIFY_FROM": "lilac.webstudio00@gmail.com",
+        "CONTACT_NOTIFY_TO": "lilac.webstudio00@gmail.com"
+      }
+    }
+  }
   // 出し先アカウントは .env の CLOUDFLARE_ACCOUNT_ID（事業用アカウントのID）で固定する。
   // ログイン（大学メール）は複数アカウントのメンバーなので、指定が無いと毎回選択を求められる。
 }

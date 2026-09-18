@@ -16,12 +16,12 @@ body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=14" />
+<link rel="stylesheet" href="styles.css?v=15" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#16181a" />
-  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <script defer src="site-events.js?v=1"></script>
   <link rel="canonical" href="https://rairakku.pages.dev/works" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lilac（ライラック）" />
@@ -75,7 +75,7 @@ html.loading,body.loading{overflow:hidden}
   <a class="btn btn--primary btn--sm header-cta" href="index.html#contact">無料で相談する</a>
   <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
-<div class="menu-overlay" id="menu">
+<div class="menu-overlay" id="menu" inert aria-hidden="true">
   <a href="works.html">制作事例<span>WORKS</span></a><a href="services.html">サービス<span>SERVICES</span></a>
   <a href="index.html#why">選ばれる理由<span>WHY LILAC</span></a><a href="about.html">わたしについて<span>ABOUT</span></a>
   <a href="index.html#contact">お問い合わせ<span>CONTACT</span></a>
@@ -111,15 +111,37 @@ html.loading,body.loading{overflow:hidden}
       <header class="section__head reveal">
         <p class="eyebrow">Case Study</p>
         <h2 class="display">ケーススタディ：<em style="white-space:nowrap">ザリダス</em></h2>
-        <p class="lead">自社プロダクト「ザリダス」を、課題 → アプローチ → 結果の順にご説明します。クライアント案件は、掲載の許諾をいただいたものだけ実名と実数で載せています。</p>
+        <p class="lead">どんな課題に、どこまで関わったのか。自社プロダクトと掲載許諾をいただいた案件を、担当範囲と実装した内容からご紹介します。</p>
       </header>
       <div class="about-grid about-grid--case">
         <div class="about-portrait reveal"><div class="frame"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div></div>
         <div class="prose reveal" data-d="1">
           <h2>課題</h2><p>地域の生き物を市民が記録・共有できる仕組みがなく、写真からの判定や多言語対応にハードルがあった。</p>
           <h2>アプローチ</h2><p>AI画像判定を組み込んだPWAとして設計。多言語・オフライン対応・投稿フローを最小ステップで実装し、AIで開発を高速化。</p>
-          <h2>結果</h2><ul class="check"><li>Webアプリとして公開・運用中（zaridasu.com）</li><li>企画・開発・運用までを一人で一気通貫</li><li>地域×環境テーマでの参加型データ収集を実現</li></ul>
+          <h2>担当範囲・実装したこと</h2><ul class="check"><li>自社プロダクトとして、企画・開発・運用までを一人で担当</li><li>写真を使った記録・判定と、地図での共有に対応</li><li>Webアプリとして公開し、スマホから参加できる形に</li></ul>
         </div>
+      </div>
+      <div class="case-details">
+        <article class="case-detail reveal">
+          <p class="eyebrow">Web Application</p>
+          <h3>シフト管理アプリ「シュフト」</h3>
+          <dl>
+            <dt>目指したこと</dt><dd>シフトの作成・共有と人件費の確認を、ひとつの画面で扱えるようにする。</dd>
+            <dt>担当範囲</dt><dd>スタッフとマネージャーが使うWebアプリの開発。</dd>
+            <dt>実装したこと</dt><dd>週単位のシフト表、勤務時間の確認、スタッフ間での共有。掲載している画面は、架空の情報を使った動作デモです。</dd>
+          </dl>
+          <a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">実際のアプリを見る ↗</a>
+        </article>
+        <article class="case-detail reveal">
+          <p class="eyebrow">Website &amp; Operations</p>
+          <h3>GT-R体験ドライブ「GTR TOKYO」</h3>
+          <dl>
+            <dt>目指したこと</dt><dd>訪日ゲストに体験の魅力を多言語で伝え、運用の状況を継続して確認できるようにする。</dd>
+            <dt>担当範囲</dt><dd>多言語サイトの改善、表示の高速化、GA4計測設計とレポート自動化による運用支援。</dd>
+            <dt>実装したこと</dt><dd>アクセス状況を確認するための計測と、週次レポートの自動化。サイト改善の判断材料を定期的に確認できる形に整理しました。</dd>
+          </dl>
+          <a class="textlink" href="https://www.gtrtokyo.com/ja" target="_blank" rel="noopener">実際のサイトを見る ↗</a>
+        </article>
       </div>
     </div>
   </section>
@@ -144,6 +166,6 @@ html.loading,body.loading{overflow:hidden}
     <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="privacy.html">プライバシーポリシー</a><a href="legal.html">特商法表記</a></span></div>
   </div>
 </footer>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>
