@@ -1,0 +1,146 @@
+import data from '../contact-data.js';
+import { createClient } from '@libsql/client/web';
+import { mailConfiguration, notifySubmission } from './notify.mjs';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const POLICY = '2026-09-17-cloud';
+const ACTION = 'contact';
+// Turso uses both <database>.turso.io and <database>.<region>.turso.io.
+const TURSO_HOST = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+turso\.io$/;
+
+class ContactError extends Error {
+  constructor(status, code) { super(code); this.status = status; this.code = code; }
+}
+function reject(status, code) { throw new ContactError(status, code); }
+export function reply(status, body, headers = {}) {
+  return Response.json(body, { status, headers: {
+    'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer', ...headers,
+  } });
+}
+
+// Missing configuration always closes the cloud receiver. Never fall back to a
+// local file, browser storage or a fake success response in a Pages deployment.
+export function configuration(env, request) {
+  try {
+    if (env.CONTACT_ENABLED !== 'true' || !env.TURSO_AUTH_TOKEN || !env.TURNSTILE_SECRET_KEY) return null;
+    if (!/^0x[A-Za-z0-9_-]{10,100}$/.test(env.TURNSTILE_SITE_KEY || '')) return null;
+    const url = new URL(env.TURSO_DATABASE_URL);
+    if (!['libsql:', 'https:'].includes(url.protocol) || url.hostname.length > 253 || !TURSO_HOST.test(url.hostname) ||
+        url.username || url.password || url.port || url.search || url.hash || !['', '/'].includes(url.pathname)) return null;
+    const requestURL = new URL(request.url);
+    const origins = (env.CONTACT_ALLOWED_ORIGINS || '').split(',').map(value => value.trim());
+    if (requestURL.protocol !== 'https:' || !origins.includes(requestURL.origin)) return null;
+    return { url: `https://${url.hostname}`, siteKey: env.TURNSTILE_SITE_KEY, origin: requestURL.origin, hostname: requestURL.hostname };
+  } catch { return null; }
+}
+
+export function handleRuntime({ request, env }) {
+  if (request.method !== 'GET') return reply(405, { error: 'method_not_allowed' }, { Allow: 'GET' });
+  const config = configuration(env, request);
+  return reply(200, {
+    mode: 'cloud', ready: !!config, mail: !!(config && mailConfiguration(env)),
+    ...(config ? { turnstileSiteKey: config.siteKey, policyVersion: POLICY } : {}),
+  });
+}
+
+export async function readJSON(request, limit = 32768) {
+  if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type') || '')) reject(415, 'json_required');
+  if (Number(request.headers.get('content-length')) > limit) reject(413, 'body_too_large');
+  if (!request.body) reject(400, 'invalid_json');
+  const reader = request.body.getReader(), chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) { await reader.cancel(); reject(413, 'body_too_large'); }
+      chunks.push(value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); }
+  catch { reject(400, 'invalid_json'); }
+}
+
+export function normalizeSubmission(body) {
+  if (!body || Array.isArray(body) || typeof body !== 'object' || typeof body.id !== 'string' ||
+      !UUID.test(body.id) || body.website !== '' || body.consent !== true || body.policyVersion !== POLICY ||
+      !data.validAnswers(body.answers)) reject(422, 'invalid_submission');
+  const result = data.validateContactFields(body.contact, body.consent);
+  if (Object.keys(result.errors).length) reject(422, 'invalid_submission');
+  const answers = Object.fromEntries(data.route(body.answers).filter(key => data.questions[key]).map(key =>
+    [key, Array.isArray(body.answers[key]) ? [...body.answers[key]].sort((a, b) => a - b) : body.answers[key]]));
+  const memo = Object.fromEntries(Object.entries(answers).map(([key, value]) =>
+    [data.questions[key].label, (Array.isArray(value) ? value : [value]).map(index => data.questions[key].options[index]).join('、')]));
+  return {
+    id: body.id.toLowerCase(), answers, contact: result.value, consent: true, policyVersion: POLICY,
+    memo, theme: data.theme(answers), recommendation: data.recommendation(answers),
+  };
+}
+
+export async function verifyChallenge(token, config, secret, fetcher = fetch) {
+  if (typeof token !== 'string' || token.length < 1 || token.length > 2048) reject(403, 'challenge_required');
+  const response = await fetcher('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ secret, response: token }), signal: AbortSignal.timeout(5000),
+  });
+  if (!response.ok) reject(503, 'challenge_unavailable');
+  let result;
+  try { result = await readJSON(response, 8192); }
+  catch { reject(503, 'challenge_unavailable'); }
+  if (result?.success !== true || result.hostname !== config.hostname || result.action !== ACTION) reject(403, 'challenge_failed');
+}
+
+export async function saveSubmission(client, submission, now = new Date()) {
+  const canonical = JSON.stringify({ answers: submission.answers, contact: submission.contact, consent: true, policyVersion: submission.policyVersion });
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))), byte => byte.toString(16).padStart(2, '0')).join('');
+  // Both statements run in one write transaction on the primary. A concurrent
+  // retry cannot overwrite the first submission or create a duplicate row.
+  const results = await client.batch([
+    { sql: `INSERT INTO contact_submissions (id, received_at, payload_hash, policy_version, payload_json)
+        VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
+      args: [submission.id, now.toISOString(), hash, submission.policyVersion, JSON.stringify(submission)] },
+    { sql: 'SELECT payload_hash FROM contact_submissions WHERE id = ?', args: [submission.id] },
+  ], 'write');
+  if (results[1].rows[0]?.payload_hash !== hash) reject(409, 'id_conflict');
+  return results[0].rowsAffected === 1 ? 201 : 200;
+}
+
+export async function handleContact({ request, env, waitUntil }, dependencies = {}) {
+  if (request.method !== 'POST') return reply(405, { error: 'method_not_allowed' }, { Allow: 'POST' });
+  const config = configuration(env, request);
+  if (!config) return reply(503, { error: 'contact_unavailable' });
+  if (request.headers.get('origin') !== config.origin || ['cross-site', 'same-site'].includes(request.headers.get('sec-fetch-site'))) {
+    return reply(403, { error: 'same_origin_required' });
+  }
+  let client;
+  try {
+    const body = await readJSON(request);
+    const submission = normalizeSubmission(body);
+    await verifyChallenge(body.turnstileToken, config, env.TURNSTILE_SECRET_KEY, dependencies.fetch || fetch);
+    // Request-scoped client, HTTPS only. Credentials never enter public assets,
+    // receipt responses or error logs. SDK HTTP calls have a bounded deadline.
+    client = (dependencies.createClient || createClient)({
+      url: config.url, authToken: env.TURSO_AUTH_TOKEN,
+      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(5000) }),
+    });
+    const status = await saveSubmission(client, submission);
+    // 201 は新規保存。200 は同じ内容の再送で、行は増えていない。再送のたびに
+    // 相談者へ自動返信が届くのを避けるため、新規のときだけ送る。
+    const mail = status === 201 ? mailConfiguration(env) : null;
+    if (mail) {
+      const sending = notifySubmission(mail, submission, dependencies.fetch || fetch);
+      // 送信の完了を待たずに受付番号を返す。メールの成否は受付を左右しない。
+      if (waitUntil) waitUntil(sending); else await sending;
+    }
+    return reply(status, { received: true, mode: 'cloud', id: submission.id });
+  } catch (error) {
+    // Do not forward SDK errors, URLs, tokens, bodies or PII to logs or callers.
+    if (!(error instanceof ContactError)) console.error(JSON.stringify({ event: 'contact_failed', code: 'upstream_unavailable' }));
+    return reply(error instanceof ContactError ? error.status : 503, { error: error instanceof ContactError ? error.code : 'contact_unavailable' });
+  } finally { client?.close(); }
+}

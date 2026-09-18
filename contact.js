@@ -1,0 +1,360 @@
+(function () {
+  'use strict';
+  var host = document.getElementById('contact-wizard');
+  var data = window.LilacContactData;
+  if (!host || !data) return;
+  var answers = {}, values = { name: '', email: '', company: '', url: '', phone: '', notes: '', area: '', referral: '' };
+  var current = 'intent', started = false, editing = false, consent = false, sending = false, finished = false;
+  var requestId = null, localReady = false, checkFinished = false, checking = false, validationShown = false;
+  var cloudReady = false, cloudConfig = {}, challengeToken = '', challengeId = null, challengeLoading = null, challengeGeneration = 0;
+  var loopback = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+  var form = document.createElement('form');
+  form.id = 'contact-form'; form.noValidate = true;
+  form.setAttribute('aria-label', 'ご相談メモ作成フォーム');
+  var status = document.createElement('p');
+  status.id = 'wizard-status'; status.className = 'sr-only'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
+  host.replaceChildren(status, form);
+
+  function el(tag, text, className) {
+    var node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function button(text, action, className, value) {
+    var node = el('button', text, className || 'wizard-link');
+    node.type = 'button'; node.dataset.action = action;
+    node.id = 'wizard-' + action + (value ? '-' + value : '');
+    if (value) node.dataset.value = value;
+    return node;
+  }
+  function track(name, step) { if (window.LilacMetrics) window.LilacMetrics.track(name, { step: step || current }); }
+  function title(text) { var node = el('h3', text, 'wizard-title'); node.id = 'wizard-title'; node.tabIndex = -1; return node; }
+  function move(step) { current = step; render(true); track('wizard_step'); }
+  function chosen(key) {
+    return data.questions[key].multiple ? Array.isArray(answers[key]) && answers[key].length > 0 : Number.isInteger(answers[key]);
+  }
+  function note(text) { return el('p', text, 'wizard-note'); }
+  function ready() { return localReady || cloudReady; }
+  function sendLabel() { return localReady ? 'このPCに確認用として保存' : cloudReady ? 'この内容で相談を送信する' : loopback ? 'ローカルサーバーで送信を確認' : '現在、フォームの送信を停止しています'; }
+  function removeChallenge() {
+    challengeGeneration++;
+    if (challengeId !== null && window.turnstile) window.turnstile.remove(challengeId);
+    challengeId = null; challengeToken = '';
+  }
+  function loadChallenge() {
+    if (window.turnstile) return Promise.resolve();
+    if (challengeLoading) return challengeLoading;
+    challengeLoading = new Promise(function (resolve, reject) {
+      var script = el('script'); script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; script.async = true;
+      var timeout = setTimeout(failed, 10000);
+      function failed() { clearTimeout(timeout); script.remove(); challengeLoading = null; reject(new Error('challenge unavailable')); }
+      script.onerror = failed;
+      script.onload = function () { clearTimeout(timeout); if (window.turnstile) resolve(); else failed(); };
+      document.head.append(script);
+    });
+    return challengeLoading;
+  }
+  async function mountChallenge() {
+    var target = form.querySelector('#contact-challenge');
+    var generation = challengeGeneration;
+    if (!target || !cloudReady) return;
+    try {
+      await loadChallenge();
+      if (!target.isConnected || generation !== challengeGeneration) return;
+      var message = form.querySelector('#contact-challenge-status');
+      function update(token, text) {
+        if (!target.isConnected || generation !== challengeGeneration) return;
+        challengeToken = token; message.textContent = text;
+        var next = form.querySelector('#wizard-next'); if (next) next.disabled = sending || !token;
+      }
+      challengeId = window.turnstile.render(target, {
+        sitekey: cloudConfig.turnstileSiteKey, action: 'contact', theme: 'light', size: 'compact', 'response-field': false,
+        callback: function (token) { update(token, '安全確認が完了しました。'); },
+        'expired-callback': function () { update('', '安全確認の有効期限が切れました。もう一度確認してください。'); },
+        'error-callback': function () { update('', '安全確認に接続できません。下の「安全確認をやり直す」をお試しください。'); },
+      });
+    } catch (e) {
+      if (target.isConnected && generation === challengeGeneration) form.querySelector('#contact-challenge-status').textContent = '安全確認を読み込めませんでした。通信環境をご確認のうえ、やり直してください。';
+    }
+  }
+  function nextButton(label) {
+    var next = button(label || '次へ', 'next', 'btn btn--primary wizard-next');
+    next.type = 'submit';
+    next.disabled = !!data.questions[current] && !chosen(current);
+    return next;
+  }
+  function render(focus) {
+    removeChallenge();
+    form.replaceChildren();
+    var badge = el('p', localReady ? 'LOCAL PREVIEW · このPCだけに保存' : 'CONSULTATION · ご相談メモ', 'wizard-badge');
+    form.append(badge);
+    if (finished) {
+      if (localReady) form.append(title('ご相談メモを、ローカルで受け付けました。'), el('p', 'メールは送信していません。予約も行われません。このPC内の確認用データとして保存しています。'), note('確認後は .local/inbox 内のデータを削除できます。'));
+      else form.append(title('ご相談を受け付けました。'), el('p', cloudConfig.mail === true ? 'ご相談内容を保存し、確認のメールをお送りしました。数分たっても届かない場合は迷惑メールフォルダをご確認ください。この時点では予約・契約は確定しません。' : 'ご相談内容を保存しました。自動返信メールは送信していません。この時点では予約・契約は確定しません。'), note('受付番号：' + requestId));
+      form.append(button('もう一度確認する', 'restart', 'btn btn--primary'));
+    } else if (!started) {
+      form.append(title('話す前に、少しだけ整理。'), el('p', '何を頼めばいいか分からなくても大丈夫。選ぶだけで、あなたの「相談メモ」ができあがります。'), note('目安 2〜3分 ／ 途中で戻って変更できます'));
+      var start = button(Object.keys(answers).length ? '相談メモの作成を再開する' : '相談メモをつくる', 'start', 'btn btn--primary');
+      start.disabled = !checkFinished;
+      form.append(start, note(localReady ? 'これはローカル確認用です。実際の連絡にはメール・電話・Instagramをご利用ください。' : cloudReady ? '最後にご連絡先を入力し、内容を確認して送信できます。' : 'メモはこの画面で作れます。現在、フォームの送信は停止中です。お急ぎの場合はメール・電話・Instagramをご利用ください。'));
+    } else {
+      var route = data.route(answers), counted = route.filter(function (key) { return key !== 'theme'; });
+      var count = counted.indexOf(current === 'theme' ? 'goal' : current) + 1;
+      var top = el('div', undefined, 'wizard-top');
+      top.append(el('span', String(count).padStart(2, '0') + ' / ' + counted.length), button('いったん閉じる', 'exit'));
+      var progress = el('progress'); progress.max = counted.length; progress.value = count; progress.setAttribute('aria-label', '相談メモの進み具合');
+      form.append(top, progress);
+      if (data.questions[current]) renderQuestion(data.questions[current]);
+      else if (current === 'theme') {
+        form.append(title('まずは、こんなテーマで。'), el('p', data.theme(answers), 'wizard-theme'), note('ここからは、進め方と目安をまとめるための2問です。相談しながらテーマを変えていくこともできます。'), button('テーマを変える', 'change-theme'));
+      } else if (current === 'summary') renderSummary();
+      else if (current === 'contact') renderContact();
+      var error = el('p', '', 'wizard-error'); error.id = 'wizard-error'; error.setAttribute('role', 'alert'); form.append(error);
+      var actions = el('div', undefined, 'wizard-actions');
+      if (current !== 'intent') actions.append(button('戻る', 'back'));
+      actions.append(nextButton(current === 'contact' ? sendLabel() : current === 'summary' ? 'この内容で相談する' : current === 'theme' ? 'このテーマで進む' : '次へ'));
+      if (current === 'contact' && (!ready() || cloudReady)) actions.lastChild.disabled = true;
+      form.append(actions);
+      if (current === 'contact' && !ready()) {
+        var connection = note(loopback ? 'ローカルサーバーが見つかりません。起動後に、入力を消さず接続を確認できます。' : '現在、送信できません。入力内容を残したまま、接続を再確認できます。'); connection.id = 'wizard-connection-note';
+        form.append(connection, button(loopback ? 'ローカルサーバーの接続を確認する' : '送信先の接続を確認する', 'reconnect'));
+      }
+      if (current === 'contact' && cloudReady) mountChallenge();
+    }
+    if (focus) {
+      var heading = form.querySelector('#wizard-title');
+      heading.focus({ preventScroll: true });
+      if (host.getBoundingClientRect().top < 70) host.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  }
+  function renderQuestion(question) {
+    form.append(title(question.title));
+    var description = note(question.description); description.id = 'wizard-description'; form.append(description);
+    if (question.multiple) form.append(note('複数選べます。「特にない・まだ分からない」は単独で選択してください。'));
+    var group = el('fieldset', undefined, 'wizard-options');
+    group.setAttribute('aria-describedby', 'wizard-description');
+    group.append(el('legend', question.title, 'sr-only'));
+    question.options.forEach(function (label, i) {
+      var choice = el('label', undefined, 'wizard-option');
+      var input = el('input'); input.type = question.multiple ? 'checkbox' : 'radio'; input.name = current; input.value = i;
+      input.checked = question.multiple ? (answers[current] || []).includes(i) : answers[current] === i;
+      choice.append(input, el('span', label)); group.append(choice);
+    });
+    form.append(group);
+  }
+  function renderSummary() {
+    form.append(title('相談メモができました。'), el('p', data.theme(answers), 'wizard-theme'));
+    var rec = data.recommendation(answers);
+    var box = el('div', undefined, 'wizard-recommendation');
+    box.append(el('p', rec.plan, 'wizard-badge'), el('h4', rec.name), el('p', rec.description), el('p', rec.price + ' ／ ' + rec.period), note('料金・期間は目安です。素材と要件の確定後に、税の扱い・修正回数・保守範囲を含む正式なお見積もりをご案内します。'));
+    rec.notes.forEach(function (text) { box.append(note(text)); });
+    form.append(box);
+    var list = el('dl', undefined, 'wizard-summary');
+    data.route(answers).filter(function (key) { return data.questions[key]; }).forEach(function (key) {
+      var q = data.questions[key], row = el('div');
+      var dt = el('dt', q.label), dd = el('dd');
+      var indices = q.multiple ? answers[key] : [answers[key]];
+      dd.append(el('span', (indices || []).map(function (i) { return q.options[i]; }).join('、')), button(q.label + 'を変更', 'edit', 'wizard-link', key));
+      row.append(dt, dd); list.append(row);
+    });
+    form.append(list);
+  }
+  function field(key, label, type, required) {
+    var wrap = el('div', undefined, 'wizard-field');
+    var text = el('label', label + (required ? '（必須）' : '（任意）')); text.htmlFor = 'contact-' + key;
+    var input = el(type === 'textarea' ? 'textarea' : 'input');
+    if (type !== 'textarea') input.type = type;
+    else input.rows = 4;
+    input.id = 'contact-' + key; input.name = key; input.value = values[key]; input.required = !!required; input.maxLength = data.contactFields[key].max;
+    var auto = { name: 'name', email: 'email', company: 'organization', phone: 'tel', url: 'url' };
+    if (auto[key]) input.autocomplete = auto[key];
+    if (key === 'phone') input.pattern = '[0-9+\\(\\)\\-\\s]{6,30}';
+    wrap.append(text, input); addFieldError(wrap, input, key);
+    if (key === 'notes') {
+      var count = note(values.notes.length + ' / ' + data.contactFields.notes.max + '文字'); count.id = 'contact-notes-count'; count.classList.add('wizard-count');
+      input.setAttribute('aria-describedby', input.getAttribute('aria-describedby') + ' ' + count.id); wrap.append(count);
+    }
+    form.append(wrap);
+  }
+  function select(key, label, options, required) {
+    var wrap = el('div', undefined, 'wizard-field'), labelNode = el('label', label + (required ? '（必須）' : '（任意）'));
+    labelNode.htmlFor = 'contact-' + key;
+    var input = el('select'); input.name = key; input.id = 'contact-' + key; input.required = !!required;
+    [el('option', '選択してください')].concat(options.map(function (text) { var option = el('option', text); option.value = text; return option; })).forEach(function (option, i) { if (!i) option.value = ''; input.append(option); });
+    input.value = values[key]; wrap.append(labelNode, input); addFieldError(wrap, input, key); form.append(wrap);
+  }
+  function addFieldError(wrap, input, key) {
+    var message = el('p', '', 'wizard-field-error'); message.id = 'contact-' + key + '-error';
+    input.setAttribute('aria-describedby', message.id); wrap.append(message);
+  }
+  function readContact() {
+    // Read the controls at submission as well: browser autofill need not dispatch
+    // input/change consistently. Nothing is persisted in browser storage.
+    Object.keys(values).forEach(function (key) { values[key] = form.elements[key].value; });
+    consent = form.elements.consent.checked;
+    return data.validateContactFields(values, consent);
+  }
+  function showFieldError(key, message) {
+    var input = form.elements[key], error = document.getElementById('contact-' + key + '-error');
+    if (!input || !error) return;
+    error.textContent = message || '';
+    if (message) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  }
+  function validateContact() {
+    var result = readContact();
+    Object.keys(data.contactFields).concat('consent').forEach(function (key) { showFieldError(key, result.errors[key]); });
+    var invalid = Object.keys(result.errors);
+    validationShown = true;
+    if (invalid.length) {
+      form.querySelector('#wizard-error').textContent = '入力内容を確認してください（' + invalid.length + '項目）。';
+      form.elements[invalid[0]].focus();
+      return null;
+    }
+    return result.value;
+  }
+  function validateChangedField(key) {
+    if (current !== 'contact' || !validationShown) return;
+    var errors = readContact().errors;
+    showFieldError(key, errors[key]);
+    var summary = form.querySelector('#wizard-error'), count = Object.keys(errors).length;
+    if (summary.textContent.indexOf('入力内容を確認してください') === 0) summary.textContent = count ? '入力内容を確認してください（' + count + '項目）。' : '';
+  }
+  function renderContact() {
+    form.append(title('最後に、ご連絡先を。'), note(localReady ? 'このフォームはローカル確認用です。保存しても相手には届きません。テストには架空の連絡先をご利用ください。' : cloudReady ? '送信した内容は、相談への回答・見積もりのためにお預かりします。' + (cloudConfig.mail === true ? 'ご入力のメールアドレスへ受付の確認メールをお送りします。' : '') + '送信前の入力はブラウザの保存領域には記録しません。' : '現在、送信は停止中です。再読み込みすると入力内容は失われます。'));
+    field('name', 'お名前', 'text', true);
+    field('email', 'メールアドレス', 'email', true);
+    select('area', 'ご相談の地域', data.contactFields.area.options, true);
+    field('company', '会社・お店の名前', 'text', false);
+    field('url', '現在のサイトURL', 'url', false);
+    form.append(note('公開しているサイトのURLだけを入力してください。管理画面・認証用URL・APIキーは入力しないでください。URLの ? 以降と # 以降は保存しません。'));
+    field('phone', '電話番号', 'tel', false);
+    field('notes', '補足したいこと', 'textarea', false);
+    select('referral', 'Lilacを知ったきっかけ', data.contactFields.referral.options, false);
+    var trap = el('input'); trap.type = 'text'; trap.name = 'website'; trap.tabIndex = -1; trap.autocomplete = 'off'; trap.hidden = true; form.append(trap);
+    var privacy = el('label', undefined, 'wizard-consent'), check = el('input'); check.type = 'checkbox'; check.name = 'consent'; check.required = true; check.checked = consent;
+    var copy = el('span', '相談への回答・見積もりのために情報を利用することと、');
+    var link = el('a', 'プライバシーポリシー'); link.href = 'privacy.html?skip-loader'; link.target = '_blank'; link.rel = 'noopener';
+    copy.append(link, document.createTextNode('（別タブ）に同意します。' + (localReady ? 'この確認では、このPC内にのみ保存します。' : '送信内容はCloudflare経由でTursoのデータベースに保存します。')));
+    privacy.append(check, copy); form.append(privacy); addFieldError(form, check, 'consent');
+    if (cloudReady) {
+      form.append(note('不正な送信を防ぐため、Cloudflare Turnstileによる安全確認を行います。'));
+      var challenge = el('div'); challenge.id = 'contact-challenge';
+      var message = note('安全確認を読み込んでいます…'); message.id = 'contact-challenge-status'; message.setAttribute('role', 'status');
+      form.append(challenge, message, button('安全確認をやり直す', 'challenge-retry'));
+    }
+  }
+  form.addEventListener('change', function (event) {
+    var input = event.target;
+    requestId = null;
+    if (data.questions[current] && input.name === current) {
+      if (data.questions[current].multiple) {
+        var checked = Array.from(form.querySelectorAll('input[name="' + current + '"]:checked'));
+        if (input.checked) checked.forEach(function (item) { if ((Number(input.value) === 6 || Number(item.value) === 6) && item !== input) item.checked = false; });
+        answers[current] = Array.from(form.querySelectorAll('input[name="' + current + '"]:checked')).map(function (item) { return Number(item.value); });
+      } else {
+        var previous = answers[current]; answers[current] = Number(input.value);
+        if (current === 'intent' && previous !== answers.intent) { delete answers.current; delete answers.pain; delete answers.deliverable; editing = false; }
+      }
+      form.querySelector('#wizard-next').disabled = !chosen(current);
+    }
+    if (input.name === 'consent') consent = input.checked;
+    if (Object.hasOwn(values, input.name)) values[input.name] = input.value;
+    validateChangedField(input.name);
+  });
+  form.addEventListener('input', function (event) {
+    requestId = null;
+    if (Object.hasOwn(values, event.target.name)) values[event.target.name] = event.target.value;
+    if (event.target.name === 'notes') document.getElementById('contact-notes-count').textContent = values.notes.length + ' / ' + data.contactFields.notes.max + '文字';
+    validateChangedField(event.target.name);
+  });
+  form.addEventListener('click', function (event) {
+    var control = event.target.closest('[data-action]');
+    if (!control || sending) return;
+    var action = control.dataset.action, route = data.route(answers);
+    if (action === 'start') { started = true; track('wizard_start'); move(current); }
+    if (action === 'exit') { started = false; editing = false; track('wizard_exit'); render(true); }
+    if (action === 'back') { editing = false; move(route[route.indexOf(current) - 1]); }
+    if (action === 'edit') { editing = true; move(control.dataset.value); }
+    if (action === 'change-theme') { editing = false; move('goal'); }
+    if (action === 'reconnect') checkConnection(true);
+    if (action === 'challenge-retry') { removeChallenge(); form.querySelector('#wizard-next').disabled = true; mountChallenge(); }
+    if (action === 'restart') { answers = {}; Object.keys(values).forEach(function (key) { values[key] = ''; }); consent = false; requestId = null; finished = false; started = false; current = 'intent'; validationShown = false; status.textContent = ''; render(true); }
+  });
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (sending || !started || finished) return;
+    if (data.questions[current] && !chosen(current)) return;
+    if (current !== 'contact') {
+      if (editing) { editing = false; move('summary'); }
+      else { var route = data.route(answers); move(route[route.indexOf(current) + 1]); }
+      return;
+    }
+    if (!ready() || (cloudReady && !challengeToken)) return;
+    var error = form.querySelector('#wizard-error');
+    var validated = validateContact();
+    if (!validated) return;
+    if (!data.validAnswers(answers)) { error.textContent = '未回答の質問があります。戻ってご確認ください。'; return; }
+    values = validated;
+    error.textContent = ''; sending = true; form.setAttribute('aria-busy', 'true');
+    status.textContent = localReady ? 'このPCに確認用データを保存しています。' : 'ご相談内容を送信しています。';
+    var controls = Array.from(form.querySelectorAll('input,select,textarea,button')); controls.forEach(function (item) { item.disabled = true; });
+    var submit = form.querySelector('#wizard-next'); submit.textContent = localReady ? 'このPCに保存しています…' : '送信しています…';
+    requestId = requestId || crypto.randomUUID();
+    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 15000);
+    try {
+      var response = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal, body: JSON.stringify({ id: requestId, answers: answers, contact: values, consent: consent, website: form.elements.website.value, ...(cloudReady ? { turnstileToken: challengeToken, policyVersion: cloudConfig.policyVersion } : {}) }) });
+      if (!response.ok) { var failure = new Error('not accepted'); failure.status = response.status; throw failure; }
+      var receipt = await response.json();
+      if (receipt.received !== true || receipt.mode !== (localReady ? 'local' : 'cloud') || receipt.id !== requestId) throw new Error('invalid receipt');
+      finished = true; track('wizard_success'); status.textContent = localReady ? 'このPCへの保存が完了しました。メールは送信していません。' : 'ご相談を受け付けました。'; render(true);
+    } catch (e) {
+      error.textContent = localReady ? '保存を確認できませんでした。入力内容は残っています。ローカルサーバーの起動を確認して、もう一度お試しください。' : '受付を確認できませんでした。入力内容は残っています。安全確認の後、同じ内容でもう一度お試しください。';
+      if (e.status === 429) error.textContent = '保存が続いているため、1分ほど待ってからお試しください。入力内容は残っています。';
+      if (e.status === 422) error.textContent = '入力内容を受け付けられませんでした。各項目を確認してください。入力内容は残っています。';
+      if (e.status === 409) error.textContent = '同じ受付番号で異なる内容が保存されています。重複を避けるため、受付番号 ' + requestId + ' を添えてメールでお問い合わせください。';
+      if (e.status === 403 && cloudReady) error.textContent = '安全確認ができませんでした。確認をやり直してから送信してください。入力内容は残っています。';
+      status.textContent = '保存が完了しませんでした。入力内容は残っています。';
+      error.tabIndex = -1; error.focus(); track('wizard_error');
+      controls.forEach(function (item) { item.disabled = false; }); submit.textContent = localReady ? 'もう一度、このPCに保存' : 'もう一度、相談を送信する';
+      if (cloudReady) { removeChallenge(); submit.disabled = true; mountChallenge(); }
+    } finally { clearTimeout(timeout); sending = false; form.removeAttribute('aria-busy'); }
+  });
+  window.addEventListener('pagehide', function () { if (started && !finished) track('wizard_exit'); });
+  async function checkConnection(retry) {
+    if (checking) return;
+    checking = true;
+    if (retry && current === 'contact') readContact();
+    var control = form.querySelector('#wizard-reconnect');
+    if (control) { control.disabled = true; control.textContent = '接続を確認しています…'; }
+    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 2500);
+    try {
+      var response = await fetch('/api/runtime', { signal: controller.signal, cache: 'no-store' });
+      if (!response.ok) throw new Error('unavailable');
+      var runtime = await response.json();
+      localReady = loopback && runtime.mode === 'local' && runtime.mail === false;
+      cloudReady = runtime.mode === 'cloud' && runtime.ready === true && /^0x[A-Za-z0-9_-]{10,100}$/.test(runtime.turnstileSiteKey || '') && runtime.policyVersion === '2026-09-17-cloud';
+      cloudConfig = cloudReady ? runtime : {};
+    } catch (e) { localReady = false; cloudReady = false; cloudConfig = {}; }
+    finally {
+      clearTimeout(timeout); checking = false; checkFinished = true;
+      if (!retry) render();
+      else {
+        status.textContent = ready() ? '接続できました。入力内容はそのまま保存できます。' : loopback ? '接続できませんでした。npm run dev でローカルサーバーを起動してから、もう一度お試しください。' : '接続できませんでした。時間をおいて再度お試しいただくか、メールをご利用ください。';
+        var notice = form.querySelector('#wizard-connection-note'); if (notice) notice.textContent = status.textContent;
+        if (control) { control.disabled = false; control.textContent = loopback ? 'ローカルサーバーの接続を確認する' : '送信先の接続を確認する'; }
+        var next = form.querySelector('#wizard-next');
+        if (next && current === 'contact') {
+          next.disabled = !ready();
+          if (ready()) {
+            render(true);
+            var connected = note(status.textContent); connected.id = 'wizard-connection-note'; form.append(connected);
+            if (localReady) form.querySelector('#wizard-next').focus();
+          }
+        }
+      }
+    }
+  }
+  render();
+  checkConnection(false);
+})();

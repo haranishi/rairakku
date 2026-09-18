@@ -1,0 +1,12 @@
+# Template only. Do not put real credentials in this file or commit .dev.vars.
+# Local tests do not need credentials and do not contact external services.
+CONTACT_ENABLED=false
+CONTACT_ALLOWED_ORIGINS=
+TURNSTILE_SITE_KEY=
+TURSO_DATABASE_URL=
+TURSO_AUTH_TOKEN=
+TURNSTILE_SECRET_KEY=
+# メール通知。3つ揃わないと送信しない（ローカルは空のままでよい）。
+CONTACT_NOTIFY_FROM=
+CONTACT_NOTIFY_TO=
+BREVO_API_KEY=

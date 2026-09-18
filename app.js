@@ -19,7 +19,8 @@
   var STORE_KEY = 'lilac-loader-shown';
   var SESS_KEY  = 'lilac-loader-seen';
   var WEEK_MS   = 7 * 24 * 60 * 60 * 1000;
-  var MIN_MS = 3200, MAX_MS = 3400, SAFETY_MS = 4000;   // MIN: 動画の開花(1.35-2.35s)とLilacの立ち上がりが終わるまで保持（初回のみ表示）
+  var bloom = loader.classList.contains('loader--bloom');
+  var MIN_MS = bloom ? 3200 : 300, MAX_MS = bloom ? 3400 : 1200, SAFETY_MS = 4000;
 
   var now = (window.performance && performance.now)
     ? function () { return performance.now(); }
@@ -33,8 +34,19 @@
     } catch (e) { return false; }
   }
 
+  var lockedElements = [];
+  function unlockPage() {
+    lockedElements.forEach(function (entry) { entry.el.inert = entry.inert; });
+    lockedElements = [];
+  }
   function removeLoader() {
+    var restoreFocus = loader.contains(document.activeElement);
+    unlockPage();
     if (loader && loader.parentNode) loader.parentNode.removeChild(loader);
+    if (restoreFocus) {
+      var main = document.querySelector('main');
+      if (main) { main.setAttribute('tabindex', '-1'); main.focus({ preventScroll: true }); }
+    }
   }
 
   // Immediate skip: never lock scroll, drop the node.
@@ -53,6 +65,11 @@
   // --- Showing the loader: lock scroll ---
   doc.classList.add('loading');
   body.classList.add('loading');
+  Array.from(body.children).forEach(function (el) {
+    if (el === loader || /^(SCRIPT|STYLE|LINK)$/.test(el.tagName)) return;
+    lockedElements.push({ el: el, inert: el.inert });
+    el.inert = true;
+  });
 
   var reduced = false;
   try {
@@ -97,7 +114,7 @@
   }
 
   var closed = false;
-  var DWELL_MS = 300;   // 100% を見せてから幕を上げるまでの間（自然完了のみ。スキップ／Esc は 0）
+  var DWELL_MS = bloom ? 300 : 0;
   function close(immediate) {
     if (closed) return;
     closed = true;
@@ -121,8 +138,13 @@
 
   // Skip button + Escape — always available, same close path.
   var skipBtn = loader.querySelector('#loader-skip');
-  if (skipBtn) skipBtn.addEventListener('click', closeNow);
+  if (skipBtn) {
+    skipBtn.addEventListener('click', closeNow);
+    skipBtn.focus({ preventScroll: true });
+  }
   document.addEventListener('keydown', function (e) {
+    if (!loader.isConnected || closed) return;
+    if (e.key === 'Tab') { e.preventDefault(); if (skipBtn) skipBtn.focus(); }
     if (e.key === 'Escape' || e.keyCode === 27) closeNow();
   });
 
@@ -206,18 +228,52 @@
   // Mobile menu
   var burger = document.getElementById('hamburger');
   var menu = document.getElementById('menu');
+  var menuLocked = [];
   var setMenu = function (open) {
     if (!burger || !menu) return;
+    if (open === menu.classList.contains('is-open')) return;
     burger.classList.toggle('is-open', open);
     menu.classList.toggle('is-open', open);
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    burger.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニュー');
+    menu.inert = !open;
+    menu.setAttribute('aria-hidden', open ? 'false' : 'true');
     document.body.style.overflow = open ? 'hidden' : '';
+    if (open) {
+      var targets = Array.from(document.body.children).filter(function (el) {
+        return el !== header && el !== menu && !/^(SCRIPT|STYLE|LINK)$/.test(el.tagName);
+      }).concat(Array.from(header.children).filter(function (el) { return el !== burger; }));
+      menuLocked = targets.map(function (el) { var entry = { el: el, inert: el.inert }; el.inert = true; return entry; });
+      menu.querySelector('a').focus({ preventScroll: true });
+    } else {
+      menuLocked.forEach(function (entry) { entry.el.inert = entry.inert; });
+      menuLocked = [];
+      // Safari does not necessarily focus a button when it is tapped. Return to
+      // the actual menu trigger, not a stale body/previous-link activeElement.
+      var target = burger.getClientRects().length ? burger : header.querySelector('.brand');
+      if (target) target.focus({ preventScroll: true });
+    }
   };
+  if (menu) { menu.inert = true; menu.setAttribute('aria-hidden', 'true'); }
+  if (burger) burger.setAttribute('aria-controls', 'menu');
   if (burger) burger.addEventListener('click', function () {
     setMenu(!menu.classList.contains('is-open'));
   });
   if (menu) menu.querySelectorAll('a').forEach(function (a) {
     a.addEventListener('click', function () { setMenu(false); });
+  });
+  document.addEventListener('keydown', function (event) {
+    if (!menu || !menu.classList.contains('is-open')) return;
+    if (event.key === 'Escape') { event.preventDefault(); setMenu(false); }
+    if (event.key === 'Tab') {
+      var items = Array.from(menu.querySelectorAll('a[href]')).concat(burger);
+      var index = items.indexOf(document.activeElement);
+      event.preventDefault();
+      items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+    }
+  });
+  window.matchMedia('(min-width: 761px)').addEventListener('change', function (event) {
+    if (event.matches) setMenu(false);
   });
 
   // Reveal on scroll (skip entirely in ?static mode → everything stays visible)

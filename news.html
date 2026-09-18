@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, follow" />
 <title>お知らせ News｜Lilac（ライラック）秋田のWeb制作</title>
 <meta name="description" content="Lilac（ライラック）からのお知らせ。" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,12 +17,12 @@ body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=14" />
+<link rel="stylesheet" href="styles.css?v=15" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#16181a" />
-  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
+  <script defer src="site-events.js?v=1"></script>
   <link rel="canonical" href="https://rairakku.pages.dev/news" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lilac（ライラック）" />
@@ -69,7 +70,7 @@ html.loading,body.loading{overflow:hidden}
   <a class="btn btn--primary btn--sm header-cta" href="index.html#contact">無料で相談する</a>
   <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
 </header>
-<div class="menu-overlay" id="menu">
+<div class="menu-overlay" id="menu" inert aria-hidden="true">
   <a href="works.html">制作事例<span>WORKS</span></a><a href="services.html">サービス<span>SERVICES</span></a><a href="index.html#why">選ばれる理由<span>WHY LILAC</span></a><a href="about.html">わたしについて<span>ABOUT</span></a><a href="index.html#contact">お問い合わせ<span>CONTACT</span></a>
   <p class="menu-foot">秋田・由利本荘 ｜ lilac.webstudio00@gmail.com</p>
 </div>
@@ -104,6 +105,6 @@ html.loading,body.loading{overflow:hidden}
     <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="privacy.html">プライバシーポリシー</a><a href="legal.html">特商法表記</a></span></div>
   </div>
 </footer>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

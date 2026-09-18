@@ -283,7 +283,7 @@ test.describe('5. 全リンク・ボタンに可視フォーカスが出る', ()
         for (const el of targets) {
           const r = el.getBoundingClientRect();
           if (r.width === 0 && r.height === 0) continue;        // sprite / hidden
-          if (getComputedStyle(el).display === 'none') continue;
+          if (getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden' || el.closest('[inert]') || el.disabled) continue;
           el.focus({ focusVisible: true });
           const s = getComputedStyle(el);
           const w = parseFloat(s.outlineWidth) || 0;
