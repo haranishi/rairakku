@@ -12,6 +12,7 @@
 #     script-src  自サイト・Cloudflare Turnstile・インラインスクリプトのハッシュ。'unsafe-inline' と 'unsafe-eval' は入れない。
 #     style-src   'unsafe-inline' はヒーロー等のインライン style 属性とクリティカルCSS用。CSS経由の攻撃はスクリプトより影響が小さいので許容した。
 #     frame-src   Turnstile のウィジェット(iframe)。frame-ancestors 'none' は、こちらを他サイトの iframe に入れさせない。
+#     Google Fonts は、preload と fonts.js が差し込む <link> を style-src で、フォント本体を font-src で許可している。
 #     新しい外部サービスを足すときは、ここに許可先を足す。足し忘れるとブラウザが黙ってブロックする(tests/security-headers.spec.mjs が見張る)。
 #   Strict-Transport-Security  HTTPS を1年強制。includeSubDomains は付けない(独自ドメインへ移したとき、他のサブドメインを巻き込まないため)。
 #   X-Frame-Options  frame-ancestors の古いブラウザ版。クリックジャッキング対策。

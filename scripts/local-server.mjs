@@ -13,7 +13,7 @@ const port = Number(process.env.RAIRAKKU_PORT || 4267);
 const storage = path.resolve(process.env.RAIRAKKU_LOCAL_DATA || path.join(root, '.local'));
 const origin = `http://127.0.0.1:${port}`;
 const origins = new Set([origin, `http://localhost:${port}`]);
-const files = new Set(['index.html', 'works.html', 'services.html', 'about.html', 'blog.html', 'news.html', 'legal.html', 'privacy.html', '404.html', 'privacy-mozaiker.html', 'privacy-sonomama-code.html', 'mozaiker.html', 'sonomama-code.html', 'app.js', 'styles.css', 'contact-data.js', 'contact.js', 'contact.css', 'site-events.js', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'site.webmanifest']);
+const files = new Set(['index.html', 'works.html', 'services.html', 'about.html', 'blog.html', 'news.html', 'legal.html', 'privacy.html', '404.html', 'privacy-mozaiker.html', 'privacy-sonomama-code.html', 'mozaiker.html', 'sonomama-code.html', 'app.js', 'fonts.js', 'styles.css', 'contact-data.js', 'contact.js', 'contact.css', 'site-events.js', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'site.webmanifest']);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const rates = new Map();

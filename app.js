@@ -290,15 +290,35 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
-  // Floating CTA: hide it while the Contact section is on screen.
-  // It points at #contact, so once you are there it is only noise — and this is
-  // also what structurally removes the "follower overlaps the contact cards" bug.
+  // Floating CTA: it is a follow-up. It appears only once the hero's own CTA has been scrolled PAST.
+  // - Hero CTA on screen, or still below the fold: the bar would repeat the same button and cover the hero
+  //   text on the very first screen (found on iPhone 17 / Pixel 7 / a 320px phone, 2026-10-22).
+  // - Contact section on screen: the bar points at #contact, so it is only noise there — and this is what
+  //   structurally removes the "follower overlaps the contact cards" bug.
+  // It decides from the real coordinates on every scroll frame, not from IntersectionObserver events: an observer
+  // only reports when a target flips between visible and hidden, so on a short screen (320x568), where the hero
+  // CTA starts below the fold, a jump past it (anchor link, scroll restoration after a reload) left the state
+  // stale and the bar never appeared.
+  // The bar starts hidden in the markup (no flash before the first measurement, and it is behind the loader anyway).
   var fab = document.querySelector('.floating-cta');
-  var contact = document.getElementById('contact');
-  if (fab && contact && 'IntersectionObserver' in window) {
-    new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { fab.classList.toggle('is-hidden', e.isIntersecting); });
-    }, { threshold: 0 }).observe(contact);
+  if (fab) {
+    var heroCta = document.querySelector('.hero__cta');
+    var contactSection = document.getElementById('contact');
+    var fabFrame = 0;
+    var updateFab = function () {
+      fabFrame = 0;
+      // "bottom > 0": the hero CTA is on screen or still below it — only once it is fully above the top is it passed.
+      var heroBlocks = !!heroCta && heroCta.getBoundingClientRect().bottom > 0;
+      var contact = contactSection && contactSection.getBoundingClientRect();
+      var contactBlocks = !!contact && contact.top < window.innerHeight && contact.bottom > 0;
+      fab.classList.toggle('is-hidden', heroBlocks || contactBlocks);
+    };
+    var queueFab = function () { if (!fabFrame) fabFrame = window.requestAnimationFrame(updateFab); };
+    window.addEventListener('scroll', queueFab, { passive: true });
+    window.addEventListener('resize', queueFab);
+    window.addEventListener('load', queueFab);       // images above settle and move the sections
+    window.addEventListener('pageshow', queueFab);   // back/forward cache restores the scroll position
+    updateFab();
   }
 
   // Year (if any placeholder)

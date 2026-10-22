@@ -138,7 +138,7 @@ test('外部から読み込むスクリプト・CSS・画像・動画・iframe�
   const tag = /<(script|link|img|iframe|video|audio|source|embed|object)\b[^>]*>/gi;
   for (const page of pages) {
     for (const [element, name] of htmlOf(page).matchAll(tag)) {
-      if (name.toLowerCase() === 'link' && !/rel\s*=\s*["']?(stylesheet|icon|apple-touch-icon|manifest)/i.test(element)) continue; // preconnect・canonicalなどは読み込みではない
+      if (name.toLowerCase() === 'link' && !/rel\s*=\s*["']?(stylesheet|preload|icon|apple-touch-icon|manifest)/i.test(element)) continue; // preconnect・canonicalなどは読み込みではない
       for (const [, url] of element.matchAll(/(?:src|href|data)\s*=\s*["'](https?:\/\/[^"']+)/gi)) {
         assert.ok(allowed.has(new URL(url).hostname), `${page}: ${new URL(url).hostname} をCSPに足していない（${element.slice(0, 80)}）`);
       }

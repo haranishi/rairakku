@@ -7,7 +7,9 @@
 <meta name="description" content="秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリ・業務システム・自動化まで、企画から実装・運用まで一人で一気通貫。" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" data-async-css />
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" /></noscript>
+<script defer src="fonts.js?v=1"></script>
 <!-- Loading screen (Bloom): inline critical CSS — 黒地とポスターを即描画し、CSS だけの
      安全フェードも持たせる（styles.css より前に置くこと）。前面の本番スタイルは styles.css の
      .loader--bloom ブロック。退場は幕上げなので opacity は落とさない。 -->
@@ -18,9 +20,16 @@ body.is-loaded .loader{transform:translateY(-100%);pointer-events:none}
 @keyframes loader-safety{to{opacity:0;visibility:hidden;pointer-events:none}}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:clamp(120px,22vw,176px);height:auto}
+/* 読み込み中は、画面の端（ステータスバーや下部バーの裏）に、紙色の地やホームの内容が覗かないようにする。
+   iOS 26 の Safari は、固定要素の色を拾い終えるまでの最初の数コマ、ルートの背景とその下の内容を端に描く
+   （iPhone 17 の実機で確認。画面の上下に薄いクリーム色の帯と、ホームの下の内容が見えた）。
+   JS が動かなくても、安全フェード（loader-safety）と同じ4.6秒で必ず元に戻る。 */
+html:has(#loader){background:#0b0812}
+html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation:loader-reveal .01s linear 4.6s forwards}
+@keyframes loader-reveal{to{visibility:visible}}
 </style>
-<link rel="stylesheet" href="styles.css?v=15" />
-<link rel="stylesheet" href="contact.css?v=2" />
+<link rel="stylesheet" href="styles.css?v=16" />
+<link rel="stylesheet" href="contact.css?v=3" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -44,7 +53,7 @@ html.loading,body.loading{overflow:hidden}
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Lilac（ライラック）","image":"https://rairakku.pages.dev/assets/og.png","url":"https://rairakku.pages.dev/","telephone":"000-0000-0000","email":"lilac.webstudio00@gmail.com","address":{"@type":"PostalAddress","addressRegion":"秋田県","addressLocality":"由利本荘市","addressCountry":"JP"},"areaServed":"秋田県","priceRange":"¥¥","founder":{"@type":"Person","name":"西原 一輝"},"sameAs":["https://instagram.com/haranishi.lk"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lilac（ライラック）","url":"https://rairakku.pages.dev/"}</script>
 </head>
-<body>
+<body class="has-floating-cta">
 <!-- ============ Loading screen (preloader) ============ -->
 <div class="loader loader--bloom" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
   <!-- 背景動画。src は app.js が付ける（saveData / 2G ではポスターと黒地だけで済ませたいので、
@@ -72,7 +81,7 @@ html.loading,body.loading{overflow:hidden}
         <circle class="loader__ring-track" cx="60" cy="60" r="54" fill="none" />
         <circle class="loader__ring-fill" cx="60" cy="60" r="54" fill="none" pathLength="100" />
       </svg>
-      <img class="loader__emblem" src="assets/loader/emblem-dark.png" alt="" width="330" height="330" />
+      <img class="loader__emblem" src="assets/loader/emblem-dark.webp" alt="" width="330" height="330" fetchpriority="high" />
     </div>
     <div class="loader__word" aria-hidden="true"><i class="loader__dia"></i><span class="loader__name">Lilac</span><i class="loader__dia"></i></div>
     <p class="loader__jp" aria-hidden="true">ライラック</p>
@@ -100,7 +109,7 @@ html.loading,body.loading{overflow:hidden}
 <!-- ============ Header ============ -->
 <header class="site-header" id="header">
   <a class="brand" href="index.html" aria-label="Lilac ホーム">
-    <img src="assets/emblem-trans.png" alt="" width="330" height="330" />
+    <img src="assets/emblem-trans.webp" alt="" width="330" height="330" fetchpriority="low" />
     <span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span>
   </a>
   <nav class="nav" aria-label="メインナビゲーション">
@@ -127,7 +136,7 @@ html.loading,body.loading{overflow:hidden}
   <!-- ============ Hero ============ -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero__glow"></div>
-    <img class="hero__emblem" src="assets/emblem-trans.png" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" width="330" height="330" />
+    <img class="hero__emblem" src="assets/emblem-trans.webp" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" width="330" height="330" fetchpriority="low" />
     <div class="container hero__inner">
       <p class="eyebrow">Web Design Studio &middot; Akita</p>
       <h1 id="hero-title">届くWebを、<span class="accent">作品</span>で語る。<span class="en">Bloom your connection.</span></h1>
@@ -408,12 +417,12 @@ html.loading,body.loading{overflow:hidden}
 </footer>
 
 <!-- ============ Floating CTA (mobile) ============ -->
-<div class="floating-cta">
+<div class="floating-cta is-hidden">
   <a class="btn btn--ghost btn--sm" href="tel:000-0000-0000">電話</a>
   <a class="btn btn--primary btn--sm" href="#contact">無料で相談する</a>
 </div>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script src="contact-data.js?v=2"></script>
 <script src="contact.js?v=2"></script>
 </body>

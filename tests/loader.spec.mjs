@@ -24,9 +24,9 @@ test('1. 前面の要素（エンブレム／ワードマーク／リング／�
   await expect(loader.locator('.loader__jp')).toHaveText('ライラック');
   await expect(loader.locator('.loader__tag')).toHaveText('BLOOM YOUR CONNECTION');
 
-  // 黒地に置ける白抜きエンブレム。紙色用の emblem-trans.png は白板が焼き付いていて使えない。
+  // 黒地に置ける白抜きエンブレム。紙色用の emblem-trans.webp は白板が焼き付いていて使えない。
   const emblem = loader.locator('.loader__emblem');
-  await expect(emblem).toHaveAttribute('src', 'assets/loader/emblem-dark.png');
+  await expect(emblem).toHaveAttribute('src', 'assets/loader/emblem-dark.webp');
 
   // 幕の地色。styles.css を待たずに head のインライン CSS が塗る色。
   await expect(loader).toHaveCSS('background-color', 'rgb(11, 8, 18)');
@@ -162,7 +162,7 @@ test('9. 他ページのローダーは従来のまま（Bloom は index だけ�
     await expect(page.locator('.loader')).toBeVisible();
     await expect(page.locator('.loader--bloom')).toHaveCount(0);
     await expect(page.locator('.loader__video')).toHaveCount(0);
-    await expect(page.locator('.loader__emblem')).toHaveAttribute('src', 'assets/emblem-trans.png');
+    await expect(page.locator('.loader__emblem')).toHaveAttribute('src', 'assets/emblem-trans.webp');
   }
 });
 
