@@ -52,6 +52,29 @@ test('最大長は全項目で共通に制限する', () => {
   }
   assert.equal(data.validateContactFields({ ...contact(), notes: 'あ'.repeat(1000) }, true).errors.notes, undefined);
 });
+test('制御文字と文字方向の制御文字は全項目で拒否する（メール表示の偽装対策）', () => {
+  const unsafe = ['a\u0000b', 'a\u0007b', 'a\u001bb', 'a\u007fb', 'a\u0085b', 'a\u202eb', 'a\u202ab', 'a\u2066b', 'a\u2069b'];
+  for (const key of ['name', 'company', 'phone', 'notes']) {
+    for (const text of unsafe) assert.ok(data.validateContactFields({ ...contact(), [key]: text }, true).errors[key], `${key} に ${JSON.stringify(text)} を通した`);
+  }
+  assert.ok(data.validateContactFields({ ...contact(), email: 'a\u202e@example.invalid' }, true).errors.email);
+  assert.ok(data.validateContactFields({ ...contact(), url: 'https://example.invalid/a\u202eb' }, true).errors.url);
+});
+
+test('改行は補足だけ許し、他の項目では前後以外の改行を拒否する', () => {
+  assert.equal(data.validateContactFields({ ...contact(), notes: '1行目\r\n2行目\t字下げ' }, true).errors.notes, undefined);
+  for (const key of ['name', 'company', 'phone']) assert.ok(data.validateContactFields({ ...contact(), [key]: 'a\nb' }, true).errors[key], `${key} の途中の改行`);
+  const trimmed = data.validateContactFields({ ...contact(), name: '\n Test \n' }, true);
+  assert.equal(trimmed.errors.name, undefined, '前後の改行・空白は今までどおり取り除く');
+  assert.equal(trimmed.value.name, 'Test');
+});
+
+test('日本語・絵文字・結合文字など、ふつうの入力は拒否しない', () => {
+  for (const name of ['田中 太郎', 'Zoë Müller', '👩‍💻 Dev', 'ｶﾀｶﾅ', 'العربية', 'a‎b']) {
+    assert.deepEqual(data.validateContactFields({ ...contact(), name }, true).errors, {}, name);
+  }
+});
+
 test('不正な型は例外を出さず拒否、未定の回答は受け付ける', () => {
   for (const input of [null, undefined, [], {}, { name: 123 }]) assert.ok(Object.keys(data.validateContactFields(input, false).errors).length);
   assert.equal(data.validAnswers({ intent: 2, industry: 7, role: 2, current: 5, pain: [6], goal: 5, timing: 3, budget: 4 }), true);
