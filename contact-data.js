@@ -73,6 +73,11 @@
     area: { label: 'ご相談の地域', max: 30, options: ['秋田県内（訪問も相談したい）', '県外・オンラインを希望'] },
     referral: { label: 'Lilacを知ったきっかけ', max: 30, options: ['Instagram', 'Google検索', '紹介・口コミ', '名刺・QRコード', 'その他'] }
   };
+  // 制御文字と、文字の表示順を入れ替える方向制御文字。メールの件名・本文で表示を偽装できるので、
+  // 全項目で拒否する。改行とタブは自由記述(notes)だけ許す。
+  // 正規表現は \u エスケープだけで書く（方向制御文字そのものをソースに書かない）。
+  var UNSAFE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
+  var LINE_BREAK = /[\t\r\n\u2028\u2029]/;
   function validateContactFields(input, consent) {
     var value = {}, errors = {};
     Object.keys(contactFields).forEach(function (key) {
@@ -80,6 +85,7 @@
       value[key] = typeof raw === 'string' ? raw.trim() : '';
       if (typeof raw !== 'string') errors[key] = field.label + 'の入力を確認してください。';
       else if (raw.length > field.max) errors[key] = field.label + 'は' + field.max + '文字以内で入力してください。';
+      else if (UNSAFE.test(raw) || (key !== 'notes' && LINE_BREAK.test(value[key]))) errors[key] = field.label + 'に使えない文字が含まれています。';
     });
     if (!value.name) errors.name = 'お名前を入力してください。';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) errors.email = 'メールアドレスを例の形式で入力してください（例：you@example.com）。';

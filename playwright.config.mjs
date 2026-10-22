@@ -19,7 +19,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'webkit-mobile', use: { ...devices['iPhone 13'] }, testMatch: /site-improvements\.spec\.mjs/ },
+    { name: 'webkit-mobile', use: { ...devices['iPhone 13'] }, testMatch: /(site-improvements|security-headers)\.spec\.mjs/ },
   ],
   webServer: {
     command: `RAIRAKKU_PORT=${PORT} RAIRAKKU_LOCAL_DATA=.local/test-${PORT} node scripts/local-server.mjs`,

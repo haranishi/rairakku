@@ -163,6 +163,40 @@ test('新規保存のときだけ、通知と自動返信を送る', async t => 
   assert.equal((await api.handleContact({ request: request(body), env: mailEnv() }, deps)).status, 200);
   assert.equal(sent.length, 2, '再送で二重送信しない');
 });
+test('自動返信には、入力欄に自由に書ける文字列を一切載せない（任意の宛先へ任意の文章を送る中継にさせない）。通知には載せる', async t => {
+  const client = await database(t), body = payload();
+  // 名前も50文字あれば誘導文とURLを書ける。メールアドレスも宛先の中に文字を仕込める。
+  Object.assign(body.contact, {
+    name: 'NAME-MARKER https://evil.invalid/x', company: 'COMPANY-MARKER', url: 'https://example.invalid/URL-MARKER', phone: '0123-45-6789',
+    notes: 'NOTES-MARKER http://phishing.invalid/login', referral: 'Instagram',
+  });
+  const { deps, sent } = mailDependencies(client);
+  assert.equal((await api.handleContact({ request: request(body), env: mailEnv() }, deps)).status, 201);
+  const [notify, reply] = sent;
+  const markers = ['NAME-MARKER', 'evil.invalid', 'COMPANY-MARKER', 'URL-MARKER', '0123-45-6789', 'NOTES-MARKER', 'phishing.invalid', 'test@example.invalid'];
+  for (const marker of markers) assert.ok(notify.message.textContent.includes(marker), `通知（運営者向け）には ${marker} を載せる`);
+  for (const marker of markers) {
+    assert.ok(!reply.message.textContent.includes(marker), `自動返信の本文に ${marker} を載せない`);
+    assert.ok(!reply.message.subject.includes(marker), `自動返信の件名に ${marker} を載せない`);
+  }
+  // 宛先の表示名（To: "○○" <...>）も受信ソフトに出る。付けない。宛先のアドレスそのものは当然使う。
+  assert.deepEqual(reply.message.to, [{ email: 'test@example.invalid' }]);
+  assert.ok(!JSON.stringify(reply.message).includes('NAME-MARKER'));
+  // 選択肢で決まる内容・サーバーが決めた提案・受付番号は、確認として載せる。
+  for (const kept of [body.id, '県外・オンラインを希望', 'Instagram', '相談のテーマ', '提案した内容', '— 相談メモ —', '自由記述は、このメールには載せていません'])
+    assert.ok(reply.message.textContent.includes(kept), `自動返信に ${kept} がある`);
+});
+test('名前などに制御文字・方向制御文字を入れた送信は422で、DBにもメールにも届かない', async t => {
+  const client = await database(t);
+  for (const bad of ['a\u202eb', 'a\u0000b', 'a\r\nBcc: x@example.invalid']) {
+    const body = payload(); body.contact.name = bad;
+    const { deps, sent } = mailDependencies(client);
+    const response = await api.handleContact({ request: request(body), env: mailEnv() }, deps);
+    assert.equal(response.status, 422, JSON.stringify(bad));
+    assert.equal(sent.length, 0);
+  }
+  assert.equal((await client.execute('SELECT count(*) AS total FROM contact_submissions')).rows[0].total, 0);
+});
 test('メールが落ちても受付は成立し、宛先も本文もログに出さない', async t => {
   const logs = []; t.mock.method(console, 'error', message => logs.push(message));
   const client = await database(t), body = payload();
