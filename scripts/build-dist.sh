@@ -9,7 +9,8 @@ rm -rf dist
 mkdir -p dist
 cp -R assets dist/assets
 cp ./*.html app.js styles.css contact-data.js contact.js contact.css site-events.js favicon.svg robots.txt sitemap.xml site.webmanifest dist/
-cp cloudflare/_headers dist/_headers
+# _headers は雛形のコピーではなく、CSP にインラインスクリプトのハッシュを差し込んで作る。
+node scripts/build-headers.mjs dist
 cp cloudflare/_routes.json dist/_routes.json
 find dist -name '.DS_Store' -delete
 echo "dist/ に $(find dist -type f | wc -l | tr -d ' ') ファイル"

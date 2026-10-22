@@ -1,11 +1,31 @@
-# Cloudflare Pages 用ヘッダー。vercel.json の headers を移植したもの（build-dist.sh が dist/ に複製する）。
+# Cloudflare Pages 用ヘッダーの雛形。vercel.json の headers を移植したもの。
+# build-dist.sh が scripts/build-headers.mjs を呼び、CSP のハッシュの差し込み口を埋めて dist/_headers を作る。
 # 注意: Pages は複数ルールに一致すると同名ヘッダーの値を「,」で連結する。
 #       上書きしたいルールでは先に「! Cache-Control」で外してから設定する。
 #       パターンに使えるスプラット(*)は1ルールに1つだけ。
+#       コメントは必ず行頭に書く。インデントした「#」行は不正なヘッダー行として読まれる。
+#       1行は2,000文字まで。超えるとビルドが止まる。
+#       _headers が効くのは静的ファイルの応答だけ。受付API(/api/*)の応答ヘッダーは server/contact.mjs の reply() が付ける。
+#
+# 防御ヘッダーの意図:
+#   Content-Security-Policy  外部のスクリプトを読み込ませない。XSS が起きても実行させない最後の砦。
+#     script-src  自サイト・Cloudflare Turnstile・インラインスクリプトのハッシュ。'unsafe-inline' と 'unsafe-eval' は入れない。
+#     style-src   'unsafe-inline' はヒーロー等のインライン style 属性とクリティカルCSS用。CSS経由の攻撃はスクリプトより影響が小さいので許容した。
+#     frame-src   Turnstile のウィジェット(iframe)。frame-ancestors 'none' は、こちらを他サイトの iframe に入れさせない。
+#     新しい外部サービスを足すときは、ここに許可先を足す。足し忘れるとブラウザが黙ってブロックする(tests/security-headers.spec.mjs が見張る)。
+#   Strict-Transport-Security  HTTPS を1年強制。includeSubDomains は付けない(独自ドメインへ移したとき、他のサブドメインを巻き込まないため)。
+#   X-Frame-Options  frame-ancestors の古いブラウザ版。クリックジャッキング対策。
+#   Permissions-Policy  使わない端末機能をページと埋め込み先から取り上げる。
+#   Cross-Origin-Opener-Policy  別サイトのウィンドウとの結びつきを切る。
 
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com {{INLINE_SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # 画像・フォント・動画は同名更新しない前提で1年キャッシュ（Vercel時代と同じ）
 /*.webp
