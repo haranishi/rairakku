@@ -24,7 +24,9 @@
 <meta name="twitter:image" content="https://rairakku.pages.dev/assets/og-sonomama-code.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" data-async-css>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap"></noscript>
+<script defer src="fonts.js?v=1"></script>
 <style>
 :root{
   --ink0:#0B110E; --ink1:#111A15; --ink2:#16211B; --line:#24352C;
@@ -140,6 +142,9 @@ footer .legal a{color:var(--sub)}
   .bar .st{font-size:11px;padding:5px 11px}
   .bar .lbl-lg{display:none}
   .bar .lbl-sm{display:inline}
+  .bar .st.store,.cta2,.sbtn,.fsub a{position:relative}
+  .bar .st.store::after,.cta2::after,.sbtn::after,.fsub a::after{content:"";position:absolute;inset:-8px -6px}
+  h1,h2{word-break:auto-phrase}
 }
 @media (max-width:880px){
   .hero .wrap{grid-template-columns:1fr;gap:52px}

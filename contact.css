@@ -51,5 +51,5 @@
 .contact-wizard .wizard-count{font-size:.72rem;margin:0;text-align:right}
 #wizard-reconnect{display:block;margin-top:14px}
 @media(max-width:980px){.contact-wrap{grid-template-columns:1fr;gap:32px}.contact-aside,.contact-wizard{width:100%;max-width:560px;margin-inline:auto}}
-@media(max-width:760px){.contact-wizard{scroll-margin-top:84px}.wizard-actions{gap:16px}.wizard-next{flex:1;min-height:52px}.wizard-summary dd{display:block}.wizard-summary .wizard-link{display:block;max-width:none;text-align:left}.wizard-badge{font-size:.6rem;letter-spacing:.12em}}
+@media(max-width:760px){.contact-wizard{scroll-margin-top:84px}.wizard-actions{gap:16px}.wizard-next{flex:1;min-height:52px}.wizard-summary dd{display:block}.wizard-summary .wizard-link{display:block;max-width:none;text-align:left}.wizard-badge{font-size:.72rem;letter-spacing:.12em}}
 @media(prefers-reduced-motion:reduce){.wizard-option{transition:none}}
