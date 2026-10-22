@@ -19,10 +19,13 @@
   },
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
-    "miniflare": "5.20260908.0-alpha",
-    "wrangler": "^4.130.0"
+    "miniflare": "5.20261012.1-beta",
+    "wrangler": "^4.151.1"
   },
   "dependencies": {
     "@libsql/client": "0.18.0"
