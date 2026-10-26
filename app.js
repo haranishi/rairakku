@@ -289,42 +289,27 @@
 
   var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   var connection = navigator.connection;
-  var allowed = !motion.matches && !(connection && connection.saveData);
-
-  if (!allowed || !('IntersectionObserver' in window)) return;
-
-  var pauseAll = function () {
-    videos.forEach(function (video) { video.pause(); });
-  };
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) {
-        entry.target.play().catch(function () {});
-      } else {
-        entry.target.pause();
-      }
+  var observer = null, engine = null;
+  var pauseAll = function () { videos.forEach(function (video) { video.pause(); }); };
+  function follow() {
+    if (observer) observer.disconnect();
+    var tier = engine ? engine.tier : document.documentElement.getAttribute('data-mo');
+    var off = /static|mo=(reduced|off)/.test(location.search + location.hash);
+    if (motion.matches || off || tier === 'reduced' || tier === 'off' || (connection && connection.saveData) || !('IntersectionObserver' in window)) return pauseAll();
+    observer = observer || new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) entry.target.play().catch(function () {});
+        else entry.target.pause();
+      });
     });
-  });
-
-  videos.forEach(function (video) { observer.observe(video); });
-  motion.addEventListener('change', function (event) {
-    if (event.matches) {
-      observer.disconnect();
-      pauseAll();
-    }
-  });
-  // The motion stop button in the footer (motion.js, tier "reduced") stops the demos too; turning motion back on
-  // resumes playing them while they are on screen. motion.js loads after this file, so hook in once parsing is done.
+    videos.forEach(function (video) { observer.observe(video); });
+  }
+  if (motion.addEventListener) motion.addEventListener('change', follow); else motion.addListener(follow);
+  if (connection && connection.addEventListener) connection.addEventListener('change', follow);
   document.addEventListener('DOMContentLoaded', function () {
-    var engine = window.LilacMotion;
-    if (!engine) return;
-    var follow = function (tier) {
-      observer.disconnect();
-      if (tier === 'reduced') pauseAll();
-      else if (!motion.matches) videos.forEach(function (video) { observer.observe(video); });
-    };
-    if (engine.tier === 'reduced') follow('reduced');
-    engine.onTier(follow);
+    engine = window.LilacMotion;
+    if (engine) engine.onTier(follow);
+    follow();
   });
+  follow();
 })();

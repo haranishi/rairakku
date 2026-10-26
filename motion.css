@@ -155,8 +155,8 @@ html.mo:not(.mo-lite) .mo-g i { translate: calc((var(--i) - (var(--n) - 1) / 2) 
 .mo-toggle:hover { color: var(--ink); }
 .mo-toggle::after { content: ""; position: absolute; inset: -11px -6px; }
 /* 止めたときは、ほかの続く動き（滑らかなスクロール・ヒーローの光の呼吸）も止める。OS の設定のときは styles.css が止める。 */
-html[data-mo="reduced"] { scroll-behavior: auto; }
-html[data-mo="reduced"] .hero__glow::before { animation: none; }
+html:is([data-mo="reduced"], [data-mo="off"]) { scroll-behavior: auto; }
+html:is([data-mo="reduced"], [data-mo="off"]) .hero__glow::before { animation: none; }
 
 /* ---------- 章（T3） ---------- */
 html.mo :is(#works, #services, #why, #pricing, #process, #about, #contact) [data-mo-reveal] { transition-duration: var(--mo-t-reveal); }
@@ -295,3 +295,12 @@ html .rail.is-on-dark .rail__bloom { color: var(--lilac); }
 @keyframes mo-burst { 0%, 84% { opacity: 0; scale: .4; } 93% { opacity: .9; scale: 1.15; } 100% { opacity: .3; scale: 1.95; } }
 @keyframes mo-step { 0% { opacity: 0; translate: 0 14px; } 4%, 21% { opacity: 1; translate: 0 0; } 25%, 100% { opacity: 0; translate: 0 -14px; } }
 @keyframes mo-step-last { 0% { opacity: 0; translate: 0 14px; } 4%, 100% { opacity: 1; translate: 0 0; } }
+
+/* T5: header and subpages. */
+.mo-progress { display: none; }
+html.mo .site-header { transition: transform var(--mo-t-ui) var(--mo-out); }
+html.mo .site-header.mo-hidden { transform: translateY(-100%); }
+html.mo .site-header:focus-within { transform: none; }
+html.mo .mo-progress { display: block; position: absolute; inset: 0 0 auto; height: 2px; pointer-events: none; background: linear-gradient(90deg,var(--gold),var(--lilac)); transform-origin: left; transform: scaleX(var(--prog,0)); }
+html.mo [data-mo-auto] [data-mo-split] .mo-u { transition-delay: min(calc(var(--i,0) * 70ms),490ms); }
+html.mo [data-mo-auto="reading"] [data-mo-reveal] { translate: none; transition-delay: 0s; }

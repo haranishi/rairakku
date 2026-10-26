@@ -674,3 +674,36 @@ test('合言葉: reduced では重ねず、動かさない（元の文字のま�
     return [s.innerHTML, getComputedStyle(s).scale, s.style.getPropertyValue('--v')];
   })).toEqual(['届ける。', 'none', '']);
 });
+
+
+test('シェーダーとポインタ: 幅900pxとfine条件の変更で解除・再初期化する', async ({ page, browserName }) => {
+  chromiumOnly(browserName, 'WebGLとポインタはChromiumで検査');
+  test.slow();
+  await steadyGL(page);
+  await page.addInitScript(() => {
+    const match = window.matchMedia.bind(window);
+    window.__fine = Object.assign(new EventTarget(), { matches: true });
+    window.matchMedia = q => q === '(hover: hover) and (pointer: fine)' ? window.__fine : match(q);
+  });
+  const logs = watch(page);
+  await open(page, { width: 800, height: 900 });
+  // ホームには data-mo-cursor の要素が無い（カーソルはその印があるページだけで作られる）ので、検査用に足す。
+  await page.evaluate(() => { const a = document.createElement('a'); a.href = '#'; a.textContent = 'x'; a.setAttribute('data-mo-cursor', 'VIEW'); a.style.cssText = 'position:absolute;left:-99px;top:0'; document.body.appendChild(a); window.LilacMotion.refresh(); });
+  await page.waitForTimeout(2000);
+  expect(await glState(page)).toEqual({ gl: 'css', canvas: 0 });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await waitGL(page);
+  await expect(page.locator('.mo-cursor')).toHaveCount(1);
+  await page.setViewportSize({ width: 800, height: 900 });
+  await expect.poll(() => glState(page)).toEqual({ gl: 'css', canvas: 0 });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await waitGL(page);
+  await page.evaluate(() => { window.__fine.matches = false; window.__fine.dispatchEvent(new Event('change')); });
+  await expect.poll(() => glState(page)).toEqual({ gl: 'css', canvas: 0 });
+  await expect(page.locator('.mo-cursor')).toHaveCount(0);
+  expect(await page.locator('[data-mo-tilt]').evaluateAll(els => els.every(el => !el.__moHover && !el.style.getPropertyValue('--rx')))).toBe(true);
+  await page.evaluate(() => { window.__fine.matches = true; window.__fine.dispatchEvent(new Event('change')); });
+  await waitGL(page);
+  await expect(page.locator('.mo-cursor')).toHaveCount(1);
+  expect(logs).toEqual([]);
+});

@@ -200,13 +200,36 @@ const MOVES = /(^|;)\s*(opacity\s*:\s*0(\.0*)?\s*(;|$|!)|visibility\s*:\s*hidden
 /** セレクタの並びを、括弧（:is() など）の外のカンマだけで分ける。 */
 const selectors = list => list.split(/,(?![^(]*\))/).map(s => s.trim());
 
+// Exact class token: a hyphen is part of the class name, not a boundary.
+function gated(part) {
+  const token = /^html\.([\w-]+)(?=[\s.#[:]|$)/.exec(part);
+  if (!token) return false;
+  const states = ['mo', 'mo-lite', 'mo-pre', 'mo-hero-go', 'mo-hero-done', 'mo-now', 'mo-in'];
+  if ([...part.split(/\s/)[0].matchAll(/\.(mo[\w-]*)/g)].some(m => !states.includes(m[1]))) return false;
+  if (['mo', 'mo-lite'].includes(token[1])) return true;
+  // The head's explicit pre-engine hero safety exception (4.8s).
+  return token[1] === 'mo-pre' && /^html\.mo-pre \.hero(?=[\s_:]|$)/.test(part);
+}
+
+test('CSSの門番: ハイフン付きの偽の状態クラスと、mo無しの補助クラスを拒否する', () => {
+  for (const name of ['mo-broken', 'mo-lite-broken', 'mo-pre-broken', 'mo-now', 'mo-in', 'mo-hero-go', 'mo-hero-done']) {
+    const [rule] = cssRules(`html.${name} .x { opacity: 0 }`);
+    assert.ok(MOVES.test(rule.body));
+    assert.equal(gated(rule.selector), false, name);
+  }
+  for (const selector of ['html.mo .x', 'html.mo-lite .x', 'html.mo.mo-in .x', 'html.mo:not(.mo-lite) .x', 'html.mo-pre .hero__emblem']) assert.equal(gated(selector), true, selector);
+  assert.equal(gated('html.mo-pre .x'), false);
+  assert.equal(gated('html.mo-broken.mo .x'), false);
+  assert.equal(gated('html.mo.mo-lite-broken .x'), false);
+});
+
 test('motion.css: 動かす・隠す規則は、すべて html.mo の下にある（mo が無ければ何も隠れず、何も動かない）', () => {
   const rules = cssRules(read('motion.css'));
   assert.ok(rules.length > 30, `規則を読めていない（${rules.length}件）`);
   const outside = [];
   for (const { selector, body } of rules) {
     if (selector === ':root' || !MOVES.test(body)) continue;
-    for (const part of selectors(selector)) if (!/^html\.mo(-lite)?\b/.test(part)) outside.push(`${part} { ${body.trim().slice(0, 60)} }`);
+    for (const part of selectors(selector)) if (!gated(part)) outside.push(`${part} { ${body.trim().slice(0, 60)} }`);
   }
   assert.deepEqual(outside, []);
   // 門番が働く証拠: 外に書いた隠しを見つける。
@@ -219,4 +242,12 @@ test('styles.css: .js を前提にした出現の規則は残っていない（m
   const css = read('styles.css').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(css, /(^|[\s,}])\.js[\s.#[:]/m);
   assert.doesNotMatch(css, /\.reveal\s*\{[^}]*opacity\s*:\s*0/);
+});
+
+
+test('T5: サブページはAUTOを使い、読み物は専用のフェード指定（製品は対象外）', () => {
+  for (const page of pages.filter(p => p !== 'index.html' && /href="styles\.css/.test(read(p)))) {
+    assert.match(read(page), /^<body data-mo-auto(?:="reading")?>/m, page);
+    if (/^(legal|privacy)/.test(page)) assert.match(read(page), /<body data-mo-auto="reading">/, page);
+  }
 });

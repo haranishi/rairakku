@@ -601,7 +601,7 @@ test('scroll の監視はページ全体で1本（エンジンだけ）', async 
 
 test('フレームループ: 1コマで read を全部済ませてから write。true を返す間は続き、何も動かなければ休む', async ({ page, browserName }) => {
   chromiumOnly(browserName, 'ループの性質はエンジンに依らない');
-  await open(page);
+  await open(page, '&mo=lite'); // 段階が full だと、見えているヒーローのシェーダーが毎コマ描き続けるため（休む性質の検査には外す）
   const order = await page.evaluate(() => new Promise(done => {
     const log = [], M = window.LilacMotion;
     const offW = M.frame.write(() => { log.push('w'); });
@@ -654,5 +654,90 @@ test('ホーム全体をスクロールしてもコンソールのエラー・�
   for (let y = 0; y < total; y += 450) { await scrollTo(page, y); await page.waitForTimeout(40); }
   await frames(page);
   expect(await page.evaluate(() => [document.getElementById('header').classList.contains('is-scrolled'), document.querySelector('.rail').classList.contains('is-visible')])).toEqual([true, true]);
+  expect(errors).toEqual([]);
+});
+
+
+// Independent review regressions (T5).
+test('出現: mo-in直後のTabでも、祖先を含め即座に最終状態へ進む', async ({ page, browserName }) => {
+  test.slow();
+  await open(page, '&mo=full');
+  await inject(page, '<div style="height:150vh"></div><button id="t-before">前</button><div data-mo-reveal="rise" data-mo-delay="6" id="t-focus"><div data-mo-reveal="rise" id="t-focus2"><a href="#contact" id="t-link">相談</a></div></div>');
+  await page.evaluate(() => {
+    const el = document.getElementById('t-focus');
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+    document.getElementById('t-before').focus({ preventScroll: true });
+    getComputedStyle(el).opacity;
+    // Trigger the same reveal state as IO, then paint its initial transition state.
+    el.classList.add('mo-in');
+    document.getElementById('t-focus2').classList.add('mo-in');
+    getComputedStyle(el).opacity;
+
+  });
+  // Safari（WebKit）の既定は、Tab でリンクに移らない。フォーカスの扱い自体は、focus() でも同じ経路を通る。
+  if (browserName === 'webkit') await page.locator('#t-link').focus();
+  else await page.keyboard.press('Tab');
+  await expect(page.locator('#t-link')).toBeFocused();
+  expect(await page.evaluate(() => ['t-focus', 't-focus2'].map(id => {
+    const el = document.getElementById(id), s = getComputedStyle(el);
+    return [el.classList.contains('mo-now'), s.opacity, s.translate, s.transitionDuration];
+  }))).toEqual([[true, '1', 'none', '0s'], [true, '1', 'none', '0s']]);
+});
+
+for (const query of ['&mo=off', '&static']) test(`停止: ${query} は動画とヒーローの光を止め、ボタンを出さない`, async ({ page, browserName }) => {
+  await open(page, query);
+  await expect(page.locator('#mo-toggle')).toHaveCount(0);
+  expect(await page.locator('.hero__glow').evaluate(el => getComputedStyle(el, '::before').animationName)).toBe('none');
+  if (browserName === 'chromium') {
+    const video = page.locator('video.work-demo').first();
+    await video.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    expect(await video.evaluate(el => el.paused)).toBe(true);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    expect(await video.evaluate(el => el.paused)).toBe(true);
+  }
+});
+
+test('動画: OS reduceで開き、解除後は表示中の動画を再生し、再設定で止める', async ({ page, browserName }) => {
+  chromiumOnly(browserName, '既存の動画検査と同じ自動再生条件');
+  test.slow();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  const video = page.locator('video.work-demo').first();
+  await video.scrollIntoViewIfNeeded();
+  expect(await video.evaluate(el => el.paused)).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect.poll(() => video.evaluate(el => !el.paused && el.currentTime > 0)).toBe(true);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(() => video.evaluate(el => el.paused)).toBe(true);
+});
+
+test('段階: connectionの変更でfull↔liteを再判定し、動画も停止・再開する', async ({ page, browserName }) => {
+  chromiumOnly(browserName, '動画の自動再生とconnectionの差し替えはChromium');
+  test.slow();
+  await page.addInitScript(() => {
+    window.__connection = Object.assign(new EventTarget(), { saveData: false });
+    Object.defineProperty(navigator, 'connection', { configurable: true, get: () => window.__connection });
+  });
+  await open(page);
+  const video = page.locator('video.work-demo').first();
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(() => video.evaluate(el => !el.paused)).toBe(true);
+  await page.evaluate(() => { window.__connection.saveData = true; window.__connection.dispatchEvent(new Event('change')); });
+  await expect(page.locator('html')).toHaveAttribute('data-mo', 'lite');
+  await expect.poll(() => video.evaluate(el => el.paused)).toBe(true);
+  await page.evaluate(() => { window.__connection.saveData = false; window.__connection.dispatchEvent(new Event('change')); });
+  await expect(page.locator('html')).toHaveAttribute('data-mo', 'full');
+  await expect.poll(() => video.evaluate(el => !el.paused)).toBe(true);
+});
+
+test('段階: connectionが無くてもOSの変更に追従し例外を出さない', async ({ page }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { configurable: true, get: () => undefined }));
+  const errors = await open(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-mo', 'reduced');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(page.locator('html')).toHaveAttribute('data-mo', 'full');
   expect(errors).toEqual([]);
 });

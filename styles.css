@@ -1276,3 +1276,5 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 /* 文節の切れ目（<wbr>）だけで折る。切れ目より長い塊だけは、はみ出さないよう途中で折れる。
    #works・#process のID付きの規則（word-break: auto-phrase）より詳細度が低くて負けるので、!important で確実に勝たせる。 */
 [data-scene] main .bx, [data-scene] .site-footer .bx { word-break: keep-all !important; overflow-wrap: anywhere; line-break: strict; }
+
+.amount { font-variant-numeric: tabular-nums; }

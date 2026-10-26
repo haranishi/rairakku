@@ -536,3 +536,28 @@ test('夜の舞台: 固定の範囲をスクロールしても、レイアウト
   const used = (await layouts()) - before;
   expect(used, `40コマ進める間のレイアウト回数 ${used}`).toBeLessThanOrEqual(15);
 });
+
+
+test('金額: 途中の書き換えは100ms間隔まで、1.4秒後は元の文字列', async ({ page }) => {
+  test.slow();
+  await open(page, '&mo=full');
+  await page.evaluate(() => {
+    document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="t-zone" class="container"><div style="height:150vh"></div><p class="amount" data-mo-count id="t-count">¥50,000<small> 〜</small></p></section>');
+    window.LilacMotion.refresh();
+    const el = document.getElementById('t-count');
+    window.__countWrites = [];
+    window.__countObserver = new MutationObserver(() => window.__countWrites.push(performance.now()));
+    window.__countObserver.observe(el, { characterData: true, subtree: true });
+    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  });
+  await expect.poll(() => page.locator('#t-count').textContent(), { timeout: 4000 }).toBe('¥50,000 〜');
+  const r = await page.evaluate(() => {
+    window.__countObserver.disconnect();
+    return { times: window.__countWrites, numeric: getComputedStyle(document.getElementById('t-count')).fontVariantNumeric };
+  });
+  expect(r.times.length).toBeGreaterThan(0);
+  expect(r.times.length).toBeLessThanOrEqual(15);
+  // The exact final value is always written, even just after a sampled update.
+  for (let i = 1; i < r.times.length - 1; i++) expect(r.times[i] - r.times[i - 1]).toBeGreaterThanOrEqual(85);
+  expect(r.numeric).toBe('tabular-nums');
+});

@@ -133,27 +133,71 @@
       start.setAttribute('data-mo-magnet', '');
       if (full && fineQ.matches) { pointerOn(); measure(); }
     }).observe(wizard, { childList: true, subtree: true });
-    if (hero && menu && win.MutationObserver) new MutationObserver(wake).observe(menu, { attributes: true, attributeFilter: ['class'] });
+    if (menu && win.MutationObserver) new MutationObserver(wake).observe(menu, { attributes: true, attributeFilter: ['class'] });
+    var pivot = 0, previousY = 0, direction = 0, hidden = false, anchorUntil = 0;
+    if (header) {
+      var line = mk('span', 'mo-progress', header);
+      line.setAttribute('aria-hidden', 'true');
+      ['focusin', 'focusout'].forEach(function (type) { header.addEventListener(type, wake); });
+      var anchor = function (ms) { anchorUntil = performance.now() + ms; hidden = false; wake(); };
+      win.addEventListener('hashchange', function () { anchor(2500); });
+      win.addEventListener('pageshow', function () { anchor(800); });
+      doc.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (a && a.hash && a.origin === location.origin && a.pathname === location.pathname && a.search === location.search) anchor(2500);
+      });
+    }
     task(W, function (s) {
       var y = s.y, i, cur = -1, hh = hB ? hB.h || 1 : 1;
-      if (header) flag(header, 'is-scrolled', y > 24);
+      if (header) {
+        flag(header, 'is-scrolled', y > 24);
+        var keep = !on || y < 120 || (menu && menu.classList.contains('is-open')) || header.contains(doc.activeElement) || s.t < anchorUntil;
+        if (s.t < anchorUntil && s.dir) anchorUntil = Math.max(anchorUntil, s.t + 400); // 滑らかなスクロールが続くあいだは、止まって0.4秒たつまで出し続ける
+        if (keep) { hidden = false; pivot = y; direction = 0; }
+        else {
+          // 向きは、平滑化した速度（s.dir）ではなく、このコマの移動量で決める（急に向きが変わった最初のコマで、前の向きを引きずらない）。
+          var dy = y - previousY, d = dy > 0 ? 1 : dy < 0 ? -1 : 0;
+          if (d && d !== direction) { direction = d; pivot = previousY; }
+          if (direction && Math.abs(y - pivot) >= 8) { hidden = direction > 0; pivot = y; }
+        }
+        previousY = y;
+        flag(header, 'mo-hidden', hidden);
+        put('prog', on ? (s.max > 0 ? clamp(y / s.max, 0, 1) : 0).toFixed(4) : '', function (v) { css(header, '--prog', v); });
+      }
       // 固定ボタンは位置で毎コマ決める（IntersectionObserver の通知では、320×568 で飛び越すと古い状態が残った）。
       if (fab) flag(fab, 'is-hidden', !!(ctaB && ctaB.top + ctaB.h > y) || !!(cB && cB.top - y < s.vh && cB.top + cB.h > y));
       // 暗い場面（ヒーロー・導入帯・夜明けの帯の上半分・進め方の舞台・フッター）の中にいる間だけ、ヘッダーと章の目印は明るい色になる。
       if (header) flag(header, 'is-on-dark', !(menu && menu.classList.contains('is-open')) && within(zones, y, y + headB.h));
       if (rail) put('railDark', within(zones, y + (s.vh - railH) / 2, y + (s.vh + railH) / 2), function (v) { cls(rail, 'is-on-dark', v); });
-      if (!hero) return;
+      if (!hero) return s.t < anchorUntil;
       put('p', on ? clamp(y / hh, 0, 1).toFixed(3) : '', function (v) { css(hero, '--hero-p', v); });
-      if (!rail) return;
+      if (!rail) return s.t < anchorUntil;
       for (i = 0; i < chB.length; i++) if (chB[i] && chB[i].top - y < s.vh * 0.4) cur = i;
       flag(rail, 'is-visible', y > hh * 0.6 && cur >= 0);
       put('cur', cur, function (v) { links.forEach(function (a, n) { cls(a, 'is-current', n === v); }); });
       put('bloom', (s.max > 0 ? clamp(y / s.max, 0, 1) : 0).toFixed(3), function (v) { css(rail, '--bloom', v); });
+      return s.t < anchorUntil;
     });
   }
 
   // ---- reveal
   var REVEAL = '[data-mo-reveal],.reveal,[data-mo-split],[data-mo-count]', io = null, clipped = [];
+  // Known subpage components; prose stays quiet and nested containers do not reveal twice.
+  var AUTO = '.section__head,.card,.work-card,.service-row,.price-card,.why-card,.profile > div,.prose > *,tbody > tr,.news-row,.frame';
+  function autoOn() {
+    if (!doc.body.hasAttribute('data-mo-auto')) return;
+    var reading = doc.body.dataset.moAuto === 'reading';
+    if (reading) each('main .prose.reveal', function (el) { el.classList.remove('reveal'); });
+    each('main .reveal,main h1,main h2,main ' + AUTO.split(',').join(',main '), function (el) {
+      if (el.hasAttribute('data-mo-reveal')) return;
+      if (!/^H[12]$/.test(el.tagName) && el.parentElement.closest(REVEAL)) return;
+      el.setAttribute('data-mo-reveal', reading ? 'fade' : 'rise');
+    });
+    if (reading) each('main .reveal,main [data-mo-reveal]', function (el) {
+      el.setAttribute('data-mo-reveal', 'fade'); el.removeAttribute('data-d'); el.removeAttribute('data-mo-delay');
+    });
+    else each('main h1,main h2', function (el) { el.setAttribute('data-mo-split', 'phrases'); });
+  }
   function show(el) { el.classList.add('mo-in', 'is-in'); if (el.__moCount) countGo(el.__moCount); }
   function revealOn() {
     if (!win.IntersectionObserver) return each(REVEAL, show);
@@ -175,7 +219,7 @@
   });
   doc.addEventListener('focusin', function (e) {
     for (var el = e.target; on && el && el.matches; el = el.parentElement) {
-      if (el.matches(REVEAL) && !el.classList.contains('mo-in')) { el.classList.add('mo-now'); show(el); }
+      if (el.matches(REVEAL)) { el.classList.add('mo-now'); show(el); }
     }
   });
 
@@ -300,7 +344,7 @@
       var nodes = [], walker = doc.createTreeWalker(el, 4), n;
       while ((n = walker.nextNode())) if (/\d/.test(n.nodeValue)) nodes.push([n, n.nodeValue]);
       if (el.__moCount || !nodes.length) return;
-      el.__moCount = { nodes: nodes, t0: 0 };
+      el.__moCount = { nodes: nodes, t0: 0, last: 0 };
       nodes.forEach(function (x) { x[0].nodeValue = formatCount(x[1], 0); });
       counts.push(el);
       if (el.classList.contains('mo-in')) countGo(el.__moCount);
@@ -311,6 +355,8 @@
     running = running.filter(function (c) {
       if (c.t0 < 0) c.t0 = s.t;
       var k = Math.min(1, (s.t - c.t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+      if (k < 1 && s.t - c.last < 100) return true;
+      c.last = s.t;
       c.nodes.forEach(function (x) { var v = formatCount(x[1], e); if (x[0].nodeValue !== v) x[0].nodeValue = v; });
       return k < 1;
     });
@@ -351,6 +397,23 @@
       mk('span', 'mo-cursor__label', cursor);
       C = {};
     }
+  }
+  function pointerOff() {
+    if (listening) listen(false);
+    if (cursor) cursor.remove();
+    hovers.concat(mags).forEach(function (h) {
+      if (h.enter) { h.el.removeEventListener('pointerenter', h.enter); h.el.removeEventListener('pointerleave', h.leave); }
+      ['--mx', '--my', '--rx', '--ry', '--tx', '--ty'].forEach(function (k) { css(h.el, k, ''); });
+      h.el.__moHover = h.el.__moMag = null;
+    });
+    boxes = boxes.filter(function (b) { return !mags.some(function (m) { return m.b === b; }); });
+    cursor = null; hovers = []; mags = []; P.seen = false; C = {};
+  }
+  function capabilities() {
+    if (full && fineQ.matches) pointerOn(); else pointerOff();
+    measure();
+    heroTier();
+    wake();
   }
   function ease(o, gx, gy, lambda, dt, kx, ky, unit) {
     if (o.x === gx && o.y === gy) return false;
@@ -410,7 +473,7 @@
     if (us.length) css(en, '--mo-c', '' + (+us[0].style.getPropertyValue('--i') + (us.length - 1) / 2));
     if (goT) css(el, '--mo-t', Math.round(performance.now() - goT) + 'ms');
   }
-  function glMode(v) { hero.setAttribute('data-gl', v); }
+  function glMode(v) { if (hero.getAttribute('data-gl') !== v) hero.setAttribute('data-gl', v); }
   function glKill(keep) {  // no keep (lost, failed, slow): CSS for this view
     if (gl) gl.destroy();
     if (cv) cv.remove();
@@ -448,7 +511,7 @@
   });
   function heroTier() {
     if (!hero) return;
-    if (gl && !full) glKill(1);
+    if (gl && (!full || !fineQ.matches || S.vw < 900)) glKill(1);
     if (!gl) glMode(on ? 'css' : 'off');
     if (full && glReady) glLoad();
   }
@@ -465,19 +528,13 @@
   }
   function fxOff() {
     if (io) io.disconnect();
-    if (listening) listen(false);
-    if (cursor) cursor.remove();
+    pointerOff();
     splits.slice().forEach(unsplit);
     clipped.forEach(function (b) { b.el.__moClip = null; });
     progs.forEach(function (p) { p.el[p.key] = null; css(p.el, p.v, ''); });
     bands.forEach(function (el) { el.__moBand.copies.forEach(function (c) { c.remove(); }); el.__moBand = null; css(el, '--mo-mq', ''); });
     counts.forEach(function (el) { el.__moCount.nodes.forEach(function (x) { x[0].nodeValue = x[1]; }); el.__moCount = null; });
-    hovers.concat(mags).forEach(function (h) {
-      if (h.enter) { h.el.removeEventListener('pointerenter', h.enter); h.el.removeEventListener('pointerleave', h.leave); }
-      ['--mx', '--my', '--rx', '--ry', '--tx', '--ty'].forEach(function (k) { css(h.el, k, ''); });
-      h.el.__moHover = h.el.__moMag = null;
-    });
-    io = cursor = null; clipped = []; progs = []; bands = []; counts = []; running = []; hovers = []; mags = []; P.seen = false; rate = 1;
+    io = null; clipped = []; progs = []; bands = []; counts = []; running = []; rate = 1;
     boxes = boxes.filter(function (b) { return !b.fx; });
   }
 
@@ -538,6 +595,7 @@
   };
 
   // ---- start
+  autoOn();
   core();
   retier();
   if (hero) {
@@ -558,12 +616,14 @@
     if (doc.readyState === 'complete') idle(); else win.addEventListener('load', idle);
   }
   win.addEventListener('scroll', wake, { passive: true });
-  ['resize', 'load', 'pageshow'].forEach(function (type) { win.addEventListener(type, measure); });
+  ['resize', 'load', 'pageshow'].forEach(function (type) { win.addEventListener(type, capabilities); });
   if (doc.fonts) { doc.fonts.ready.then(function () { measure(); resplit(); }); doc.fonts.addEventListener('loadingdone', resplit); }
   if (win.ResizeObserver) {
     var ro = new ResizeObserver(function () { measure(); });
     ro.observe(doc.body);
     if (doc.getElementById('header')) ro.observe(doc.getElementById('header'));
   }
+  if (fineQ.addEventListener) fineQ.addEventListener('change', capabilities); else fineQ.addListener(capabilities);
+  if (nav.connection && nav.connection.addEventListener) nav.connection.addEventListener('change', retier);
   if (reduceQ.addEventListener) reduceQ.addEventListener('change', retier); else reduceQ.addListener(retier);
 })();
