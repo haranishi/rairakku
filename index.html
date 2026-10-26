@@ -166,8 +166,10 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
       </div>
     </div>
   </section>
-  <!-- 夜明けの帯（夜→紙色）。途中の中間色の上ではコントラストが崩れるので、文字は置かない。 -->
-  <div class="dawn" aria-hidden="true"></div>
+  <!-- 夜明けの帯（夜→紙色）。合言葉の1語は、帯の上側の暗い所（上から約45%まで）にだけ置く。中間色の上には、コントラストの都合で文字を置かない。 -->
+  <div class="dawn">
+    <p class="dawn__word reveal bx"><span class="dawn__label">合言葉</span><strong>届ける。</strong></p>
+  </div>
 
   <!-- ============ Works ============ -->
   <section class="section" id="works" aria-labelledby="works-title">

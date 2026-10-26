@@ -1009,9 +1009,17 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 [data-scene="dawn"] .hero__meta, [data-scene="dawn"] .hero__meta div { border-color: rgba(250,248,244,.14); }
 [data-scene="dawn"] .hero__meta div { color: rgba(250,248,244,.7); }
 [data-scene="dawn"] .hero__meta strong { color: var(--gold-l); }
-[data-scene="dawn"] .dawn { display: block; height: clamp(250px, 24vw, 280px);
-  /* 終わりは透明（紙色の透明）。下のWorksは地の紙色とbodyの淡い光をそのまま見せるので、固定の色で止めると光の分だけ段差が出る。 */
-  background: linear-gradient(180deg, var(--scene-night-2) 0%, var(--scene-dusk) 38%, #b79fcb 66%, var(--lilac-soft) 86%, rgba(250,248,244,0) 100%); }
+/* 夜明けの帯。合言葉（届ける。）は、帯の上側の暗い所（上から約45%まで）にだけ置く。中間色の上に文字を置くと、コントラストが崩れるため。
+   終わりは透明（紙色の透明）。下のWorksは地の紙色とbodyの淡い光をそのまま見せるので、固定の色で止めると光の分だけ段差が出る。 */
+[data-scene="dawn"] .dawn { display: block; position: relative; height: clamp(320px, 30vw, 400px);
+  background: linear-gradient(180deg, var(--scene-night-2) 0%, var(--scene-dusk) 52%, #b79fcb 76%, var(--lilac-soft) 90%, rgba(250,248,244,0) 100%); }
+.dawn__word { position: absolute; inset: clamp(20px, 3.4vw, 40px) 0 auto; margin: 0; text-align: center; color: var(--paper); }
+.dawn__label { display: flex; align-items: center; justify-content: center; gap: .9em; margin-bottom: .7rem;
+  font-family: var(--f-jp); font-size: .8rem; font-weight: 500; letter-spacing: .5em; color: var(--gold-l); }
+.dawn__label::before, .dawn__label::after { content: ""; width: 34px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-l)); }
+.dawn__label::after { background: linear-gradient(90deg, var(--gold-l), transparent); }
+.dawn__word strong { display: block; font-family: var(--f-serif-jp); font-weight: 600; font-size: clamp(2.8rem, 8vw, 4.8rem); line-height: 1.15; letter-spacing: .08em;
+  font-feature-settings: "palt"; white-space: nowrap; text-shadow: 0 0 36px rgba(173,143,198,.38); }
 /* ヘッダー: 暗い上。is-on-dark は app.js が付け外しする（index.html の初期値は付いた状態）。
    印は index.html だけ白抜き版（透過）。暗い上でも明るい上でも同じ絵で、透過版のような白板が出ない。 */
 [data-scene="dawn"] .is-on-dark .wordmark { color: var(--gold-l); }
