@@ -50,11 +50,11 @@ const scrollTo = (page, y) => page.evaluate(top => { document.documentElement.st
 const topOf = (page, sel) => page.evaluate(s => document.querySelector(s).getBoundingClientRect().top + scrollY, sel);
 
 // ================================================================ 実寸
-// 上限は段階ごと（T1 の指摘で motion.js は 28KB に、motion.css は T2b の段階で 20KB に。最終は REQ の 30KB）。
-test('実寸: motion.js ≤ 28,672B・motion.css ≤ 20,480B（無圧縮）', ({ browserName }) => {
+// T3: 改定した REQ の無圧縮の上限。転送量は圧縮後で別に測る。
+test('実寸: motion.js ≤ 36,864B・motion.css ≤ 30,720B（無圧縮）', ({ browserName }) => {
   chromiumOnly(browserName, 'ファイルの大きさはブラウザに依らない');
-  expect(statSync(path.join(root, 'motion.js')).size).toBeLessThanOrEqual(28672);
-  expect(statSync(path.join(root, 'motion.css')).size).toBeLessThanOrEqual(20480);
+  expect(statSync(path.join(root, 'motion.js')).size).toBeLessThanOrEqual(36864);
+  expect(statSync(path.join(root, 'motion.css')).size).toBeLessThanOrEqual(30720);
 });
 
 // ================================================================ 段階（R1）

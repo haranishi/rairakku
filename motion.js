@@ -105,6 +105,14 @@
     var links = rail ? [].slice.call(rail.querySelectorAll('a[href^="#"]')) : [], hB = hero && box(hero), dB = $('.dawn') && box($('.dawn'));
     var headB = header && box(header), ctaB = $('.hero__cta') && box($('.hero__cta')), cB = $('#contact') && box($('#contact'));
     var chB = links.map(function (a) { var el = doc.getElementById(a.getAttribute('href').slice(1)); return el && box(el); });
+    // The form creates/replaces its start button later; leave contact.js and the form layout alone.
+    var wizard = $('#contact-wizard');
+    if (wizard && win.MutationObserver) new MutationObserver(function () {
+      var start = wizard.querySelector('#wizard-start');
+      if (!start || start.hasAttribute('data-mo-magnet')) return;
+      start.setAttribute('data-mo-magnet', '');
+      if (full && fineQ.matches) { pointerOn(); measure(); }
+    }).observe(wizard, { childList: true, subtree: true });
     if (hero && menu && win.MutationObserver) new MutationObserver(wake).observe(menu, { attributes: true, attributeFilter: ['class'] });
     task(W, function (s) {
       var y = s.y, i, cur = -1, hh = hB ? hB.h || 1 : 1;
@@ -299,6 +307,11 @@
   }
   function pointerOn() {
     if (!listening) listen(true);
+    mags = mags.filter(function (m) {
+      if (m.el.isConnected) return true;
+      boxes = boxes.filter(function (b) { return b !== m.b; });
+      return false;
+    });
     each('[data-mo-spot],[data-mo-tilt]', function (el) {
       if (el.__moHover) return;
       var h = el.__moHover = { el: el, spot: 'moSpot' in el.dataset, tilt: 'moTilt' in el.dataset && { el: el, x: 0, y: 0 } };

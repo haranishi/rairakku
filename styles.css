@@ -434,18 +434,31 @@ img { height: auto; }
 .form-note { font-size: .78rem; color: var(--ink-3); margin-top: 6px; }
 
 /* ---------- Footer ---------- */
-.site-footer { background: var(--paper-3); border-top: 1px solid var(--line); padding-block: clamp(48px, 7vw, 84px) 30px; position: relative; }
+.site-footer { background: #0b0812; color: #faf8f4; border-top: 0; padding-block: clamp(48px, 7vw, 84px) 30px; position: relative; isolation: isolate; }
+.site-footer::before { content: ""; position: absolute; inset: -36px 0 auto; height: 36px; background: linear-gradient(transparent, #0b0812); pointer-events: none; }
+.site-footer > .container { position: relative; z-index: 1; }
+.footer-bloom { position: absolute; inset: 0; overflow: hidden; text-align: center; font: clamp(100px, 22vw, 300px)/1 var(--f-serif-en); color: rgba(173,143,198,.09); pointer-events: none; user-select: none; }
 .footer-top { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: clamp(28px, 5vw, 60px); }
 .footer-brand .wordmark { font-size: 1.7rem; }
-.footer-brand p { color: var(--ink-3); font-size: .88rem; margin-top: 14px; max-width: 34ch; }
-.footer-brand .tagline { font-family: var(--f-caps); letter-spacing: .22em; font-size: .68rem; color: var(--gold-ink); text-transform: uppercase; margin-top: 18px; }
-.footer-col h4 { font-family: var(--f-caps); font-size: .72rem; letter-spacing: .2em; color: var(--lilac-d); text-transform: uppercase; margin-bottom: 16px; }
-.footer-col a { display: block; color: var(--ink-2); font-size: .9rem; padding: 5px 0; transition: color .3s; }
-.footer-col a:hover { color: var(--gold-ink); }
+.footer-brand p { color: #ccc3d4; font-size: .88rem; margin-top: 14px; max-width: 34ch; }
+.footer-brand .tagline { font-family: var(--f-caps); letter-spacing: .22em; font-size: .68rem; color: var(--gold-l); text-transform: uppercase; margin-top: 18px; }
+.footer-col h4 { font-family: var(--f-caps); font-size: .72rem; letter-spacing: .2em; color: #cbb4df; text-transform: uppercase; margin-bottom: 16px; }
+.footer-col a { display: block; color: #e1d9e8; font-size: .9rem; padding: 5px 0; }
+.footer-col a:hover { color: var(--gold-l); }
 .footer-bottom { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
-  margin-top: clamp(36px, 5vw, 56px); padding-top: 24px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: .8rem; }
+  margin-top: clamp(36px, 5vw, 56px); padding-top: 24px; border-top: 1px solid rgba(222,196,143,.2); color: #ccc3d4; font-size: .8rem; }
 .footer-bottom .links { display: flex; gap: 18px; }
-.footer-bottom a:hover { color: var(--ink); }
+.footer-bottom a:hover, .site-footer .mo-toggle:hover { color: var(--gold-l); }
+.site-footer .wordmark { color: var(--gold-l); }
+
+/* 章の装飾は静止時も同じ寸法。 */
+.chapter-band { display: flex; align-items: center; height: 120px; overflow: hidden; background: var(--paper); color: var(--gold-ink); }
+.chapter-band .mo-marquee__track { display: flex; flex: none; align-items: center; gap: .7em; padding-right: .7em; white-space: nowrap;
+  font: clamp(40px, 6vw, 80px)/1.2 var(--f-serif-jp); -webkit-text-stroke: 1px currentColor; -webkit-text-fill-color: transparent; }
+#pricing .price-card.is-featured::before { content: none; }
+.price-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); overflow: hidden; background: linear-gradient(135deg, var(--gold-l), var(--gold)); color: #2b2412;
+  font-size: .72rem; font-weight: 700; letter-spacing: .1em; padding: 5px 16px; border-radius: 999px; }
+.price-badge i { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.75), transparent 80%); opacity: 0; }
 
 /* ---------- Floating CTA (mobile) ---------- */
 .floating-cta { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 90;

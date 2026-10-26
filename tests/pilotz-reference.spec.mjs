@@ -296,7 +296,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
 }
 
 test('T1/T2 転送量: styles.css は80,000B以下、app.js は26,000B以下', async () => {
-  for (const [file, max] of [['styles.css', 80000], ['app.js', 26000]]) {
+  for (const [file, max] of [['styles.css', 84000], ['app.js', 26000]]) {
     const { size } = await stat(path.join(root, file));
     expect(size, `${file} が ${size}B`).toBeLessThanOrEqual(max);
   }

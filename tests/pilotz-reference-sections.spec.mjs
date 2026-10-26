@@ -96,7 +96,15 @@ for (const width of [1200, 1440]) {
       await scrollToY(page, await cards.nth(i).evaluate(el => Math.round(el.getBoundingClientRect().top + scrollY - 120)));
       await expect(page.locator('.rail')).toHaveClass(/is-visible/);
       const g = await cards.nth(i).evaluate((card) => {
-        const right = Math.max(...[card, ...card.querySelectorAll('*')].map(el => el.getBoundingClientRect().right));
+        // 視差で拡大した画像・動画は、枠（overflow: hidden）に切られて見えない。枠の右端より外は、見える範囲に数えない。
+        const visibleRight = (el) => {
+          let r = el.getBoundingClientRect().right;
+          for (let p = el.parentElement; p && p !== card.parentElement; p = p.parentElement) {
+            if (/hidden|clip/.test(getComputedStyle(p).overflowX)) r = Math.min(r, p.getBoundingClientRect().right);
+          }
+          return r;
+        };
+        const right = Math.max(...[card, ...card.querySelectorAll('*')].map(visibleRight));
         return { right, rail: document.querySelector('.rail').getBoundingClientRect().left, vw: innerWidth, scrollWidth: document.documentElement.scrollWidth };
       });
       expect(g.right, `${i + 1}件目の右端 ${Math.round(g.right)}px が目印の左端 ${Math.round(g.rail)}px に重なる`).toBeLessThan(g.rail);
@@ -290,10 +298,19 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       await scrollToY(page, y);
       const g = await page.evaluate(() => {
         let worst = null;
+        // 視差で拡大した画像・動画は、枠（overflow: hidden）に切られて見えない。枠の内側に切った範囲だけを、はみ出しとして数える。
+        const visible = (el, b) => {
+          let l = b.left, r = b.right;
+          for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+            if (/hidden|clip/.test(getComputedStyle(p).overflowX)) { const q = p.getBoundingClientRect(); l = Math.max(l, q.left); r = Math.min(r, q.right); }
+          }
+          return [l, r];
+        };
         for (const el of document.querySelectorAll('#works *, #process *, #about *')) {
           const b = el.getBoundingClientRect();
           if (!b.width && !b.height) continue;
-          const over = Math.max(b.right - innerWidth, -b.left);
+          const [vl, vr] = visible(el, b);
+          const over = Math.max(vr - innerWidth, -vl);
           if (over > 1 && (!worst || over > worst.over)) worst = { over: Math.round(over), el: `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}` };
         }
         return { scrollWidth: document.documentElement.scrollWidth, vw: innerWidth, worst };

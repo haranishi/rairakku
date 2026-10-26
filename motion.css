@@ -157,3 +157,36 @@ html.mo:not(.mo-lite) .mo-g i { translate: calc((var(--i) - (var(--n) - 1) / 2) 
 /* 止めたときは、ほかの続く動き（滑らかなスクロール・ヒーローの光の呼吸）も止める。OS の設定のときは styles.css が止める。 */
 html[data-mo="reduced"] { scroll-behavior: auto; }
 html[data-mo="reduced"] .hero__glow::before { animation: none; }
+
+/* ---------- 章（T3） ---------- */
+html.mo :is(#works, #services, #why, #pricing, #about, #contact) [data-mo-reveal] { transition-duration: var(--mo-t-reveal); }
+html.mo :is(#services, #why, #pricing, #about) [data-mo-delay] { transition-delay: calc(var(--mo-order, 0) * 70ms); }
+html.mo [data-mo-delay="1"] { --mo-order: 1; }
+html.mo [data-mo-delay="2"] { --mo-order: 2; }
+html.mo [data-mo-delay="3"] { --mo-order: 3; }
+html.mo [data-mo-delay="4"] { --mo-order: 4; }
+html.mo [data-mo-delay="5"] { --mo-order: 5; }
+html.mo [data-mo-delay="6"] { --mo-order: 6; }
+html.mo :is(#works, #services, #why, #pricing, #about, #contact) [data-mo-split="phrases"] .mo-w:not(:has(> br)) { clip-path: inset(-.5em -.3em 0); }
+html.mo :is(#works, #services, #why, #pricing, #about, #contact) [data-mo-split="phrases"] .mo-u { transition-delay: min(calc(var(--i, 0) * 70ms), 490ms); }
+html.mo .eyebrow[data-mo-reveal]::before, html.mo .eyebrow[data-mo-reveal]::after { transform: scaleX(0); transform-origin: center; transition: transform var(--mo-t-reveal) var(--mo-out); }
+html.mo .eyebrow[data-mo-reveal].mo-in::before, html.mo .eyebrow[data-mo-reveal].mo-in::after { transform: scaleX(1); }
+html.mo:not(.mo-lite) #works .work-card__media > :is(img, video) { transform: translateY(calc((.5 - var(--v, .5)) * 24px)) scale(1.14); }
+html.mo:not(.mo-lite) #services .service-row { transform-origin: 0 50%; transform: rotate(calc((var(--mo-order, 1) - 2) * .6deg)); transition-property: opacity, translate, transform; }
+html.mo:not(.mo-lite) #services .service-row.mo-in { transform: none; }
+html.mo:not(.mo-lite) #services .svc-icon { transform: scale(.8) rotate(-12deg); transition: transform var(--mo-t-reveal) var(--mo-out); transition-delay: inherit; }
+html.mo:not(.mo-lite) #services .mo-in .svc-icon { transform: none; }
+html.mo #services .service-row__cta .arrow { transform-origin: left; transition: transform var(--mo-t-micro) var(--mo-out); }
+html.mo #services .service-row__cta:is(:hover, :focus-visible) .arrow { transform: scaleX(1.25); }
+html.mo:not(.mo-lite) #pricing .mo-in .price-badge i { animation: mo-badge .7s var(--mo-inout) .2s both; }
+@keyframes mo-badge { from { opacity: 0; transform: translateX(-100%); } 40% { opacity: 1; } to { opacity: 0; transform: translateX(100%); } }
+html.mo .footer-bloom[data-mo-reveal] { transition-duration: 1.4s; }
+html.mo .footer-bloom[data-mo-reveal].mo-in { opacity: 1; }
+html.mo:not(.mo-lite) .footer-bloom[data-mo-reveal]:not(.mo-in) { transform: scale(.94); }
+html.mo:not(.mo-lite) .footer-bloom[data-mo-reveal] { transition-property: opacity, transform; }
+html.mo .footer-bloom[data-mo-reveal].mo-in { transform: none; }
+html.mo-lite [data-mo-spot]::before { display: none; }
+@media (hover: none), (pointer: coarse) {
+  html.mo [data-mo-spot]::before { display: none; }
+  html.mo [data-mo-tilt] { transform: none; }
+}
