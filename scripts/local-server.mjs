@@ -6,6 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
+import { brotliCompressSync, constants as zlibConstants } from 'node:zlib';
+
+const brotliCache = new Map();
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const data = createRequire(import.meta.url)('../contact-data.js');
@@ -112,6 +115,18 @@ const server = http.createServer(async (req, res) => {
       start = Number(match[1]); end = match[2] ? Math.min(Number(match[2]), end) : end;
       if (start > end || start >= info.size) { res.writeHead(416, { 'Content-Range': `bytes */${info.size}` }); return res.end(); }
       code = 206; res.setHeader('Content-Range', `bytes ${start}-${end}/${info.size}`);
+    }
+    // 本番（Cloudflare Pages）は文字のファイルを brotli で配る。手元の測定（LCP・転送量）を本番に近づけるため、同じにする。
+    const type = types[path.extname(relative)] || '';
+    if (code === 200 && /^(text\/|application\/json|image\/svg\+xml)/.test(type) && /\bbr\b/.test(req.headers['accept-encoding'] || '')) {
+      const key = `${target}:${info.mtimeMs}`;
+      let packed = brotliCache.get(key);
+      if (!packed) { packed = brotliCompressSync(await readFile(target), { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 } }); brotliCache.set(key, packed); }
+      res.setHeader('Content-Encoding', 'br');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', packed.length);
+      res.writeHead(200);
+      return req.method === 'HEAD' ? res.end() : res.end(packed);
     }
     res.setHeader('Content-Length', Math.max(0, end - start + 1));
     res.writeHead(code);
