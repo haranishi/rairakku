@@ -191,7 +191,7 @@ ul { list-style: none; }
   transition: background .4s var(--ease), box-shadow .4s var(--ease), padding .4s var(--ease);
 }
 .site-header.is-scrolled {
-  background: rgba(250,248,244,.94); backdrop-filter: blur(14px) saturate(1.2);
+  background: rgba(250,248,244,.98); backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 1px 0 var(--line-soft), 0 8px 30px rgba(60,45,20,.06);
   padding-block: 12px;
 }
@@ -205,11 +205,11 @@ img { height: auto; }
 .brand .wordmark { font-size: 1.5rem; }
 .brand small { display: block; font-family: var(--f-jp); font-style: normal; font-weight: 500;
   font-size: .56rem; letter-spacing: .42em; color: var(--lilac-d); margin-top: -2px; }
-.nav { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 34px); }
+.nav { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 32px); }
 .nav a { font-size: .9rem; font-weight: 500; color: var(--ink-2); position: relative; padding: 4px 0; transition: color .3s; }
 .nav a::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 0; height: 1px; background: var(--gold); transition: width .35s var(--ease); }
 .nav a:hover { color: var(--ink); } .nav a:hover::after { width: 100%; }
-.header-cta { margin-left: clamp(18px, 2.4vw, 34px); }
+.header-cta { margin-left: clamp(24px, 4vw, 48px); }
 .hamburger { display: none; width: 44px; height: 44px; flex-direction: column; gap: 5px; align-items: center; justify-content: center; }
 .hamburger span { width: 24px; height: 1.6px; background: var(--ink); transition: .35s var(--ease); }
 .hamburger.is-open span:nth-child(1) { transform: translateY(6.6px) rotate(45deg); }
@@ -1021,7 +1021,7 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 [data-scene="dawn"] .is-on-dark .header-cta { background: var(--paper); color: var(--ink); }
 [data-scene="dawn"] .is-on-dark .header-cta:hover { background: var(--gold-l); }
 [data-scene="dawn"] .is-on-dark .hamburger span { background: var(--paper); }
-[data-scene="dawn"] .site-header.is-on-dark.is-scrolled { background: rgba(11,8,18,.9); box-shadow: 0 1px 0 rgba(250,248,244,.06); }
+[data-scene="dawn"] .site-header.is-on-dark.is-scrolled { background: rgba(11,8,18,.94); box-shadow: 0 1px 0 rgba(250,248,244,.06); }
 /* エンブレムは紙基調でも白抜き版のまま（紙の上でも透過版と同じ絵に見え、差し替えると55KBの取得が増えるだけ）。 */
 
 /* ---------- 章の目印（右端・1200px以上。Worksの章に入ってから出す）----------
@@ -1196,10 +1196,6 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 /* スマホの読みやすさと押しやすさ: ここまで */
 
 /* ---------- 修正ラウンド2: 導線・料金・事業概要 ---------- */
-.nav__pricing { display: none; }
-@media (min-width: 1100px) {
-  .nav__pricing { display: inline; }
-}
 .price-card .amount { white-space: nowrap; }
 .pricing-note__seg { display: inline-block; }
 .pricing-note i { font-style: normal; margin-inline: .9em; }
@@ -1229,3 +1225,28 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 [data-scene] main :is(.lead, h2, h3) { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 [data-scene] .footer-brand .tagline { text-wrap: balance; }
 [data-scene] main .hero__desc { text-wrap: balance; }
+
+/* ---------- 修正ラウンド3 ---------- */
+@media (min-width: 761px) and (max-width: 1099px) {
+  .nav__contact { display: none; }
+}
+@media (max-width: 980px) {
+  [data-scene] .contact-aside, [data-scene] .contact-wizard { max-width: 640px; margin-inline: 0; }
+  [data-scene] .price-card { max-width: none; }
+}
+[data-scene] .pricing-details { max-width: none; }
+@media (min-width: 981px) {
+  [data-scene] .service-row { grid-template-columns: 56px minmax(0, 56ch) auto; justify-content: start; }
+}
+[data-scene] .rail__no { font-size: .78rem; color: var(--ink-2); }
+[data-scene] .rail .is-current .rail__no { color: var(--lilac-d); }
+[data-scene] .service-row p { color: var(--ink-2); }
+[data-scene] .contact-hint > p, [data-scene] p.contact-hint { font-weight: 400; }
+[data-scene] .display { font-feature-settings: "palt"; }
+/* flexの匿名テキスト項目がwbrごとに分かれないよう、リストを通常の文の流れに戻す。 */
+[data-scene] .price-card li.bx { display: block; }
+[data-scene] .price-card li.bx::before { margin-right: 10px; }
+.nb { white-space: nowrap; } /* 「・」を含む保護語（ドメイン・サーバー など）の箱。keep-all でも「・」の後ろは折れるため */
+/* 文節の切れ目（<wbr>）だけで折る。切れ目より長い塊だけは、はみ出さないよう途中で折れる。
+   #works・#process のID付きの規則（word-break: auto-phrase）より詳細度が低くて負けるので、!important で確実に勝たせる。 */
+[data-scene] main .bx, [data-scene] .site-footer .bx { word-break: keep-all !important; overflow-wrap: anywhere; line-break: strict; }

@@ -70,17 +70,18 @@ for (const [width, height] of [[390, 844], [320, 568]]) {
   });
 }
 
-for (const width of [1099, 1100, 1440]) {
+for (const width of [761, 768, 1099, 1100, 1440]) {
   test(`R2 ヘッダー: ${width}pxのPricing表示と相談ボタンの間隔`, async ({ page }) => {
     await openHome(page, width, 900);
     const display = await page.locator('.nav__pricing').evaluate(el => getComputedStyle(el).display);
-    if (width < 1100) expect(display).toBe('none');
-    else expect(display).not.toBe('none'); // flex項目はinline指定も計算値ではblockになる。
+    expect(display).not.toBe('none'); // flex項目はinline指定も計算値ではblockになる。
     await expect(page.locator('.nav a', { hasText: /^Why Lilac$/ })).toBeVisible();
-    if (width >= 1100) await expect(page.locator('.nav__pricing')).toBeVisible();
+    await expect(page.locator('.nav__pricing')).toBeVisible();
+    if (width < 1100) await expect(page.locator('.nav__contact')).toBeHidden();
+    else await expect(page.locator('.nav__contact')).toBeVisible();
     const gap = await page.evaluate(() => ({
       nav: parseFloat(getComputedStyle(document.querySelector('.nav')).columnGap),
-      cta: document.querySelector('.header-cta').getBoundingClientRect().left - document.querySelector('.nav a:last-child').getBoundingClientRect().right,
+      cta: document.querySelector('.header-cta').getBoundingClientRect().left - [...document.querySelectorAll('.nav a')].filter(a => a.getClientRects().length).at(-1).getBoundingClientRect().right,
     }));
     expect(gap.cta + .1).toBeGreaterThanOrEqual(gap.nav);
   });
@@ -141,7 +142,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
   });
 
   test(`R2 孤立行: ${width}pxで本文・見出し・フッターの最終行が4文字未満にならない`, async ({ page, browserName }) => {
-    test.skip(browserName !== 'chromium', 'auto-phraseとprettyはChromiumで検査');
+    test.skip(browserName !== 'chromium', '文節とprettyはChromiumで検査');
     await openHome(page, width, height, { still: true });
     const items = await lineTexts(page, 'main p:not(.wizard-note), main li, main dd, main h2, main h3, footer p, footer a');
     expect(items.length).toBeGreaterThan(50);

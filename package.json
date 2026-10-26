@@ -11,7 +11,9 @@
     "build": "bash scripts/build-dist.sh",
     "build:functions": "CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV=false WRANGLER_SEND_METRICS=false wrangler pages functions build --outfile .local/pages-worker.mjs",
     "preview": "npm run build && wrangler pages dev --port 8788",
-    "deploy": "npm run build && wrangler pages deploy --branch main --commit-dirty=true"
+    "deploy": "npm run build && wrangler pages deploy --branch main --commit-dirty=true",
+    "phrase": "node scripts/phrase-wrap.mjs",
+    "phrase:check": "node scripts/phrase-wrap.mjs --check"
   },
   "repository": {
     "type": "git",
