@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-scene="dawn">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,8 +28,10 @@ html:has(#loader){background:#0b0812}
 html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation:loader-reveal .01s linear 4.6s forwards}
 @keyframes loader-reveal{to{visibility:visible}}
 </style>
-<link rel="stylesheet" href="styles.css?v=16" />
+<link rel="stylesheet" href="styles.css?v=17" />
 <link rel="stylesheet" href="contact.css?v=3" />
+<!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
+<noscript><style>.site-header{position:absolute}</style></noscript>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -107,9 +109,9 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 </svg>
 
 <!-- ============ Header ============ -->
-<header class="site-header" id="header">
+<header class="site-header is-on-dark" id="header">
   <a class="brand" href="index.html" aria-label="Lilac ホーム">
-    <img src="assets/emblem-trans.webp" alt="" width="330" height="330" fetchpriority="low" />
+    <img src="assets/loader/emblem-dark.webp" alt="" width="330" height="330" />
     <span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span>
   </a>
   <nav class="nav" aria-label="メインナビゲーション">
@@ -133,27 +135,37 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 </div>
 
 <main>
-  <!-- ============ Hero ============ -->
+  <!-- ============ Hero（夜明け：ヒーローだけ黒×金。エンブレム→h1→補足→ボタンの中央寄せ）============ -->
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__glow"></div>
-    <img class="hero__emblem" src="assets/emblem-trans.webp" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" width="330" height="330" fetchpriority="low" />
+    <div class="hero__mark">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <img class="hero__emblem" src="assets/loader/emblem-dark.webp" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" width="330" height="330" fetchpriority="high" />
+    </div>
     <div class="container hero__inner">
-      <p class="eyebrow">Web Design Studio &middot; Akita</p>
+      <p class="eyebrow eyebrow--center">Web Design Studio &middot; Akita</p>
       <h1 id="hero-title">届くWebを、<span class="accent">作品</span>で語る。<span class="en">Bloom your connection.</span></h1>
       <p class="hero__sub">企画から実装・運用まで、一人で完結する。</p>
-      <p class="hero__desc">秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリから、業務システム・自動化まで。AIを使い倒し、制作会社並みの幅を個人の距離と価格で。</p>
       <div class="hero__cta">
         <a class="btn btn--primary" href="#contact">無料で相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
         <a class="btn btn--ghost" href="works.html">制作事例を見る</a>
       </div>
-      <div class="hero__meta">
+    </div>
+    <span class="hero__scroll" aria-hidden="true">SCROLL</span>
+  </section>
+
+  <!-- ============ Intro（導入帯：旧ヒーローの説明と数字。文言は変えていない）============ -->
+  <section class="intro" aria-label="Lilacについて">
+    <div class="container">
+      <p class="hero__desc reveal"><span>秋田・由利本荘のWeb制作 Lilac（ライラック）。</span><span>Webサイト・LP・Webアプリから、業務システム・自動化まで。</span><span>AIを使い倒し、制作会社並みの幅を個人の距離と価格で。</span></p>
+      <div class="hero__meta reveal" data-d="1">
         <div><strong>AKITA</strong>拠点 — 秋田・由利本荘</div>
         <div><strong>EST. 2026</strong>個人事業 / 一気通貫</div>
         <div><strong>4 areas</strong>サイト・LP・アプリ・自動化</div>
       </div>
     </div>
-    <span class="hero__scroll">SCROLL</span>
   </section>
+  <!-- 夜明けの帯（夜→紙色）。途中の中間色の上ではコントラストが崩れるので、文字は置かない。 -->
+  <div class="dawn" aria-hidden="true"></div>
 
   <!-- ============ Works ============ -->
   <section class="section" id="works" aria-labelledby="works-title">
@@ -391,6 +403,18 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   </section>
 </main>
 
+<!-- ============ 章の目印（1200px以上・右端）。ヘッダーのナビと行き先が重なるので、支援技術には出さない ============ -->
+<nav class="rail" aria-hidden="true">
+  <svg class="rail__bloom" viewBox="0 0 640 640" fill="none"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg>
+  <a href="#works" tabindex="-1"><span class="rail__no">01</span><span class="rail__label">WORKS</span></a>
+  <a href="#services" tabindex="-1"><span class="rail__no">02</span><span class="rail__label">SERVICES</span></a>
+  <a href="#why" tabindex="-1"><span class="rail__no">03</span><span class="rail__label">WHY</span></a>
+  <a href="#pricing" tabindex="-1"><span class="rail__no">04</span><span class="rail__label">PRICING</span></a>
+  <a href="#process" tabindex="-1"><span class="rail__no">05</span><span class="rail__label">PROCESS</span></a>
+  <a href="#about" tabindex="-1"><span class="rail__no">06</span><span class="rail__label">ABOUT</span></a>
+  <a href="#contact" tabindex="-1"><span class="rail__no">07</span><span class="rail__label">CONTACT</span></a>
+</nav>
+
 <!-- ============ Footer ============ -->
 <footer class="site-footer">
   <div class="container">
@@ -422,7 +446,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <a class="btn btn--primary btn--sm" href="#contact">無料で相談する</a>
 </div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script src="contact-data.js?v=2"></script>
 <script src="contact.js?v=2"></script>
 </body>

@@ -362,3 +362,68 @@
     }
   });
 })();
+
+/* Home scene (REQ-pilotz-reference-2026-10): hero progress (--hero-p), the header over the dark top,
+   and the chapter rail. Only the home page has .hero; every other page leaves at once.
+   One rAF per frame: read everything first, then write only what changed. */
+(function () {
+  'use strict';
+
+  var hero = document.querySelector('.hero');
+  if (!hero) return;
+  var root = document.documentElement;
+  var header = document.getElementById('header');
+  var menu = document.getElementById('menu');
+  var dawn = document.querySelector('.dawn');
+  var rail = document.querySelector('.rail');
+  var links = rail ? Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]')) : [];
+  var chapters = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var last = {};
+  var frame = 0;
+
+  function put(key, value, write) {
+    if (last[key] === value) return;
+    last[key] = value;
+    write(value);
+  }
+  function clamp01(n) { return n < 0 ? 0 : (n > 1 ? 1 : n); }
+
+  function update() {
+    frame = 0;
+    var y = window.pageYOffset || root.scrollTop || 0;
+    var vh = window.innerHeight;
+    var heroHeight = hero.offsetHeight || 1;
+    var headerHeight = header ? header.offsetHeight : 0;
+    // The dark top ends halfway down the dawn band (night -> paper).
+    var darkEnd = dawn && dawn.offsetHeight ? dawn.offsetTop + dawn.offsetHeight * 0.5 : heroHeight;
+    // The menu overlay is paper: while it is open the header must look as it does on paper.
+    var menuOpen = !!(menu && menu.classList.contains('is-open'));
+    var still = !!(motion && motion.matches);
+    var current = -1;
+    for (var i = 0; i < chapters.length; i++) {
+      if (chapters[i] && chapters[i].getBoundingClientRect().top < vh * 0.4) current = i;
+    }
+    var range = root.scrollHeight - vh;
+
+    put('p', still ? '' : clamp01(y / heroHeight).toFixed(3), function (v) {
+      if (v) hero.style.setProperty('--hero-p', v); else hero.style.removeProperty('--hero-p');
+    });
+    if (header) put('dark', !menuOpen && y + headerHeight < darkEnd, function (v) { header.classList.toggle('is-on-dark', v); });
+    if (!rail) return;
+    // Shown once the first chapter has begun: over the intro there is no chapter yet, and its label slot would stand empty.
+    put('visible', y > heroHeight * 0.6 && current >= 0, function (v) { rail.classList.toggle('is-visible', v); });
+    put('current', current, function (v) { links.forEach(function (a, n) { a.classList.toggle('is-current', n === v); }); });
+    put('bloom', (range > 0 ? clamp01(y / range) : 0).toFixed(3), function (v) { rail.style.setProperty('--bloom', v); });
+  }
+
+  function queue() { if (!frame) frame = window.requestAnimationFrame(update); }
+  window.addEventListener('scroll', queue, { passive: true });
+  window.addEventListener('resize', queue);
+  window.addEventListener('load', queue);
+  window.addEventListener('pageshow', queue);
+  if (motion && motion.addEventListener) motion.addEventListener('change', queue);
+  // Follow the menu opening and closing too (the menu code above is unchanged; the class is the signal).
+  if (menu && window.MutationObserver) new MutationObserver(queue).observe(menu, { attributes: true, attributeFilter: ['class'] });
+  update();
+})();

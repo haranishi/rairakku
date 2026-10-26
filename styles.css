@@ -24,6 +24,11 @@
   --lilac-d:    #7d4f8e;   /* deep lilac (text/icons/links) */
   --lilac-soft: #efe7f4;   /* lilac wash (chips/cards) */
 
+  /* scene: 夜明け（ホームのヒーローと導入帯だけ。night はローディングの幕と同じ色） */
+  --scene-night:   #0b0812;
+  --scene-night-2: #16111f;
+  --scene-dusk:    #3a2c55;
+
   /* lines / surfaces */
   --line:       rgba(22,24,26,.10);
   --line-soft:  rgba(22,24,26,.06);
@@ -223,34 +228,46 @@ img { height: auto; }
 .menu-overlay a span { font-family: var(--f-caps); font-size: .8rem; color: var(--gold-ink); letter-spacing: .2em; }
 .menu-foot { margin-top: 30px; color: var(--ink-3); font-size: .85rem; }
 
-/* ---------- Hero ---------- */
-.hero { position: relative; min-height: 100svh; display: flex; align-items: center; padding-top: 120px; padding-bottom: 60px; overflow: hidden; }
-.hero__glow { position: absolute; inset: 0; pointer-events: none; z-index: 0;
-  background:
-    radial-gradient(46% 50% at 82% 22%, rgba(173,143,198,.30), transparent 60%),
-    radial-gradient(40% 44% at 92% 10%, rgba(200,169,106,.26), transparent 60%);
-  filter: blur(6px); }
-.hero__emblem { position: absolute; right: clamp(-60px, -2vw, 0px); top: 14%; width: clamp(220px, 34vw, 460px);
-  opacity: .9; z-index: 0; animation: floaty 9s ease-in-out infinite;
-  /* emblem-trans.webp（元はPNG。2026-10に軽量化したが、アルファは1画素も変えていない）は全面にアルファ50〜63の白板が焼き付いている（完全透明0.006%）。
-     multiplyで白＝背景と同化させて板を消す（1401px以上でopacity .9のとき四角い板が
-     露出していた）。drop-shadowも板の矩形に付いて四角い影になるため外した。 */
-  mix-blend-mode: multiply; }
-@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
-.hero__inner { position: relative; z-index: 1; max-width: 760px; }
-.hero h1 { font-family: var(--f-serif-jp); font-weight: 700; font-size: var(--t-hero); line-height: 1.22; letter-spacing: .005em; margin: 1.1rem 0 0; }
+/* ---------- Hero ----------
+   中央寄せの引き算（エンブレム→eyebrow→h1→補足→ボタン）。説明と数字は導入帯（.intro）へ出した。
+   ここは紙基調の見た目。夜明けの色は下の「Scene」ブロックで上書きする。
+   --hero-p（0〜1）は app.js がスクロールに合わせて入れる。動かすのは transform と opacity だけ。 */
+.hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding-block: 104px 88px; text-align: center; overflow: hidden; }
+/* 幅だけで決めると、768×1024では小さく、1366×768では大きすぎた。画面の高さでも上限をかける。 */
+.hero__mark { position: relative; width: clamp(180px, 24vw, 300px); width: clamp(180px, min(32vw, 30svh), 300px); margin-bottom: clamp(14px, 2vw, 24px); }
+.hero__glow { position: absolute; inset: -40%; z-index: 0; pointer-events: none; opacity: calc(1 - var(--hero-p, 0)); }
+.hero__glow::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(173,143,198,.30), rgba(200,169,106,.12) 55%, transparent);
+  animation: hero-breathe 10s ease-in-out infinite; }
+@keyframes hero-breathe { 0%, 100% { transform: scale(.94); opacity: .72; } 50% { transform: scale(1.04); opacity: 1; } }
+/* 素材の円は下端で切れている。切り口を闇に溶かす。 */
+.hero__emblem { position: relative; z-index: 1; width: 100%;
+  -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent);
+  transform: translateY(calc(var(--hero-p, 0) * -48px)) scale(calc(1 - var(--hero-p, 0) * .12)); }
+.hero__inner { position: relative; z-index: 1; max-width: 1100px; }
+.hero h1 { font-family: var(--f-serif-jp); font-weight: 700; font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.24; letter-spacing: .01em; margin: 1rem 0 0;
+  font-feature-settings: "palt"; text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 .hero h1 .accent { color: var(--lilac-d); white-space: nowrap; }
-/* screenshot/cap helper: collapse full-height hero so long pages flow */
-.cap .hero { min-height: auto; padding-top: 150px; padding-bottom: 90px; }
-.hero h1 .en { display: block; font-family: var(--f-serif-en); font-style: italic; font-weight: 500; color: var(--gold-ink); font-size: .42em; letter-spacing: .04em; margin-top: .5rem; }
-.hero__sub { margin-top: 1.6rem; font-size: clamp(1.02rem, 1.5vw, 1.2rem); color: var(--ink-2); font-weight: 500; }
-.hero__desc { margin-top: 1rem; color: var(--ink-3); max-width: 54ch; }
-.hero__cta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 2.4rem; }
-.hero__meta { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 2.8rem; padding-top: 1.6rem; border-top: 1px solid var(--line-soft); }
-.hero__meta div { font-size: .82rem; color: var(--ink-3); }
-.hero__meta strong { display: block; font-family: var(--f-caps); font-size: 1.45rem; color: var(--ink); letter-spacing: .02em; font-weight: 400; }
+.hero h1 .en { display: block; font-family: var(--f-serif-en); font-style: italic; font-weight: 500; color: var(--gold-ink); font-size: .42em; letter-spacing: .04em; margin-top: .6rem; }
+.hero__sub { margin-top: 1.4rem; font-size: clamp(1rem, 1.4vw, 1.14rem); color: var(--ink-2); font-weight: 500; }
+.hero__cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 2.2rem; }
 .hero__scroll { position: absolute; left: var(--gutter); bottom: 26px; z-index: 1; font-family: var(--f-caps); font-size: .68rem; letter-spacing: .3em; color: var(--gold-ink); writing-mode: vertical-rl; display: flex; align-items: center; gap: 12px; }
 .hero__scroll::after { content: ""; width: 1px; height: 46px; background: linear-gradient(var(--gold), transparent); }
+/* screenshot/cap helper: collapse full-height hero so long pages flow */
+.cap .hero { min-height: auto; padding-top: 150px; padding-bottom: 90px; }
+
+/* ---------- Intro（導入帯）・夜明けの帯 ---------- */
+.intro { padding-block: clamp(56px, 8vw, 104px); text-align: center; }
+/* 1文ずつ行を改める（文の途中の「LP・/Webアプリ」のような折れを避ける）。 */
+.hero__desc { max-width: 34em; margin-inline: auto; font-family: var(--f-serif-jp); font-size: clamp(1.02rem, 1.6vw, 1.22rem); line-height: 2.1; color: var(--ink-2);
+  text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+.hero__desc span { display: block; }
+.hero__meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px; margin: clamp(32px, 4vw, 48px) auto 0; border-top: 1px solid var(--line); }
+.hero__meta div { padding: 22px 12px 0; font-size: .82rem; color: var(--ink-3); }
+.hero__meta div + div { border-left: 1px solid var(--line); }
+.hero__meta strong { display: block; margin-bottom: 4px; font-family: var(--f-caps); font-size: 1.45rem; font-weight: 400; letter-spacing: .04em; color: var(--ink); }
+.dawn { display: none; }
 
 /* ---------- Works ---------- */
 .works-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(20px, 2.6vw, 34px); }
@@ -485,20 +502,8 @@ a.news-row:hover { background: rgba(255,255,255,.6); padding-left: 12px; }
 .js .reveal[data-d="4"] { transition-delay: .32s; }
 
 /* ---------- Responsive ---------- */
-/* Intermediate widths (iPad portrait, laptops). Between 761px and 1400px the hero
-   copy is already at its 760px max while the emblem still sits at the top-right,
-   so the two collide. Send the emblem down behind the meta row and fade it instead
-   of narrowing .hero__inner (that would break h1 into more lines).
-   上限を1100→1400にした理由（2026-08-18・実測）：
-   文字の実占有領域（Rangeの矩形）と絵の実効領域（薄い白板を除いた内側）で測ると、
-   重なりは 1101px=44px / 1150px=63px / 1200px=82px で、1210px以降は+67pxの余白に転じる。
-   ⚠️ この境界は h1 の折り返し点に乗っているだけで、10px広げると150px動く（1200→1210）。
-   つまりフォントの読み込み状況や字形が変われば境界も動くので、1240px付近に合わせるのは危険。
-   1401pxまで余裕を取って「絵を下へ逃がす」扱いを適用する。
-   1401px以上は文字と絵が70px以上離れるので、従来どおり右上に大きく出す。 */
-@media (max-width: 1400px) {
-  .hero__emblem { top: auto; bottom: 2%; right: -7%; width: clamp(230px, 27vw, 300px); opacity: .38; }
-}
+/* ヒーローのエンブレムは2026-10の中央寄せで h1 の上に置いた（流れの中）。
+   以前の「761〜1400pxは絵を下へ逃がす」調整は、もう要らないので外した。 */
 @media (max-width: 980px) {
   .about-grid, .contact-wrap { grid-template-columns: 1fr; }
   .pricing { grid-template-columns: 1fr; }
@@ -514,14 +519,26 @@ a.news-row:hover { background: rgba(255,255,255,.6); padding-left: 12px; }
   /* right:-14pxのままだと画面端6pxまで迫りガターを破る（採点🟡） */
   .about-portrait .badge { right: 8px; }
 }
+@media (max-width: 380px) {
+  /* 360px以下では両脇の罫を外し、eyebrow を1行に収める */
+  .hero .eyebrow { letter-spacing: .2em; }
+  .hero .eyebrow::before, .hero .eyebrow::after { display: none; }
+}
 @media (max-width: 760px) {
   .nav, .header-cta { display: none; }
   .hamburger { display: flex; }
   .works-grid, .pricing { grid-template-columns: 1fr; }
   .service-row { grid-template-columns: 40px 1fr; }
   .service-row__cta { grid-column: 2; justify-self: start; margin-top: 10px; }
-  .hero__emblem { opacity: .42; width: 280px; top: auto; bottom: 6%; right: clamp(-60px, -2vw, 0px); }
-  .hero { min-height: auto; padding-top: 130px; }
+  .hero { padding-block: 96px 48px; }
+  /* 320pxでも1行に収める（「一人で完結/する。」の泣き別れを作らない）。 */
+  .hero__sub { font-size: clamp(.875rem, 4.3vw, 1rem); text-wrap: balance; word-break: auto-phrase; }
+  .hero__cta { flex-direction: column; align-items: stretch; width: min(100%, 320px); margin: 2rem auto 0; }
+  .hero__cta .btn { justify-content: center; }
+  .hero__meta { grid-template-columns: 1fr; max-width: 420px; }
+  .hero__meta div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 2px; text-align: right; }
+  .hero__meta div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .hero__meta strong { margin: 0; font-size: 1.2rem; white-space: nowrap; }
   .floating-cta { display: flex; }
   .footer-top { grid-template-columns: 1fr; }
   .hero__scroll { display: none; }
@@ -968,6 +985,88 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
   .loader--bloom .loader__video { display: none; }
   .loader--bloom .loader__bloom { animation: none; }
   body.is-loaded .loader--bloom { opacity: 0; visibility: hidden; }
+}
+
+/* ============================================================
+   ホームの景色（REQ-pilotz-reference-2026-10）
+   夜明け（ヒーローと導入帯だけ黒×金）→ 夜明けの帯 → 紙色の章。章ごとに淡い光、右端に章の目印。
+   ============================================================ */
+/* ---------- Scene: dawn ----------
+   <html data-scene="dawn"> のときだけ効く。属性を paper にすると、ヒーロー・導入帯・夜明けの帯・ヘッダーが紙基調へ戻る。
+   この景色の色は、このブロックだけで決める。 */
+[data-scene="dawn"] .hero { color: var(--paper);
+  background: radial-gradient(64% 44% at 50% 30%, rgba(58,44,85,.36), transparent 72%),
+    linear-gradient(180deg, var(--scene-night) 0%, var(--scene-night) 55%, var(--scene-night-2) 100%); }
+[data-scene="dawn"] .hero .eyebrow, [data-scene="dawn"] .hero h1 .en, [data-scene="dawn"] .hero__scroll { color: var(--gold-l); }
+[data-scene="dawn"] .hero h1 .accent { color: var(--lilac); }
+[data-scene="dawn"] .hero__sub { color: rgba(250,248,244,.82); }
+[data-scene="dawn"] .hero .btn--primary { background: var(--paper); color: var(--ink); }
+[data-scene="dawn"] .hero .btn--primary:hover { background: var(--gold-l); box-shadow: 0 16px 36px rgba(222,196,143,.18); }
+[data-scene="dawn"] .hero .btn--ghost { color: var(--paper); box-shadow: inset 0 0 0 1px rgba(250,248,244,.35); }
+[data-scene="dawn"] .hero .btn--ghost:hover { color: var(--gold-l); box-shadow: inset 0 0 0 1px var(--gold-l); }
+[data-scene="dawn"] .intro { background: var(--scene-night-2); }
+[data-scene="dawn"] .hero__desc { color: rgba(250,248,244,.86); }
+[data-scene="dawn"] .hero__meta, [data-scene="dawn"] .hero__meta div { border-color: rgba(250,248,244,.14); }
+[data-scene="dawn"] .hero__meta div { color: rgba(250,248,244,.7); }
+[data-scene="dawn"] .hero__meta strong { color: var(--gold-l); }
+[data-scene="dawn"] .dawn { display: block; height: clamp(160px, 22vw, 260px);
+  background: linear-gradient(180deg, var(--scene-night-2) 0%, var(--scene-dusk) 38%, #b79fcb 66%, var(--lilac-soft) 86%, var(--paper) 100%); }
+/* ヘッダー: 暗い上。is-on-dark は app.js が付け外しする（index.html の初期値は付いた状態）。
+   印は index.html だけ白抜き版（透過）。暗い上でも明るい上でも同じ絵で、透過版のような白板が出ない。 */
+[data-scene="dawn"] .is-on-dark .wordmark { color: var(--gold-l); }
+[data-scene="dawn"] .is-on-dark .brand small { color: var(--lilac); }
+[data-scene="dawn"] .is-on-dark .nav a { color: rgba(250,248,244,.82); }
+[data-scene="dawn"] .is-on-dark .nav a:hover { color: var(--paper); }
+[data-scene="dawn"] .is-on-dark .header-cta { background: var(--paper); color: var(--ink); }
+[data-scene="dawn"] .is-on-dark .header-cta:hover { background: var(--gold-l); }
+[data-scene="dawn"] .is-on-dark .hamburger span { background: var(--paper); }
+[data-scene="dawn"] .site-header.is-on-dark.is-scrolled { background: rgba(11,8,18,.72); box-shadow: 0 1px 0 rgba(250,248,244,.06); }
+/* エンブレムは紙基調でも白抜き版のまま（紙の上でも透過版と同じ絵に見え、差し替えると55KBの取得が増えるだけ）。 */
+
+/* ---------- 章の目印（右端・1200px以上。Worksの章に入ってから出す）----------
+   花はローディングと同じ4枚の楕円。--bloom（ページの読了率 0〜1）に合わせ、すぼんだ蕾から開く。
+   ラベルは全部を同じ升目に重ね、今の章だけ見せる（出し入れしても他の位置が動かない）。 */
+.rail { display: none; }
+@media (min-width: 1200px) {
+  .rail { position: fixed; right: 12px; top: 50%; z-index: 80; translate: 0 -50%; display: grid; justify-items: center;
+    opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s linear .5s; }
+  .rail.is-visible { opacity: 1; visibility: visible; transition-delay: 0s; }
+}
+.rail a { display: contents; }
+.rail__bloom { grid-row: 1; width: 30px; height: 30px; margin-bottom: 12px; overflow: visible; color: var(--lilac-d); scale: calc(.7 + var(--bloom, 0) * .3); }
+.rail__bloom ellipse { fill: currentColor; fill-opacity: .1; stroke: currentColor; stroke-width: 18; opacity: calc(.55 + var(--bloom, 0) * .4); transform-origin: 320px 320px; }
+.rail__bloom ellipse:nth-child(1) { transform: rotate(calc(-14deg + var(--bloom, 0) * 14deg)); }
+.rail__bloom ellipse:nth-child(2) { transform: rotate(calc(-5deg + var(--bloom, 0) * 50deg)); }
+.rail__bloom ellipse:nth-child(3) { transform: rotate(calc(5deg + var(--bloom, 0) * 85deg)); }
+.rail__bloom ellipse:nth-child(4) { transform: rotate(calc(14deg + var(--bloom, 0) * 121deg)); }
+.rail__label { grid-area: 2 / 1; align-self: start; min-height: 84px; margin-bottom: 8px; writing-mode: vertical-rl;
+  font-family: var(--f-caps); font-size: .66rem; letter-spacing: .26em; color: var(--ink); opacity: 0; transition: opacity .35s var(--ease); }
+.rail__no { position: relative; min-width: 32px; padding: 6px 4px; text-align: center; font-family: var(--f-caps); font-size: .68rem; letter-spacing: .06em; line-height: 1;
+  color: var(--ink-3); transition: color .3s var(--ease); }
+.rail .is-current .rail__label { opacity: 1; }
+.rail .is-current .rail__no { color: var(--lilac-d); }
+.rail .is-current .rail__no::before { content: ""; position: absolute; left: -2px; top: 50%; width: 5px; height: 5px; translate: 0 -50%; rotate: 45deg; background: var(--lilac); }
+.rail a:hover .rail__no { color: var(--ink); }
+
+/* ---------- 章ごとの淡い光（紙基調のまま。透明度は .12 以下）----------
+   Works は夜明けの帯から続くので、上端では光が0になる位置に置く（帯との境目に段差を作らない）。 */
+#works { background-image: radial-gradient(560px 420px at 3% 300px, rgba(173,143,198,.12), transparent 70%); }
+#services { background-image: radial-gradient(640px 440px at 100% 0, rgba(200,169,106,.12), transparent 70%); }
+#why { background-image: radial-gradient(680px 500px at 100% 100%, rgba(173,143,198,.1), transparent 70%); }
+#process { background-image: linear-gradient(180deg, rgba(173,143,198,.1), transparent 360px); }
+#about { background-image: radial-gradient(560px 640px at 0 55%, rgba(200,169,106,.12), transparent 70%); }
+#contact { background-image: radial-gradient(90% 460px at 50% 100%, rgba(173,143,198,.12), transparent 70%); }
+
+/* ---------- メニューの番号 01〜05（CSSの連番。マークアップは変えない。下層ページにも出る）---------- */
+.menu-overlay { counter-reset: menu; }
+.menu-overlay a { counter-increment: menu; }
+.menu-overlay a::before { content: counter(menu, decimal-leading-zero); content: counter(menu, decimal-leading-zero) / "";
+  min-width: 2.6em; font-family: var(--f-caps); font-size: .8rem; font-weight: 400; letter-spacing: .14em; color: var(--gold-ink); }
+.menu-overlay a span { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__glow::before { animation: none; }
+  .hero__emblem { transform: none; }
 }
 
 /* ---------- スマホの読みやすさと押しやすさ（2026-10） ----------
