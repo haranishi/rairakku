@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/local-server.mjs",
     "test": "playwright test",
+    "test:perf": "PERF=1 playwright test tests/motion-perf.spec.mjs --workers=1 --project=chromium",
     "test:unit": "node --test tests/unit/*.test.cjs",
     "test:api": "npm run build:functions && node --test tests/runtime/*.test.cjs",
     "build": "bash scripts/build-dist.sh",

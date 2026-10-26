@@ -7,7 +7,7 @@ const PORT = Number(process.env.RAIRAKKU_TEST_PORT || 4173);
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: ['**/unit/**', '**/runtime/**'],
+  testIgnore: ['**/unit/**', '**/runtime/**', ...(process.env.PERF ? [] : ['**/motion-perf.spec.mjs'])],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
