@@ -24,7 +24,9 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.62.1",
+    "budoux": "0.9.3",
     "miniflare": "5.20261012.1-beta",
+    "parse5": "8.0.1",
     "wrangler": "^4.151.1"
   },
   "dependencies": {
