@@ -129,7 +129,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
   test(`T1 ヒーロー→導入帯→夜明けの帯→Worksの先頭が、夜から紙色へ段差なくつながる（${width}px）`, async ({ page }) => {
     await open(page, width, height);
     // 背景だけを見る: 固定の部品と、各区画の中身を隠す
-    await page.addStyleTag({ content: '.site-header, .floating-cta, .rail, .hero > *, .intro > *, #works > * { visibility: hidden !important; }' });
+    await page.addStyleTag({ content: '.site-header, .floating-cta, .rail, .hero > *, .intro > *, .dawn > *, #works > * { visibility: hidden !important; }' });
     const span = await page.evaluate(() => ({
       top: Math.round(document.querySelector('.hero').getBoundingClientRect().bottom + scrollY - 40),
       bottom: Math.round(document.getElementById('works').getBoundingClientRect().top + scrollY + 40),
