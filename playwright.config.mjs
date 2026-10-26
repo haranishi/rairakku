@@ -7,7 +7,7 @@ const PORT = Number(process.env.RAIRAKKU_TEST_PORT || 4173);
 
 export default defineConfig({
   testDir: './tests',
-  testIgnore: ['**/unit/**', '**/runtime/**'],
+  testIgnore: ['**/unit/**', '**/runtime/**', ...(process.env.PERF ? [] : ['**/motion-perf.spec.mjs'])],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: [['list']],
@@ -19,7 +19,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'webkit-mobile', use: { ...devices['iPhone 13'] }, testMatch: /(site-improvements|security-headers|mobile)\.spec\.mjs/ },
+    { name: 'webkit-mobile', use: { ...devices['iPhone 13'] }, testMatch: /(site-improvements|security-headers|mobile|motion-engine|motion-hero|motion-scenes|motion-pages)\.spec\.mjs/ },
   ],
   webServer: {
     command: `RAIRAKKU_PORT=${PORT} RAIRAKKU_LOCAL_DATA=.local/test-${PORT} node scripts/local-server.mjs`,

@@ -6,6 +6,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
+import { brotliCompressSync, constants as zlibConstants } from 'node:zlib';
+
+const brotliCache = new Map();
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const data = createRequire(import.meta.url)('../contact-data.js');
@@ -13,7 +16,7 @@ const port = Number(process.env.RAIRAKKU_PORT || 4267);
 const storage = path.resolve(process.env.RAIRAKKU_LOCAL_DATA || path.join(root, '.local'));
 const origin = `http://127.0.0.1:${port}`;
 const origins = new Set([origin, `http://localhost:${port}`]);
-const files = new Set(['index.html', 'works.html', 'services.html', 'about.html', 'blog.html', 'news.html', 'legal.html', 'privacy.html', '404.html', 'privacy-mozaiker.html', 'privacy-sonomama-code.html', 'mozaiker.html', 'sonomama-code.html', 'app.js', 'fonts.js', 'styles.css', 'contact-data.js', 'contact.js', 'contact.css', 'site-events.js', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'site.webmanifest']);
+const files = new Set(['index.html', 'works.html', 'services.html', 'about.html', 'blog.html', 'news.html', 'legal.html', 'privacy.html', '404.html', 'privacy-mozaiker.html', 'privacy-sonomama-code.html', 'mozaiker.html', 'sonomama-code.html', 'app.js', 'motion.js', 'hero-gl.js', 'fonts.js', 'styles.css', 'motion.css', 'contact-data.js', 'contact.js', 'contact.css', 'site-events.js', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'site.webmanifest']);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const rates = new Map();
@@ -112,6 +115,18 @@ const server = http.createServer(async (req, res) => {
       start = Number(match[1]); end = match[2] ? Math.min(Number(match[2]), end) : end;
       if (start > end || start >= info.size) { res.writeHead(416, { 'Content-Range': `bytes */${info.size}` }); return res.end(); }
       code = 206; res.setHeader('Content-Range', `bytes ${start}-${end}/${info.size}`);
+    }
+    // 本番（Cloudflare Pages）は文字のファイルを brotli で配る。手元の測定（LCP・転送量）を本番に近づけるため、同じにする。
+    const type = types[path.extname(relative)] || '';
+    if (code === 200 && /^(text\/|application\/json|image\/svg\+xml)/.test(type) && /\bbr\b/.test(req.headers['accept-encoding'] || '')) {
+      const key = `${target}:${info.mtimeMs}`;
+      let packed = brotliCache.get(key);
+      if (!packed) { packed = brotliCompressSync(await readFile(target), { params: { [zlibConstants.BROTLI_PARAM_QUALITY]: 5 } }); brotliCache.set(key, packed); }
+      res.setHeader('Content-Encoding', 'br');
+      res.setHeader('Vary', 'Accept-Encoding');
+      res.setHeader('Content-Length', packed.length);
+      res.writeHead(200);
+      return req.method === 'HEAD' ? res.end() : res.end(packed);
     }
     res.setHeader('Content-Length', Math.max(0, end - start + 1));
     res.writeHead(code);

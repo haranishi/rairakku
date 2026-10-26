@@ -18,9 +18,9 @@ const ALL_PAGES = [...NAV_PAGES, 'legal.html', 'privacy.html',
  *  measure the settled layout instead of mid-animation state. */
 async function open(page, file) {
   await page.goto(`/${file}?skip-loader`, { waitUntil: 'load' });
-  // app.js sets html.js only when it wires IntersectionObserver; without it the
-  // .reveal base style (opacity:1) applies and every section is measurable.
-  await page.evaluate(() => document.documentElement.classList.remove('js'));
+  // motion.js sets html.mo only when reveals are wired (html.js before REQ-motion-2026-10); without it
+  // every .reveal keeps its base style (visible) and every section is measurable.
+  await page.evaluate(() => document.documentElement.classList.remove('js', 'mo'));
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('.loader')).toHaveCount(0);
 }

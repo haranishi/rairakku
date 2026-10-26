@@ -18,7 +18,8 @@ body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=18" />
+<link rel="stylesheet" href="styles.css?v=20" />
+<link rel="stylesheet" href="motion.css?v=2" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -40,7 +41,7 @@ html.loading,body.loading{overflow:hidden}
   <meta name="twitter:image" content="https://rairakku.pages.dev/assets/og.png" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lilac（ライラック）","alternateName":"ライラック","url":"https://rairakku.pages.dev/","logo":"https://rairakku.pages.dev/assets/emblem.png","founder":{"@type":"Person","name":"西原 一輝"},"areaServed":"秋田県","sameAs":["https://instagram.com/haranishi.lk"]}</script>
 </head>
-<body>
+<body data-mo-auto>
 <!-- ============ Loading screen (preloader) ============ -->
 <div class="loader" id="loader" role="status" aria-live="polite" aria-label="読み込み中">
   <div class="loader__glow" aria-hidden="true"></div>
@@ -162,7 +163,8 @@ html.loading,body.loading{overflow:hidden}
   </section>
 </main>
 
-<footer class="site-footer">
+<footer class="site-footer" data-dark>
+  <span class="footer-bloom" data-mo-reveal="fade" aria-hidden="true">Lilac</span>
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand"><span class="wordmark" style="font-size:1.7rem"><i class="dia"></i>Lilac<i class="dia"></i></span><p>秋田・由利本荘のWeb制作。企画から運用まで一人で。</p><p class="tagline">Bloom your connection &middot; Akita Est. 2026</p></div>
@@ -172,6 +174,7 @@ html.loading,body.loading{overflow:hidden}
     <div class="footer-bottom"><span>&copy; 2026 Lilac（ライラック・個人事業） — 西原 一輝</span><span class="links"><a href="privacy.html">プライバシーポリシー</a><a href="legal.html">特商法表記</a></span></div>
   </div>
 </footer>
-<script src="app.js?v=15"></script>
+<script src="app.js?v=17"></script>
+<script src="motion.js?v=2"></script>
 </body>
 </html>

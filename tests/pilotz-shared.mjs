@@ -2,13 +2,13 @@
 import { expect } from '@playwright/test';
 
 /** ホームを開く（ローディングなし・外部への通信は呼び出し側で遮断する）。
- *  still: true なら、スクロール出現（.reveal）の途中の位置ずれを外して、止まった配置を測れるようにする。 */
+ *  still: true なら、動き（html.mo。古い .js も）を外して、出現の途中の位置ずれの無い、止まった配置を測れるようにする。 */
 export async function openHome(page, width, height, { still = false } = {}) {
   await page.setViewportSize({ width, height });
   await page.goto('/index.html?skip-loader', { waitUntil: 'load' });
   await expect(page.locator('#loader')).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
-  if (still) await page.evaluate(() => document.documentElement.classList.remove('js'));
+  if (still) await page.evaluate(() => document.documentElement.classList.remove('js', 'mo'));
 }
 
 /** 滑らかなスクロールを切って、その位置で止める。app.js の更新（rAF）が済むまで2コマ待つ。 */

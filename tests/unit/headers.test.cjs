@@ -151,5 +151,6 @@ test('キャッシュの規則は雛形のまま残っている', () => {
   const byPattern = Object.fromEntries(rules.map(rule => [rule.pattern, rule]));
   assert.match(byPattern['/*.webp'].set['cache-control'], /immutable/);
   assert.match(byPattern['/app.js'].set['cache-control'], /must-revalidate/);
+  for (const asset of ['/motion.js', '/motion.css', '/hero-gl.js']) assert.match(byPattern[asset].set['cache-control'], /must-revalidate/, `${asset} のキャッシュの規則が無い`);
   assert.deepEqual(byPattern['/assets/loader/*'].unset, ['Cache-Control']);
 });
