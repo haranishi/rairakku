@@ -68,3 +68,7 @@
   Cache-Control: public, max-age=86400, must-revalidate
 /app.js
   Cache-Control: public, max-age=86400, must-revalidate
+/motion.css
+  Cache-Control: public, max-age=86400, must-revalidate
+/motion.js
+  Cache-Control: public, max-age=86400, must-revalidate

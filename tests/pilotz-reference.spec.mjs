@@ -390,8 +390,8 @@ for (const width of [1200, 1440]) {
 
 test('T2 章の目印のリンクで移ると、その章の見出しがヘッダーの下に着地する（1440px）', async ({ page }) => {
   await open(page, 1440, 900);
-  // 着地の位置を測るので、スクロール出現（.reveal）のずらしと滑らかなスクロールを外す。
-  await page.evaluate(() => document.documentElement.classList.remove('js'));
+  // 着地の位置を測るので、スクロール出現（html.mo）のずらしと滑らかなスクロールを外す。
+  await page.evaluate(() => document.documentElement.classList.remove('js', 'mo'));
   await page.addStyleTag({ content: 'html { scroll-behavior: auto !important; }' });
   await scrollToY(page, await page.evaluate(() => document.getElementById('works').offsetTop));
   for (const id of [...CHAPTERS].reverse()) {

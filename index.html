@@ -28,7 +28,8 @@ html:has(#loader){background:#0b0812}
 html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation:loader-reveal .01s linear 4.6s forwards}
 @keyframes loader-reveal{to{visibility:visible}}
 </style>
-<link rel="stylesheet" href="styles.css?v=18" />
+<link rel="stylesheet" href="styles.css?v=19" />
+<link rel="stylesheet" href="motion.css?v=1" />
 <link rel="stylesheet" href="contact.css?v=3" />
 <!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
 <noscript><style>.site-header{position:absolute}</style></noscript>
@@ -462,7 +463,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <a class="btn btn--primary btn--sm" href="#contact">無料で相談する</a>
 </div>
 
-<script src="app.js?v=15"></script>
+<script src="app.js?v=16"></script>
+<script src="motion.js?v=1"></script>
 <script src="contact-data.js?v=2"></script>
 <script src="contact.js?v=2"></script>
 </body>

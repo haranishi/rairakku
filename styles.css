@@ -231,7 +231,7 @@ img { height: auto; }
 /* ---------- Hero ----------
    中央寄せの引き算（エンブレム→eyebrow→h1→補足→ボタン）。説明と数字は導入帯（.intro）へ出した。
    ここは紙基調の見た目。夜明けの色は下の「Scene」ブロックで上書きする。
-   --hero-p（0〜1）は app.js がスクロールに合わせて入れる。動かすのは transform と opacity だけ。 */
+   --hero-p（0〜1）は motion.js がスクロールに合わせて入れる。動かすのは transform と opacity だけ。 */
 .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
   padding-block: 104px 88px; text-align: center; overflow: hidden; }
 /* 幅だけで決めると、768×1024では小さく、1366×768では大きすぎた。画面の高さでも上限をかける。 */
@@ -440,7 +440,7 @@ img { height: auto; }
   transition: opacity .35s var(--ease), transform .35s var(--ease), visibility .35s var(--ease); }
 .floating-cta .btn { flex: 1; justify-content: center; }
 /* Once #contact is on screen the follower has nothing left to do — and it can no
-   longer collide with the content it points at. Toggled by app.js. */
+   longer collide with the content it points at. Toggled by motion.js. */
 .floating-cta.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(10px); }
 
 /* ---------- Page hero (sub pages) ---------- */
@@ -491,15 +491,8 @@ a.news-row:hover { background: rgba(255,255,255,.6); padding-left: 12px; }
 .error-page .code { font-family: var(--f-serif-en); font-size: clamp(4rem, 16vw, 9rem); line-height: 1; color: var(--gold); }
 .error-page h1 { font-family: var(--f-serif-jp); font-size: 1.5rem; margin: 10px 0 16px; }
 
-/* ---------- Reveal animation (progressive enhancement) ----------
-   Visible by default (no-JS / SEO friendly). Only hidden once .js is set. */
-.reveal { opacity: 1; transform: none; }
-.js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-.js .reveal.is-in { opacity: 1; transform: none; }
-.js .reveal[data-d="1"] { transition-delay: .08s; }
-.js .reveal[data-d="2"] { transition-delay: .16s; }
-.js .reveal[data-d="3"] { transition-delay: .24s; }
-.js .reveal[data-d="4"] { transition-delay: .32s; }
+/* ---------- Reveal animation ----------
+   .reveal は既定で見える（JS なし・SEO）。隠して出す規則は motion.css の html.mo の下にある（REQ-motion-2026-10）。 */
 
 /* ---------- Responsive ---------- */
 /* ヒーローのエンブレムは2026-10の中央寄せで h1 の上に置いた（流れの中）。
@@ -1020,7 +1013,7 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 .dawn__label::after { background: linear-gradient(90deg, var(--gold-l), transparent); }
 .dawn__word strong { display: block; font-family: var(--f-serif-jp); font-weight: 600; font-size: clamp(2.8rem, 8vw, 4.8rem); line-height: 1.15; letter-spacing: .08em;
   font-feature-settings: "palt"; white-space: nowrap; text-shadow: 0 0 36px rgba(173,143,198,.38); }
-/* ヘッダー: 暗い上。is-on-dark は app.js が付け外しする（index.html の初期値は付いた状態）。
+/* ヘッダー: 暗い上。is-on-dark は motion.js が付け外しする（index.html の初期値は付いた状態）。
    印は index.html だけ白抜き版（透過）。暗い上でも明るい上でも同じ絵で、透過版のような白板が出ない。 */
 [data-scene="dawn"] .is-on-dark .wordmark { color: var(--gold-l); }
 [data-scene="dawn"] .is-on-dark .brand small { color: var(--lilac); }
@@ -1098,8 +1091,6 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 #works .work-card h3 { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 /* 説明の最後の行に1〜2文字だけ残さない（pretty）。Chrome系は文節で折り返す（auto-phrase）。 */
 #works .work-card__body p, #process .process-step__body > p:last-child { text-wrap: pretty; word-break: auto-phrase; }
-/* 1列では1件ずつ画面に入るので、横並び用の出現のずらし（data-d）は要らない。 */
-.js #works .work-card.reveal { transition-delay: 0s; }
 /* タブレット幅の縦積みでは、番号を本文の左に置く（説明の行が長くなりすぎない）。 */
 @media (min-width: 600px) and (max-width: 980px) {
   #works .work-card__body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(24px, 4vw, 40px); }

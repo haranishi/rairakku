@@ -213,17 +213,12 @@
   setTimeout(function () { close(); }, SAFETY_MS);
 })();
 
-/* Lilac light-luxury mock — minimal interactions */
+/* Lilac light-luxury mock — minimal interactions.
+   The header state, the floating CTA, the reveals and the home scene moved to motion.js (one scroll listener, REQ-motion-2026-10). */
 (function () {
   'use strict';
 
-  // Header scroll state
   var header = document.getElementById('header');
-  var onScroll = function () {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
-  };
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
 
   // Mobile menu
   var burger = document.getElementById('hamburger');
@@ -276,50 +271,8 @@
     if (event.matches) setMenu(false);
   });
 
-  // Reveal on scroll (skip entirely in ?static mode → everything stays visible)
-  var STATIC = location.search.indexOf('static') > -1 || location.hash.indexOf('static') > -1;
-  if (STATIC) document.documentElement.classList.add('cap'); // collapse 100svh hero for full-page capture
-  var reveals = document.querySelectorAll('.reveal');
-  if (!STATIC && 'IntersectionObserver' in window && reveals.length) {
-    document.documentElement.classList.add('js');
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
-    reveals.forEach(function (el) { io.observe(el); });
-  }
-
-  // Floating CTA: it is a follow-up. It appears only once the hero's own CTA has been scrolled PAST.
-  // - Hero CTA on screen, or still below the fold: the bar would repeat the same button and cover the hero
-  //   text on the very first screen (found on iPhone 17 / Pixel 7 / a 320px phone, 2026-10-22).
-  // - Contact section on screen: the bar points at #contact, so it is only noise there — and this is what
-  //   structurally removes the "follower overlaps the contact cards" bug.
-  // It decides from the real coordinates on every scroll frame, not from IntersectionObserver events: an observer
-  // only reports when a target flips between visible and hidden, so on a short screen (320x568), where the hero
-  // CTA starts below the fold, a jump past it (anchor link, scroll restoration after a reload) left the state
-  // stale and the bar never appeared.
-  // The bar starts hidden in the markup (no flash before the first measurement, and it is behind the loader anyway).
-  var fab = document.querySelector('.floating-cta');
-  if (fab) {
-    var heroCta = document.querySelector('.hero__cta');
-    var contactSection = document.getElementById('contact');
-    var fabFrame = 0;
-    var updateFab = function () {
-      fabFrame = 0;
-      // "bottom > 0": the hero CTA is on screen or still below it — only once it is fully above the top is it passed.
-      var heroBlocks = !!heroCta && heroCta.getBoundingClientRect().bottom > 0;
-      var contact = contactSection && contactSection.getBoundingClientRect();
-      var contactBlocks = !!contact && contact.top < window.innerHeight && contact.bottom > 0;
-      fab.classList.toggle('is-hidden', heroBlocks || contactBlocks);
-    };
-    var queueFab = function () { if (!fabFrame) fabFrame = window.requestAnimationFrame(updateFab); };
-    window.addEventListener('scroll', queueFab, { passive: true });
-    window.addEventListener('resize', queueFab);
-    window.addEventListener('load', queueFab);       // images above settle and move the sections
-    window.addEventListener('pageshow', queueFab);   // back/forward cache restores the scroll position
-    updateFab();
-  }
+  // ?static: collapse the 100svh hero for full-page capture (motion.js also leaves every reveal visible then).
+  if (location.search.indexOf('static') > -1 || location.hash.indexOf('static') > -1) document.documentElement.classList.add('cap');
 
   // Year (if any placeholder)
   document.querySelectorAll('[data-year]').forEach(function (el) {
@@ -361,69 +314,17 @@
       pauseAll();
     }
   });
-})();
-
-/* Home scene (REQ-pilotz-reference-2026-10): hero progress (--hero-p), the header over the dark top,
-   and the chapter rail. Only the home page has .hero; every other page leaves at once.
-   One rAF per frame: read everything first, then write only what changed. */
-(function () {
-  'use strict';
-
-  var hero = document.querySelector('.hero');
-  if (!hero) return;
-  var root = document.documentElement;
-  var header = document.getElementById('header');
-  var menu = document.getElementById('menu');
-  var dawn = document.querySelector('.dawn');
-  var rail = document.querySelector('.rail');
-  var links = rail ? Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]')) : [];
-  var chapters = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
-  var motion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  var last = {};
-  var frame = 0;
-
-  function put(key, value, write) {
-    if (last[key] === value) return;
-    last[key] = value;
-    write(value);
-  }
-  function clamp01(n) { return n < 0 ? 0 : (n > 1 ? 1 : n); }
-
-  function update() {
-    frame = 0;
-    var y = window.pageYOffset || root.scrollTop || 0;
-    var vh = window.innerHeight;
-    var heroHeight = hero.offsetHeight || 1;
-    var headerHeight = header ? header.offsetHeight : 0;
-    // The dark top ends halfway down the dawn band (night -> paper).
-    var darkEnd = dawn && dawn.offsetHeight ? dawn.offsetTop + dawn.offsetHeight * 0.5 : heroHeight;
-    // The menu overlay is paper: while it is open the header must look as it does on paper.
-    var menuOpen = !!(menu && menu.classList.contains('is-open'));
-    var still = !!(motion && motion.matches);
-    var current = -1;
-    for (var i = 0; i < chapters.length; i++) {
-      if (chapters[i] && chapters[i].getBoundingClientRect().top < vh * 0.4) current = i;
-    }
-    var range = root.scrollHeight - vh;
-
-    put('p', still ? '' : clamp01(y / heroHeight).toFixed(3), function (v) {
-      if (v) hero.style.setProperty('--hero-p', v); else hero.style.removeProperty('--hero-p');
-    });
-    if (header) put('dark', !menuOpen && y + headerHeight < darkEnd, function (v) { header.classList.toggle('is-on-dark', v); });
-    if (!rail) return;
-    // Shown once the first chapter has begun: over the intro there is no chapter yet, and its label slot would stand empty.
-    put('visible', y > heroHeight * 0.6 && current >= 0, function (v) { rail.classList.toggle('is-visible', v); });
-    put('current', current, function (v) { links.forEach(function (a, n) { a.classList.toggle('is-current', n === v); }); });
-    put('bloom', (range > 0 ? clamp01(y / range) : 0).toFixed(3), function (v) { rail.style.setProperty('--bloom', v); });
-  }
-
-  function queue() { if (!frame) frame = window.requestAnimationFrame(update); }
-  window.addEventListener('scroll', queue, { passive: true });
-  window.addEventListener('resize', queue);
-  window.addEventListener('load', queue);
-  window.addEventListener('pageshow', queue);
-  if (motion && motion.addEventListener) motion.addEventListener('change', queue);
-  // Follow the menu opening and closing too (the menu code above is unchanged; the class is the signal).
-  if (menu && window.MutationObserver) new MutationObserver(queue).observe(menu, { attributes: true, attributeFilter: ['class'] });
-  update();
+  // The motion stop button in the footer (motion.js, tier "reduced") stops the demos too; turning motion back on
+  // resumes playing them while they are on screen. motion.js loads after this file, so hook in once parsing is done.
+  document.addEventListener('DOMContentLoaded', function () {
+    var engine = window.LilacMotion;
+    if (!engine) return;
+    var follow = function (tier) {
+      observer.disconnect();
+      if (tier === 'reduced') pauseAll();
+      else if (!motion.matches) videos.forEach(function (video) { observer.observe(video); });
+    };
+    if (engine.tier === 'reduced') follow('reduced');
+    engine.onTier(follow);
+  });
 })();

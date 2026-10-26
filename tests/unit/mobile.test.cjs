@@ -63,7 +63,7 @@ test('スマホ用の変更はPCの見た目を動かさない（規則が全て
 
 test('CSS・JSのキャッシュ識別子（?v=）が、全ページでそろっている', () => {
   // styles.css を変えたのに ?v= を上げ忘れ、再訪者に最大24時間古いCSSが出た事故（2026-08）の再発防止。
-  for (const asset of ['styles.css', 'app.js', 'contact.css', 'site-events.js', 'fonts.js']) {
+  for (const asset of ['styles.css', 'app.js', 'contact.css', 'site-events.js', 'fonts.js', 'motion.css', 'motion.js']) {
     const versions = new Set();
     for (const page of pages) for (const match of html(page).matchAll(new RegExp(`${asset.replace('.', '\\.')}\\?v=(\\d+)`, 'g'))) versions.add(match[1]);
     assert.ok(versions.size <= 1, `${asset} の ?v= が、ページごとに違う: ${[...versions]}`);

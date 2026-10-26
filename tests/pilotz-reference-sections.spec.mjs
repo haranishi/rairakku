@@ -130,7 +130,7 @@ test('T3 実績: works・blog・about のカードと並びは従来のまま（
   for (const file of ['works.html', 'blog.html', 'about.html']) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`/${file}?skip-loader`, { waitUntil: 'load' });
-    await page.evaluate(() => document.documentElement.classList.remove('js'));
+    await page.evaluate(() => document.documentElement.classList.remove('js', 'mo'));
     const wide = await read(file);
     expect(wide.columns, `${file}: 1440pxは2列のまま`).toHaveLength(2);
     expect(wide.columns[0], `${file}: 2列は同じ幅`).toBe(wide.columns[1]);
