@@ -126,7 +126,8 @@ test('ホーム: 紹介の肖像の枠は、遅延読み込みの画像が届く
     const { context, page } = await phone(browser, baseURL, width, height);
     await page.goto('/index.html?skip-loader');
     const frame = await page.evaluate(() => document.querySelector('.about-portrait .frame').getBoundingClientRect().height);
-    expect(frame, `${width}px: 肖像の枠が潰れている（高さ${frame}px）`).toBeGreaterThan(300);
+    // 修正ラウンド2で肖像を幅240pxに小さくした（高さ300px）。見張るのは「潰れていない」こと（潰れると高さ0）。
+    expect(frame, `${width}px: 肖像の枠が潰れている（高さ${frame}px）`).toBeGreaterThan(200);
     const settledHeight = async () => { // 文書の高さが、3回続けて同じになるまで待つ（読み込み直後は、まだ数pxずつ動く）
       let last = -1, same = 0;
       for (let i = 0; i < 40 && same < 3; i++) { await page.waitForTimeout(100); const h = await page.evaluate(() => document.documentElement.scrollHeight); same = h === last ? same + 1 : 0; last = h; }
@@ -211,7 +212,7 @@ for (const [name, floors] of Object.entries(FLOORS)) {
 // ---- 6. PC・タブレットの寸法は、スマホ用の変更で動かない --------------------------------------------------------
 
 test('PC・タブレット幅（761px以上）の文字と押せる領域の寸法は、変更前のまま', async ({ browser, baseURL }) => {
-  const expected = { '.brand small': '8.96px', '.tag': '10.88px', '.footer-brand .tagline': '10.88px', '.process-step h3 .en': '10.88px', '.contact-channels small': '9.92px', '.about-portrait .badge span': '10.24px', '.wizard-badge': '10.4px' };
+  const expected = { '.brand small': '8.96px', '.tag': '10.88px', '.footer-brand .tagline': '10.88px', '.process-step h3 .en': '10.88px', '.contact-channels small': '11.84px' /* 修正ラウンド2で、読める大きさに上げた（採点の指摘）。9.92px→.74rem */, '.about-portrait .badge span': '10.24px', '.wizard-badge': '10.4px' };
   const heights = { '.footer-col a': 37, '.footer-bottom .links a': 24, 'a.textlink': 30 };
   for (const width of [1440, 1024, 761]) {
     const context = await browser.newContext({ baseURL, viewport: { width, height: 900 } });

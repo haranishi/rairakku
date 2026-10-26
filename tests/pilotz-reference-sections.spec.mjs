@@ -215,7 +215,7 @@ for (const [width, cols, rows] of [[1440, 4, 1], [1100, 4, 1], [1099, 2, 2], [76
 
 // ================================================================ 事業概要
 
-test('T3 事業概要: Aboutの数字の後に、屋号・代表・開業・事業内容・所在地・連絡先の表がある', async ({ page }) => {
+test('T3 事業概要: Aboutのグリッド直後の全幅帯に、屋号・代表・開業・事業内容・所在地・連絡先の表がある', async ({ page }) => {
   await openHome(page, 1440, 900, { still: true });
   const r = await page.evaluate(() => {
     const dl = document.querySelector('#about dl.profile');
@@ -223,6 +223,8 @@ test('T3 事業概要: Aboutの数字の後に、屋号・代表・開業・事�
     const link = dl && dl.querySelector('a');
     return dl && {
       afterStats: !!(stats.compareDocumentPosition(dl) & Node.DOCUMENT_POSITION_FOLLOWING),
+      bandAfterGrid: dl.parentElement.matches('.about-grid + .profile-band'),
+      outsideBody: !dl.closest('.about-body'),
       title: dl.previousElementSibling && dl.previousElementSibling.textContent.trim(),
       rows: [...dl.querySelectorAll('dt')].map(dt => [dt.textContent.trim(), dt.nextElementSibling.textContent.replace(/\s+/g, '')]),
       link: link && { href: link.getAttribute('href'), target: !!document.querySelector(link.getAttribute('href')) },
@@ -230,6 +232,8 @@ test('T3 事業概要: Aboutの数字の後に、屋号・代表・開業・事�
   });
   expect(r, 'dl.profile がある').toBeTruthy();
   expect(r.afterStats, '.about-stats の後').toBe(true);
+  expect(r.bandAfterGrid, '.about-grid直後の帯の中').toBe(true);
+  expect(r.outsideBody, '.about-bodyの外').toBe(true);
   expect(r.title).toBe('事業概要');
   expect(r.rows).toEqual([
     ['屋号', 'Lilac（ライラック）'],

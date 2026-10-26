@@ -72,8 +72,12 @@ async function clickAnchor(page, hash) {
 
   if (index >= 0) {
     await page.locator(`a[href="${hash}"]`).nth(index).click();
-    return;
+    return true;
   }
+
+  // デスクトップ幅（ハンバーガーが出ない）で、押せる入口がスマホのメニューにしか無い章（進め方など）は、ここでは押せない。
+  // その着地は、メニュー経由で押す390pxの検査で確かめる。
+  if (!(await page.locator('#hamburger').isVisible())) return false;
 
   // Phone layout: the links live behind the hamburger. That is the real mobile
   // path, so exercise it — and wait for the overlay to finish sliding away, or the
@@ -85,6 +89,7 @@ async function clickAnchor(page, hash) {
     const m = document.getElementById('menu');
     return !m.classList.contains('is-open') && m.getBoundingClientRect().bottom <= 0;
   });
+  return true;
 }
 
 /** Header bottom vs. the landed target and its heading, in viewport coordinates. */
@@ -197,11 +202,13 @@ test.describe('3. 全アンカーで着地時に見出しがヘッダー下端�
       // Every nav page must actually offer in-page anchors on index; sub pages may not.
       if (file === 'index.html') expect(hashes.length).toBeGreaterThan(0);
 
+      const skipped = [];
       for (const hash of hashes) {
         const id = hash.slice(1);
         // Click the real link, the way a visitor gets there.
         await page.evaluate(() => window.scrollTo(0, 0));
-        await clickAnchor(page, hash);
+        const clicked = await clickAnchor(page, hash);
+        if (!clicked) { skipped.push(hash); continue; }
         await assertLanded(page, id);
         await scrollSettled(page);
         const geom = await readLanding(page, id);
@@ -218,6 +225,11 @@ test.describe('3. 全アンカーで着地時に見出しがヘッダー下端�
           `${file}${hash}: セクション上端 ${Math.round(geom.targetTop)}px がヘッダー下端 ` +
           `${Math.round(geom.headerBottom)}px に潜っている（scroll-padding-top が効いていない）`
         ).toBeGreaterThanOrEqual(geom.headerBottom);
+      }
+      // 飛ばすのはデスクトップ幅のスマホ専用の入口だけ（全部を飛ばして素通りしない）。
+      if (file === 'index.html') {
+        const pressed = hashes.length - skipped.length;
+        expect(pressed, `押せた入口 ${pressed}件（飛ばした: ${skipped.join(' ')}）`).toBeGreaterThanOrEqual(vw >= 761 ? 3 : hashes.length);
       }
     });
   }

@@ -191,7 +191,7 @@ ul { list-style: none; }
   transition: background .4s var(--ease), box-shadow .4s var(--ease), padding .4s var(--ease);
 }
 .site-header.is-scrolled {
-  background: rgba(250,248,244,.86); backdrop-filter: blur(14px) saturate(1.2);
+  background: rgba(250,248,244,.94); backdrop-filter: blur(14px) saturate(1.2);
   box-shadow: 0 1px 0 var(--line-soft), 0 8px 30px rgba(60,45,20,.06);
   padding-block: 12px;
 }
@@ -209,7 +209,7 @@ img { height: auto; }
 .nav a { font-size: .9rem; font-weight: 500; color: var(--ink-2); position: relative; padding: 4px 0; transition: color .3s; }
 .nav a::after { content: ""; position: absolute; left: 0; bottom: -2px; width: 0; height: 1px; background: var(--gold); transition: width .35s var(--ease); }
 .nav a:hover { color: var(--ink); } .nav a:hover::after { width: 100%; }
-.header-cta { margin-left: 8px; }
+.header-cta { margin-left: clamp(18px, 2.4vw, 34px); }
 .hamburger { display: none; width: 44px; height: 44px; flex-direction: column; gap: 5px; align-items: center; justify-content: center; }
 .hamburger span { width: 24px; height: 1.6px; background: var(--ink); transition: .35s var(--ease); }
 .hamburger.is-open span:nth-child(1) { transform: translateY(6.6px) rotate(45deg); }
@@ -219,12 +219,12 @@ img { height: auto; }
 /* mobile menu */
 .menu-overlay {
   position: fixed; inset: 0; z-index: 99; background: var(--paper);
-  display: flex; flex-direction: column; justify-content: center; gap: 6px;
-  padding: var(--gutter); transform: translateY(-100%); visibility: hidden; transition: transform .5s var(--ease), visibility 0s linear .5s;
+  display: flex; flex-direction: column; justify-content: safe center; gap: 6px; overflow-y: auto;
+  padding: max(96px, var(--gutter)) var(--gutter) var(--gutter); transform: translateY(-100%); visibility: hidden; transition: transform .5s var(--ease), visibility 0s linear .5s;
   background-image: radial-gradient(80% 50% at 90% 6%, rgba(200,169,106,.12), transparent 50%);
 }
 .menu-overlay.is-open { transform: translateY(0); visibility: visible; transition-delay: 0s; }
-.menu-overlay a { font-family: var(--f-serif-jp); font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 600; padding: 10px 0; border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: baseline; }
+.menu-overlay a { flex-shrink: 0; font-family: var(--f-serif-jp); font-size: clamp(1.6rem, 7vw, 2.4rem); font-weight: 600; padding: 10px 0; border-bottom: 1px solid var(--line-soft); display: flex; justify-content: space-between; align-items: baseline; }
 .menu-overlay a span { font-family: var(--f-caps); font-size: .8rem; color: var(--gold-ink); letter-spacing: .2em; }
 .menu-foot { margin-top: 30px; color: var(--ink-3); font-size: .85rem; }
 
@@ -1009,8 +1009,9 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 [data-scene="dawn"] .hero__meta, [data-scene="dawn"] .hero__meta div { border-color: rgba(250,248,244,.14); }
 [data-scene="dawn"] .hero__meta div { color: rgba(250,248,244,.7); }
 [data-scene="dawn"] .hero__meta strong { color: var(--gold-l); }
-[data-scene="dawn"] .dawn { display: block; height: clamp(160px, 22vw, 260px);
-  background: linear-gradient(180deg, var(--scene-night-2) 0%, var(--scene-dusk) 38%, #b79fcb 66%, var(--lilac-soft) 86%, var(--paper) 100%); }
+[data-scene="dawn"] .dawn { display: block; height: clamp(250px, 24vw, 280px);
+  /* 終わりは透明（紙色の透明）。下のWorksは地の紙色とbodyの淡い光をそのまま見せるので、固定の色で止めると光の分だけ段差が出る。 */
+  background: linear-gradient(180deg, var(--scene-night-2) 0%, var(--scene-dusk) 38%, #b79fcb 66%, var(--lilac-soft) 86%, rgba(250,248,244,0) 100%); }
 /* ヘッダー: 暗い上。is-on-dark は app.js が付け外しする（index.html の初期値は付いた状態）。
    印は index.html だけ白抜き版（透過）。暗い上でも明るい上でも同じ絵で、透過版のような白板が出ない。 */
 [data-scene="dawn"] .is-on-dark .wordmark { color: var(--gold-l); }
@@ -1020,7 +1021,7 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 [data-scene="dawn"] .is-on-dark .header-cta { background: var(--paper); color: var(--ink); }
 [data-scene="dawn"] .is-on-dark .header-cta:hover { background: var(--gold-l); }
 [data-scene="dawn"] .is-on-dark .hamburger span { background: var(--paper); }
-[data-scene="dawn"] .site-header.is-on-dark.is-scrolled { background: rgba(11,8,18,.72); box-shadow: 0 1px 0 rgba(250,248,244,.06); }
+[data-scene="dawn"] .site-header.is-on-dark.is-scrolled { background: rgba(11,8,18,.9); box-shadow: 0 1px 0 rgba(250,248,244,.06); }
 /* エンブレムは紙基調でも白抜き版のまま（紙の上でも透過版と同じ絵に見え、差し替えると55KBの取得が増えるだけ）。 */
 
 /* ---------- 章の目印（右端・1200px以上。Worksの章に入ってから出す）----------
@@ -1049,15 +1050,14 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 .rail a:hover .rail__no { color: var(--ink); }
 
 /* ---------- 章ごとの淡い光（紙基調のまま。透明度は .12 以下）----------
-   Works は夜明けの帯から続くので、上端では光が0になる位置に置く（帯との境目に段差を作らない）。 */
-#works { background-image: radial-gradient(560px 420px at 3% 300px, rgba(173,143,198,.12), transparent 70%); }
+   Works は夜明けの帯から続く紙色を保つ。 */
 #services { background-image: radial-gradient(640px 440px at 100% 0, rgba(200,169,106,.12), transparent 70%); }
 #why { background-image: radial-gradient(680px 500px at 100% 100%, rgba(173,143,198,.1), transparent 70%); }
-#process { background-image: linear-gradient(180deg, rgba(173,143,198,.1), transparent 360px); }
+#process { background-image: linear-gradient(180deg, var(--paper-3) 0, rgba(239,231,216,0) 240px), linear-gradient(180deg, rgba(173,143,198,.1), transparent 360px); }
 #about { background-image: radial-gradient(560px 640px at 0 55%, rgba(200,169,106,.12), transparent 70%); }
 #contact { background-image: radial-gradient(90% 460px at 50% 100%, rgba(173,143,198,.12), transparent 70%); }
 
-/* ---------- メニューの番号 01〜05（CSSの連番。マークアップは変えない。下層ページにも出る）---------- */
+/* ---------- メニューの番号 01〜07（CSSの連番。マークアップは変えない。下層ページにも出る）---------- */
 .menu-overlay { counter-reset: menu; }
 .menu-overlay a { counter-increment: menu; }
 .menu-overlay a::before { content: counter(menu, decimal-leading-zero); content: counter(menu, decimal-leading-zero) / "";
@@ -1152,11 +1152,6 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 .profile dd span { display: inline-block; }
 .profile a { color: var(--lilac-d); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-gold); text-underline-offset: 3px; }
 .profile a:hover { text-decoration-color: var(--lilac-d); }
-/* 事業概要の分だけ本文の列が長くなった。似顔絵は真ん中に浮かせず上でそろえ、読み進める間は画面に残す（2列のときだけ）。 */
-@media (min-width: 981px) {
-  #about .about-grid { align-items: start; }
-  #about .about-portrait { position: sticky; top: 112px; }
-}
 /* 380〜480px幅では、3つの強みが2つと1つに割れていた。3列にそろえる。 */
 @media (max-width: 480px) {
   #about .about-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
@@ -1197,3 +1192,40 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
      行頭に「ー」や小さい「っ」が来ないようにする（strict）。WebKitの balance は「プライバシ/ーポリシー」のように、「ー」の前でも折っていた。 */
   h1, h2, h3, .display { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
 }
+
+/* スマホの読みやすさと押しやすさ: ここまで */
+
+/* ---------- 修正ラウンド2: 導線・料金・事業概要 ---------- */
+.nav__pricing { display: none; }
+@media (min-width: 1100px) {
+  .nav__pricing { display: inline; }
+}
+.price-card .amount { white-space: nowrap; }
+.pricing-note__seg { display: inline-block; }
+.pricing-note i { font-style: normal; margin-inline: .9em; }
+@media (max-width: 560px) {
+  .pricing-note__seg { display: block; }
+  .pricing-note i { display: none; }
+}
+.pricing-cta { text-align: center; margin-top: clamp(28px, 4vw, 44px); }
+[data-scene] .about-body .eyebrow { color: var(--gold-ink); margin-bottom: 0; }
+[data-scene] .about-portrait .frame { border-color: var(--line-gold); }
+.profile-band { margin-top: clamp(36px, 5vw, 64px); }
+.profile-band .profile__title { margin-top: 0; }
+@media (min-width: 700px) {
+  .profile-band .profile { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(3, auto); grid-auto-flow: column; column-gap: clamp(28px, 4vw, 56px); }
+}
+@media (max-width: 980px) {
+  [data-scene] .about-portrait { max-width: min(100%, 240px); margin-inline: 0; }
+}
+.price-card .amount, .why-card__no, .process-step__no,
+#works .work-card__body::before, .rail__no, .menu-overlay a::before { font-variant-numeric: lining-nums; }
+#works .work-card__result b { color: var(--ink); }
+[data-scene] .contact-channels small { font-size: .74rem; letter-spacing: .1em; }
+
+/* ホームの和文: 文節で折り返し、最終行に1〜3文字だけ残さない（Chrome系。未対応のブラウザは従来どおり） */
+[data-scene] main :is(p, li, dd, dt, small),
+[data-scene] .site-footer :is(p, a) { word-break: auto-phrase; text-wrap: pretty; line-break: strict; }
+[data-scene] main :is(.lead, h2, h3) { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+[data-scene] .footer-brand .tagline { text-wrap: balance; }
+[data-scene] main .hero__desc { text-wrap: balance; }

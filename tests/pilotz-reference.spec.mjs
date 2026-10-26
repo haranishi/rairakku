@@ -136,17 +136,22 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
     }));
     for (const x of [Math.round(width * 0.1), Math.round(width * 0.5), Math.round(width * 0.9)]) {
       const rows = [];
+      // 画面を何枚かの帯に分けて撮って継ぎ合わせる。ページ背景の淡い光は画面に固定されている（background-attachment: fixed）ので、
+      // 帯の継ぎ目の1行は、スクロール位置が違うぶん色が違って見える。見た目の段差ではないので、継ぎ目の比較は外す。
+      const seams = new Set();
       for (let y = span.top; y < span.bottom; y += height - 1) {
         await scrollToY(page, y);
         const offset = y - await page.evaluate(() => scrollY);
         const take = Math.min(height - offset, span.bottom - y);
         const part = await column(page, x, offset, take);
+        if (rows.length) seams.add(rows.length);
         rows.push(...(rows.length ? part.slice(1) : part));
       }
       expect(luminance(rows[0]), `x=${x}: ヒーローの下端は夜の色`).toBeLessThan(0.02);
       expect(luminance(rows[rows.length - 1]), `x=${x}: Worksの先頭は紙の色`).toBeGreaterThan(0.85);
       let worst = { step: 0, at: 0 };
       for (let i = 1; i < rows.length; i++) {
+        if (seams.has(i)) continue;
         const step = Math.max(Math.abs(rows[i].r - rows[i - 1].r), Math.abs(rows[i].g - rows[i - 1].g), Math.abs(rows[i].b - rows[i - 1].b));
         if (step > worst.step) worst = { step, at: span.top + i };
       }
@@ -297,7 +302,7 @@ test('T1/T2 転送量: styles.css は80,000B以下、app.js は26,000B以下', a
 // ================================================================ T2 メニューの番号・章の目印・章ごとの光
 
 for (const file of ['index.html', 'works.html']) {
-  test(`T2 メニューの5項目に、01〜05の番号が付く（${file}・390px）`, async ({ page }) => {
+  test(`T2 メニューの7項目に、01〜07の番号が付く（${file}・390px）`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/${file}?skip-loader`, { waitUntil: 'load' });
     await page.locator('#hamburger').click();
@@ -312,7 +317,7 @@ for (const file of ['index.html', 'works.html']) {
       }),
     }));
     expect(r.reset).toBe('menu 0');
-    expect(r.items).toHaveLength(5);
+    expect(r.items).toHaveLength(7);
     for (const item of r.items) {
       expect(item.content).toContain('counter(menu, decimal-leading-zero)');
       expect(item.increment).toBe('menu 1');
@@ -405,9 +410,9 @@ test('T2 章の目印のリンクで移ると、その章の見出しがヘッ�
   }
 });
 
-test('T2 章ごとの淡い光: 6つの章に背景の光があり、透明度は .12 以下で、章ごとに違う', async ({ page }) => {
+test('T2 章ごとの淡い光: Worksは紙色、5つの章に背景の光があり、透明度は .12 以下で、章ごとに違う', async ({ page }) => {
   await open(page, 1440, 900);
-  const glows = await page.evaluate(() => ['works', 'services', 'why', 'process', 'about', 'contact']
+  const glows = await page.evaluate(() => ['services', 'why', 'process', 'about', 'contact']
     .map(id => ({ id, image: getComputedStyle(document.getElementById(id)).backgroundImage })));
   for (const g of glows) {
     expect(g.image, `${g.id} に光がある`).toMatch(/gradient/);
@@ -415,5 +420,6 @@ test('T2 章ごとの淡い光: 6つの章に背景の光があり、透明度�
     expect(alphas.length, g.id).toBeGreaterThan(0);
     expect(Math.max(...alphas), `${g.id}: 紙基調を崩さない透明度`).toBeLessThanOrEqual(0.12);
   }
-  expect(new Set(glows.map(g => g.image)).size, '章ごとに違う光').toBe(6);
+  expect(new Set(glows.map(g => g.image)).size, '章ごとに違う光').toBe(5);
+  expect(await page.locator('#works').evaluate(el => getComputedStyle(el).backgroundImage)).toBe('none');
 });
