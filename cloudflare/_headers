@@ -72,3 +72,5 @@
   Cache-Control: public, max-age=86400, must-revalidate
 /motion.js
   Cache-Control: public, max-age=86400, must-revalidate
+/hero-gl.js
+  Cache-Control: public, max-age=86400, must-revalidate

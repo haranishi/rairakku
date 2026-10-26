@@ -188,14 +188,18 @@
     })(el);
     jobs.forEach(function (j) { j[1].parentNode.replaceChild(j[0], j[1]); });
     us.forEach(function (u, i) {
-      var a = marks[i - 1], b = marks[i], gap = doc.createRange();
+      var a = marks[i - 1], b = marks[i], gap = doc.createRange(), at = u.previousSibling ? u : u.parentNode, br;
       if (!a || !b || b[0] - a[0] < a[1] / 2) return;
       gap.setStartAfter(us[i - 1]); gap.setEndBefore(u);
-      if (!gap.cloneContents().querySelector('br') && blockOf(us[i - 1]) === blockOf(u)) u.parentNode.insertBefore(doc.createElement('br'), u).className = 'mo-br';
+      if (gap.cloneContents().querySelector('br') || blockOf(us[i - 1]) !== blockOf(u)) return;
+      // at a unit's start, before its box (a box split over two lines cannot be masked)
+      made.push(br = at.parentNode.insertBefore(doc.createElement('br'), at));
+      br.className = 'mo-br';
     });
     cls(el, 'mo-lines', !!el.__moSplit.w);
     if (label) el.setAttribute('aria-label', label);
     splits.push(el);
+    if (el === title) heroSync(el);
   }
   function blockOf(n) { do n = n.parentNode; while (!n.__moSplit && /^inline/.test(getComputedStyle(n).display)); return n; }
   function unsplit(el) {
@@ -344,10 +348,81 @@
     return ease(C, P.x, P.y, 18, s.dt, '--x', '--y', 'px') || more;
   });
 
+  // ---- dawn motto: aria-hidden glyphs (attr()) move; the text stays, transparent (a <strong> may not take aria-label)
+  function glyphs(el) {
+    if (el.querySelector('.mo-g')) return;
+    var g = graphemes(el.textContent), t = mk('span', 'mo-gt', el), o = mk('span', 'mo-g', el);
+    while (el.firstChild !== t) t.appendChild(el.firstChild);
+    o.setAttribute('aria-hidden', 'true');
+    g.forEach(function (c, i) { var s = mk('i', '', o); s.setAttribute('data-c', c); css(s, '--i', '' + i); });
+    css(el, '--n', '' + g.length);
+    cls(el, 'mo-gx', true);
+  }
+
+  // ---- hero: intro cue, aurora pause, shader (R6, R7)
+  var hero = doc.querySelector('.hero'), title = doc.getElementById('hero-title'), hb = hero && box(hero), goT = 0, done = 0, away = 0;
+  var gl = null, cv, glOn, glDead, glReady, glAsked, gW, gH;
+  function loaded() { return doc.body.classList.contains('is-loaded'); }
+  function heroGo() {
+    if (goT) return;
+    goT = performance.now();
+    cls(root, 'mo-hero-go', true);
+    setTimeout(function () { done = 1; cls(root, 'mo-hero-done', true); wake(); }, 1800);
+  }
+  // re-split mid-intro: new glyphs go on where the old ones were (--mo-t); --mo-c = centre of the English line
+  function heroSync(el) {
+    var en = el.querySelector('.en'), us = en ? en.querySelectorAll('.mo-u') : [];
+    if (us.length) css(en, '--mo-c', '' + (+us[0].style.getPropertyValue('--i') + (us.length - 1) / 2));
+    if (goT) css(el, '--mo-t', Math.round(performance.now() - goT) + 'ms');
+  }
+  function glMode(v) { hero.setAttribute('data-gl', v); }
+  function glKill(keep) {  // no keep (lost, failed, slow): CSS for this view
+    if (gl) gl.destroy();
+    if (cv) cv.remove();
+    gl = cv = null;
+    glOn = 0;
+    glDead = glDead || !keep;
+    glMode(on ? 'css' : 'off');
+  }
+  // after load + idle; full, fine pointer, 900px+; draws once the intro is done
+  function glLoad() {
+    glReady = 1;
+    if (gl || glDead || !hero || !full || !fineQ.matches || S.vw < 900 || !win.WebGLRenderingContext) return;
+    if (!win.LilacHeroGL) {
+      if (!glAsked) { glAsked = doc.createElement('script'); glAsked.src = 'hero-gl.js?v=1'; glAsked.onload = glLoad; doc.head.appendChild(glAsked); }
+      return;
+    }
+    if (!LilacHeroGL.supported()) return glKill();
+    cv = hero.insertBefore(doc.createElement('canvas'), hero.firstChild);
+    cv.className = 'hero__gl';
+    cv.setAttribute('aria-hidden', 'true');
+    gl = LilacHeroGL.start(cv, { onLost: glKill, onDegrade: function (q) { if (q === 'none') glKill(); } });
+    if (gl.mode !== 'webgl') return glKill();
+    gl.resize(gW = hb.w, gH = hb.h);
+    wake();
+  }
+  task(W, function (s) {
+    if (!gl) return;
+    if (!done || away || doc.hidden) return gl.stop();
+    gl.resume();
+    if (hb.w !== gW || hb.h !== gH) gl.resize(gW = hb.w, gH = hb.h);
+    gl.setPointer(P.seen ? (P.x - hb.left) / hb.w : 0.5, P.seen ? (P.y + s.y - hb.top) / hb.h : 0.5);
+    gl.render(s.t / 1000, s.dt);
+    if (gl && !glOn) { glOn = 1; glMode('on'); }  // fades in after its first picture
+    return true;
+  });
+  function heroTier() {
+    if (!hero) return;
+    if (gl && !full) glKill(1);
+    if (!gl) glMode(on ? 'css' : 'off');
+    if (full && glReady) glLoad();
+  }
+
   // ---- effects on/off
   function fxOn() {
     revealOn();
     if (full) each('[data-mo-split]', function (el) { split(el, el.dataset.moSplit); });
+    if (full) each('.dawn__word [data-mo-view]', glyphs);
     progOn();
     marqueeOn();
     if (full) countOn();
@@ -407,8 +482,10 @@
       cls(root, 'mo-lite', t === 'lite');
       if (on) fxOn();
       measure();
+      heroTier();
       if (prev) subs.slice().forEach(function (fn) { fn(t, prev); });
     }
+    cls(root, 'mo-pre', false);  // the <head> mark: hero text hidden until now
     syncButton();
   }
 
@@ -428,6 +505,23 @@
   // ---- start
   core();
   retier();
+  if (hero) {
+    // the intro: as the curtain rises (is-loaded), at once without a loader, at 4.8s at the latest
+    if (loaded() || !doc.getElementById('loader')) heroGo();
+    else {
+      var lo = new MutationObserver(function () { if (loaded()) { lo.disconnect(); heroGo(); } });
+      lo.observe(doc.body, { attributes: true, attributeFilter: ['class'] });
+      setTimeout(heroGo, Math.max(0, 4800 - performance.now()));
+    }
+    if (win.IntersectionObserver) new IntersectionObserver(function (l) {
+      away = !l[l.length - 1].isIntersecting;
+      cls(hero, 'mo-away', away);  // pauses the CSS aurora
+      if (gl) { if (away) gl.stop(); wake(); }
+    }).observe(hero);
+    doc.addEventListener('visibilitychange', function () { if (gl) { if (doc.hidden) gl.stop(); wake(); } });
+    var idle = function () { (win.requestIdleCallback || function (f) { setTimeout(f, 200); })(glLoad, { timeout: 2000 }); };
+    if (doc.readyState === 'complete') idle(); else win.addEventListener('load', idle);
+  }
   win.addEventListener('scroll', wake, { passive: true });
   ['resize', 'load', 'pageshow'].forEach(function (type) { win.addEventListener(type, measure); });
   if (doc.fonts) { doc.fonts.ready.then(function () { measure(); resplit(); }); doc.fonts.addEventListener('loadingdone', resplit); }

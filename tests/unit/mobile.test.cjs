@@ -61,6 +61,20 @@ test('スマホ用の変更はPCの見た目を動かさない（規則が全て
   assert.equal(depth, 0, '波括弧が閉じていない');
 });
 
+test('hero-gl.js は motion.js が ?v= 付きで差し込み、公開物・ローカルサーバー・キャッシュの規則に載っている', () => {
+  // HTML には書かない（条件がそろう PC だけ、load の後に motion.js が自サイトの src で差し込む）。
+  // 公開物・ローカルサーバーに載せ忘れると、本番では読み込めず、テストでは404になる（T2a の申し送り）。
+  const motion = readFileSync(path.join(root, 'motion.js'), 'utf8');
+  const srcs = [...motion.matchAll(/hero-gl\.js(\?v=\d+)?/g)].map(match => match[0]);
+  assert.ok(srcs.length > 0, 'motion.js に hero-gl.js の差し込みが無い');
+  assert.ok(srcs.every(src => /\?v=\d+$/.test(src)), `hero-gl.js の差し込みに ?v= が無い: ${srcs}`);
+  assert.equal(new Set(srcs).size, 1, `hero-gl.js の ?v= がそろっていない: ${[...new Set(srcs)]}`);
+  for (const page of pages) assert.doesNotMatch(html(page), /hero-gl\.js/, `${page}: hero-gl.js は HTML に直接書かない`);
+  assert.match(readFileSync(path.join(root, 'scripts/build-dist.sh'), 'utf8'), /\bhero-gl\.js\b/);
+  assert.match(readFileSync(path.join(root, 'scripts/local-server.mjs'), 'utf8'), /'hero-gl\.js'/);
+  assert.match(readFileSync(path.join(root, 'cloudflare/_headers'), 'utf8'), /^\/hero-gl\.js\n {2}Cache-Control: public, max-age=86400, must-revalidate$/m);
+});
+
 test('CSS・JSのキャッシュ識別子（?v=）が、全ページでそろっている', () => {
   // styles.css を変えたのに ?v= を上げ忘れ、再訪者に最大24時間古いCSSが出た事故（2026-08）の再発防止。
   for (const asset of ['styles.css', 'app.js', 'contact.css', 'site-events.js', 'fonts.js', 'motion.css', 'motion.js']) {

@@ -245,6 +245,20 @@ img { height: auto; }
 .hero__emblem { position: relative; z-index: 1; width: 100%;
   -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent);
   transform: translateY(calc(var(--hero-p, 0) * -48px)) scale(calc(1 - var(--hero-p, 0) * .12)); }
+/* エンブレムを囲む金の輪（導入で一周描かれ、スクロールでエンブレムと一緒に動く）。svg の max-width を外す（幅だけ縮んで中心がずれた）。
+   線は viewBox の単位で約1px。non-scaling-stroke は破線を画面の長さで数え、一周が半分しか描かれなかった。 */
+.hero__ring { position: absolute; left: -6%; top: -6%; z-index: 0; width: 112%; height: 112%; max-width: none; overflow: visible; pointer-events: none;
+  opacity: calc(.9 - var(--hero-p, 0) * .9); transform: translateY(calc(var(--hero-p, 0) * -48px)) scale(calc(1 - var(--hero-p, 0) * .12)); }
+.hero__ring circle { fill: none; stroke: var(--gold); stroke-opacity: .5; stroke-width: .4; stroke-dasharray: 1; }
+/* オーロラ（R7）: 3枚の光の止まった姿（漂いは motion.css）。文字の乗る中央は暗く（4.5:1以上）、下は消して導入帯へつなぐ。
+   PC の条件がそろうと motion.js がシェーダーのキャンバス（.hero__gl）と入れ替える。 */
+.hero__aurora, .hero__gl { display: none; }
+[data-scene="dawn"] :is(.hero__aurora, .hero__gl) { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 58%, transparent 96%); mask-image: linear-gradient(#000 58%, transparent 96%); }
+.hero__aurora i { position: absolute; border-radius: 50%; }
+.hero__aurora i:nth-child(1) { left: -30%; top: -38%; width: 110%; height: 72%; background: radial-gradient(closest-side, rgba(173,143,198,.3), rgba(173,143,198,.1) 55%, transparent); }
+.hero__aurora i:nth-child(2) { right: -34%; top: -30%; width: 70%; height: 56%; background: radial-gradient(closest-side, rgba(222,196,143,.15), rgba(222,196,143,.04) 55%, transparent); }
+.hero__aurora i:nth-child(3) { left: 8%; top: 30%; width: 84%; height: 64%; background: radial-gradient(closest-side, rgba(58,44,85,.6), rgba(58,44,85,.2) 60%, transparent); }
 .hero__inner { position: relative; z-index: 1; max-width: 1100px; }
 .hero h1 { font-family: var(--f-serif-jp); font-weight: 700; font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.24; letter-spacing: .01em; margin: 1rem 0 0;
   font-feature-settings: "palt"; text-wrap: balance; word-break: auto-phrase; line-break: strict; }
@@ -1067,7 +1081,7 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero__glow::before { animation: none; }
-  .hero__emblem { transform: none; }
+  .hero__emblem, .hero__ring { transform: none; }
 }
 
 /* ---------- 実績（ホームだけ）: 1件ずつ大きく ----------

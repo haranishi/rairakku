@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 rm -rf dist
 mkdir -p dist
 cp -R assets dist/assets
-cp ./*.html app.js motion.js fonts.js styles.css motion.css contact-data.js contact.js contact.css site-events.js favicon.svg robots.txt sitemap.xml site.webmanifest dist/
+cp ./*.html app.js motion.js hero-gl.js fonts.js styles.css motion.css contact-data.js contact.js contact.css site-events.js favicon.svg robots.txt sitemap.xml site.webmanifest dist/
 # _headers は雛形のコピーではなく、CSP にインラインスクリプトのハッシュを差し込んで作る。
 node scripts/build-headers.mjs dist
 cp cloudflare/_routes.json dist/_routes.json

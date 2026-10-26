@@ -104,6 +104,9 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
 for (const [width, height] of [[390, 844], [1440, 900]]) {
   test(`T1 暗いヒーローの文字は、背後のいちばん明るい所に対しても4.5:1以上（${width}px）`, async ({ page }) => {
     await open(page, width, height);
+    // 導入（REQ-motion T2b・幕が上がってから1.6秒）が済んでから、文字の矩形を測る。途中だと、小見出しが横に広がった
+    // （字間が詰まる前の）矩形を測り、撮影（動きは終わりへ早送り）では隣の金の罫まで「背景」に入ってしまう。
+    await page.waitForFunction(() => document.documentElement.classList.contains('mo-hero-done') || !document.documentElement.classList.contains('mo'));
     const targets = await page.evaluate(() => ['.hero .eyebrow', '#hero-title', '#hero-title .accent', '#hero-title .en', '.hero__sub', '.hero__cta .btn--ghost'].map((sel) => {
       const el = document.querySelector(sel);
       const range = document.createRange();

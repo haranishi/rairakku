@@ -15,12 +15,15 @@ test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\//, route => route.abort());
 });
 
-/** ページを開き（ローディングなし）、コンソールのエラー・警告と例外を集める。遮断した外部（フォント）の読み込み失敗は数えない。 */
+/** ページを開き（ローディングなし）、コンソールのエラー・警告と例外を集める。遮断した外部（フォント）の読み込み失敗は数えない。
+ *  ヒーローのシェーダー（T2b・PC幅で導入の後に動く）を、ヘッドレスはGPUの無い合成のために毎コマ読み戻し、ドライバーが
+ *  「GPU stall due to ReadPixels」を出す。サイトのコードは読み戻さない（実機では出ない）ので、この1文だけは数えない。 */
 async function open(page, query = '', file = 'index.html') {
   const errors = [];
   page.on('console', m => {
     if (m.type() !== 'error' && m.type() !== 'warning') return;
     if (/^Failed to load resource/.test(m.text()) && /^https:\/\//.test(m.location().url || '')) return;
+    if (m.type() === 'warning' && /GPU stall due to ReadPixels/.test(m.text())) return;
     errors.push(`${m.type()}: ${m.text()}`);
   });
   page.on('pageerror', e => errors.push(`pageerror: ${e.message}`));
@@ -47,10 +50,11 @@ const scrollTo = (page, y) => page.evaluate(top => { document.documentElement.st
 const topOf = (page, sel) => page.evaluate(s => document.querySelector(s).getBoundingClientRect().top + scrollY, sel);
 
 // ================================================================ 実寸
-test('実寸: motion.js ≤ 24,576B・motion.css ≤ 12,288B（無圧縮）', ({ browserName }) => {
+// 上限は段階ごと（T1 の指摘で motion.js は 28KB に、motion.css は T2b の段階で 20KB に。最終は REQ の 30KB）。
+test('実寸: motion.js ≤ 28,672B・motion.css ≤ 20,480B（無圧縮）', ({ browserName }) => {
   chromiumOnly(browserName, 'ファイルの大きさはブラウザに依らない');
-  expect(statSync(path.join(root, 'motion.js')).size).toBeLessThanOrEqual(24576);
-  expect(statSync(path.join(root, 'motion.css')).size).toBeLessThanOrEqual(12288);
+  expect(statSync(path.join(root, 'motion.js')).size).toBeLessThanOrEqual(28672);
+  expect(statSync(path.join(root, 'motion.css')).size).toBeLessThanOrEqual(20480);
 });
 
 // ================================================================ 段階（R1）
