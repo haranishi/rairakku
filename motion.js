@@ -34,6 +34,19 @@
     var view = mode === 'view', from = view ? top - vh : top, span = view ? height + vh : height - vh;
     return span > 0 ? clamp((y - from) / span, 0, 1) : (y >= from ? 1 : 0);
   }
+  // dark scenes: [top, bottom] pairs, touching ones joined; a band is "in the dark" when it lies wholly inside one
+  function mergeZones(list) {
+    var out = [];
+    list.filter(function (z) { return z && z[1] > z[0]; }).sort(function (p, q) { return p[0] - q[0]; }).forEach(function (z) {
+      var last = out[out.length - 1];
+      if (last && z[0] <= last[1] + 1) last[1] = Math.max(last[1], z[1]); else out.push([z[0], z[1]]);
+    });
+    return out;
+  }
+  function within(zones, a, b) {
+    for (var i = 0; i < zones.length; i++) if (a >= zones[i][0] - 0.5 && b <= zones[i][1] + 0.5) return true;
+    return false;
+  }
   function damp(cur, target, lambda, dt) { return target + (cur - target) * Math.exp(-lambda * dt); }
   function quantize(v, step) { return Math.round(Math.round(v / step) * step * 1e6) / 1e6 || 0; }
   function formatCount(text, t) {
@@ -43,7 +56,7 @@
       return /^0\d+$/.test(m) ? ('000000000' + s).slice(-m.length) : s;
     });
   }
-  if (typeof module === 'object' && module.exports) module.exports = { decideTier: decideTier, graphemes: graphemes, splitUnits: splitUnits, progressOf: progressOf, damp: damp, quantize: quantize, formatCount: formatCount };
+  if (typeof module === 'object' && module.exports) module.exports = { decideTier: decideTier, graphemes: graphemes, splitUnits: splitUnits, progressOf: progressOf, mergeZones: mergeZones, within: within, damp: damp, quantize: quantize, formatCount: formatCount };
   if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
   // ==== browser
@@ -86,7 +99,7 @@
   }
 
   // ---- page positions (offsetTop chain: no transforms)
-  var boxes = [];
+  var boxes = [], darks = [], zones = [], railEl = null, railH = 0;
   function box(el, fx) { var b = { el: el, top: 0, left: 0, w: 0, h: 0, fx: fx }; boxes.push(b); return b; }
   function measure() {
     S.vh = win.innerHeight; S.vw = win.innerWidth; S.max = root.scrollHeight - S.vh;
@@ -95,15 +108,22 @@
       for (var n = b.el; n; n = n.offsetParent) { b.top += n.offsetTop; b.left += n.offsetLeft; }
       b.w = b.el.offsetWidth; b.h = b.el.offsetHeight;
     });
+    // data-dark: the whole element, or its top N% (data-dark="50"). CSS may switch one off with --dark: 0 (the process stage when it is not pinned).
+    zones = mergeZones(darks.map(function (b) {
+      var part = parseFloat(b.el.getAttribute('data-dark'));
+      return getComputedStyle(b.el).getPropertyValue('--dark').trim() === '0' ? null : [b.top, b.top + b.h * (part > 0 && part < 100 ? part / 100 : 1)];
+    }));
+    railH = railEl ? railEl.offsetHeight : 0;
     if (splits.some(function (el) { return el.offsetWidth !== el.__moSplit.w; })) resplit();
     wake();
   }
 
   // ---- header, floating CTA, home scene (every tier)
   function core() {
-    var $ = function (s) { return doc.querySelector(s); }, header = $('#header'), menu = $('#menu'), hero = $('.hero'), rail = $('.rail'), fab = $('.floating-cta');
-    var links = rail ? [].slice.call(rail.querySelectorAll('a[href^="#"]')) : [], hB = hero && box(hero), dB = $('.dawn') && box($('.dawn'));
+    var $ = function (s) { return doc.querySelector(s); }, header = $('#header'), menu = $('#menu'), hero = $('.hero'), rail = railEl = $('.rail'), fab = $('.floating-cta');
+    var links = rail ? [].slice.call(rail.querySelectorAll('a[href^="#"]')) : [], hB = hero && box(hero);
     var headB = header && box(header), ctaB = $('.hero__cta') && box($('.hero__cta')), cB = $('#contact') && box($('#contact'));
+    darks = [].map.call(doc.querySelectorAll('[data-dark]'), function (el) { return box(el); });
     var chB = links.map(function (a) { var el = doc.getElementById(a.getAttribute('href').slice(1)); return el && box(el); });
     // The form creates/replaces its start button later; leave contact.js and the form layout alone.
     var wizard = $('#contact-wizard');
@@ -119,9 +139,11 @@
       if (header) flag(header, 'is-scrolled', y > 24);
       // 固定ボタンは位置で毎コマ決める（IntersectionObserver の通知では、320×568 で飛び越すと古い状態が残った）。
       if (fab) flag(fab, 'is-hidden', !!(ctaB && ctaB.top + ctaB.h > y) || !!(cB && cB.top - y < s.vh && cB.top + cB.h > y));
+      // 暗い場面（ヒーロー・導入帯・夜明けの帯の上半分・進め方の舞台・フッター）の中にいる間だけ、ヘッダーと章の目印は明るい色になる。
+      if (header) flag(header, 'is-on-dark', !(menu && menu.classList.contains('is-open')) && within(zones, y, y + headB.h));
+      if (rail) put('railDark', within(zones, y + (s.vh - railH) / 2, y + (s.vh + railH) / 2), function (v) { cls(rail, 'is-on-dark', v); });
       if (!hero) return;
       put('p', on ? clamp(y / hh, 0, 1).toFixed(3) : '', function (v) { css(hero, '--hero-p', v); });
-      if (header) flag(header, 'is-on-dark', !(menu && menu.classList.contains('is-open')) && y + headB.h < (dB && dB.h ? dB.top + dB.h / 2 : hh));
       if (!rail) return;
       for (i = 0; i < chB.length; i++) if (chB[i] && chB[i].top - y < s.vh * 0.4) cur = i;
       flag(rail, 'is-visible', y > hh * 0.6 && cur >= 0);

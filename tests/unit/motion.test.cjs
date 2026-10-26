@@ -7,7 +7,7 @@ const path = require('node:path');
 // 動きの挙動そのものは tests/motion-engine.spec.mjs が実ブラウザで見る。
 const root = path.resolve(__dirname, '../..');
 const motion = require('../../motion.js');
-const { decideTier, splitUnits, graphemes, progressOf, damp, quantize, formatCount } = motion;
+const { decideTier, splitUnits, graphemes, progressOf, mergeZones, within, damp, quantize, formatCount } = motion;
 const read = name => readFileSync(path.join(root, name), 'utf8');
 const join = units => units.map(u => typeof u === 'string' ? u : u.join('')).join('');
 
@@ -105,6 +105,21 @@ test('進行度 view: 上端が画面の下端に入ってから、下端が画�
   assert.equal(progressOf(1000, 0, 0, 999, 'view'), 0, '高さも画面も0: 手前は 0');
   assert.equal(progressOf(1000, 0, 0, 1000, 'view'), 1, '高さも画面も0: 着いたら 1');
   for (let y = 0, last = -1; y <= 1500; y += 50) { const now = v(y); assert.ok(now >= last, `y=${y} で戻った`); last = now; }
+});
+
+test('暗い場面: 重なる・接する帯は1つにつながり、帯が丸ごと入っている間だけ「暗い」', () => {
+  assert.deepEqual(mergeZones([[200, 300], [0, 100], [100, 200], [500, 600]]), [[0, 300], [500, 600]], '接する帯（ヒーロー・導入帯・夜明けの帯の上半分）は1つにつながる');
+  assert.deepEqual(mergeZones([[0, 100], [50, 80]]), [[0, 100]], '中に入る帯で広げない');
+  assert.deepEqual(mergeZones([null, [10, 10], [20, 5], [0, 40]]), [[0, 40]], '空・逆さの帯と、CSS が消した帯（null）は捨てる');
+  assert.deepEqual(mergeZones([]), []);
+  const zones = mergeZones([[0, 1000], [1400, 2000]]);
+  assert.equal(within(zones, 0, 76), true, '上端が帯の上端に着いている');
+  assert.equal(within(zones, 924, 1000), true, '下端が帯の下端に着くまで');
+  assert.equal(within(zones, 925, 1001), false, '下端が帯を出たら、暗くない');
+  assert.equal(within(zones, -10, 66), false, '上端が帯を出ていても、暗くない');
+  assert.equal(within(zones, 1100, 1176), false, '帯と帯の間');
+  assert.equal(within(zones, 1400, 1476), true, '2つ目の帯');
+  assert.equal(within([], 0, 10), false);
 });
 
 test('減衰: フレームの間隔が違っても、同じ時間で同じ所へ着き、目標へ収束する', () => {
