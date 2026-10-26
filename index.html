@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-scene="dawn">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,8 +28,10 @@ html:has(#loader){background:#0b0812}
 html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation:loader-reveal .01s linear 4.6s forwards}
 @keyframes loader-reveal{to{visibility:visible}}
 </style>
-<link rel="stylesheet" href="styles.css?v=16" />
+<link rel="stylesheet" href="styles.css?v=17" />
 <link rel="stylesheet" href="contact.css?v=3" />
+<!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
+<noscript><style>.site-header{position:absolute}</style></noscript>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -107,17 +109,17 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 </svg>
 
 <!-- ============ Header ============ -->
-<header class="site-header" id="header">
+<header class="site-header is-on-dark" id="header">
   <a class="brand" href="index.html" aria-label="Lilac ホーム">
-    <img src="assets/emblem-trans.webp" alt="" width="330" height="330" fetchpriority="low" />
+    <img src="assets/loader/emblem-dark.webp" alt="" width="330" height="330" />
     <span><span class="wordmark"><i class="dia"></i>Lilac</span><small>ライラック</small></span>
   </a>
   <nav class="nav" aria-label="メインナビゲーション">
     <a href="works.html">Works</a>
     <a href="services.html">Services</a>
-    <a href="#why">選ばれる理由</a>
+    <a href="#why">Why Lilac</a><a class="nav__pricing" href="#pricing">Pricing</a>
     <a href="about.html">About</a>
-    <a href="#contact">Contact</a>
+    <a class="nav__contact" href="#contact">Contact</a>
   </nav>
   <a class="btn btn--primary btn--sm header-cta" href="#contact">無料で相談する<svg class="arrow" width="16" height="16"><use href="#i-arrow"/></svg></a>
   <button class="hamburger" id="hamburger" aria-label="メニュー" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -127,41 +129,53 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <a href="works.html">制作事例<span>WORKS</span></a>
   <a href="services.html">サービス<span>SERVICES</span></a>
   <a href="#why">選ばれる理由<span>WHY LILAC</span></a>
+  <a href="#pricing">料金<span>PRICING</span></a>
+  <a href="#process">進め方<span>PROCESS</span></a>
   <a href="about.html">わたしについて<span>ABOUT</span></a>
   <a href="#contact">お問い合わせ<span>CONTACT</span></a>
   <p class="menu-foot">秋田・由利本荘 ｜ lilac.webstudio00@gmail.com</p>
 </div>
 
 <main>
-  <!-- ============ Hero ============ -->
+  <!-- ============ Hero（夜明け：ヒーローだけ黒×金。エンブレム→h1→補足→ボタンの中央寄せ）============ -->
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero__glow"></div>
-    <img class="hero__emblem" src="assets/emblem-trans.webp" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" width="330" height="330" fetchpriority="low" />
+    <div class="hero__mark">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <img class="hero__emblem" src="assets/loader/emblem-dark.webp" alt="Lilac エンブレム — 狼・山・ライラックの花・グラス・稲穂" width="330" height="330" fetchpriority="high" />
+    </div>
     <div class="container hero__inner">
-      <p class="eyebrow">Web Design Studio &middot; Akita</p>
-      <h1 id="hero-title">届くWebを、<span class="accent">作品</span>で語る。<span class="en">Bloom your connection.</span></h1>
-      <p class="hero__sub">企画から実装・運用まで、一人で完結する。</p>
-      <p class="hero__desc">秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリから、業務システム・自動化まで。AIを使い倒し、制作会社並みの幅を個人の距離と価格で。</p>
+      <p class="eyebrow eyebrow--center">Web Design Studio &middot; Akita</p>
+      <h1 id="hero-title" class="bx">届くWebを、<span class="accent">作品</span>で語る。<span class="en">Bloom your connection.</span></h1>
+      <p class="hero__sub bx">企画から<wbr>実装・運用まで、<wbr>一人で<wbr>完結する。</p>
       <div class="hero__cta">
         <a class="btn btn--primary" href="#contact">無料で相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
         <a class="btn btn--ghost" href="works.html">制作事例を見る</a>
       </div>
-      <div class="hero__meta">
+    </div>
+    <span class="hero__scroll" aria-hidden="true">SCROLL</span>
+  </section>
+
+  <!-- ============ Intro（導入帯：旧ヒーローの説明と数字。文言は変えていない）============ -->
+  <section class="intro" aria-label="Lilacについて">
+    <div class="container">
+      <p class="hero__desc reveal bx"><span>秋田・<wbr>由利本荘のWeb制作 Lilac（ライラック）。</span><span>Webサイト・LP・Webアプリから、<wbr>業務システム・<wbr>自動化まで。</span><span>AIを<wbr>使い倒し、<wbr>制作会社並みの<wbr>幅を<wbr>個人の<wbr>距離と<wbr>価格で。</span></p>
+      <div class="hero__meta reveal" data-d="1">
         <div><strong>AKITA</strong>拠点 — 秋田・由利本荘</div>
         <div><strong>EST. 2026</strong>個人事業 / 一気通貫</div>
         <div><strong>4 areas</strong>サイト・LP・アプリ・自動化</div>
       </div>
     </div>
-    <span class="hero__scroll">SCROLL</span>
   </section>
+  <!-- 夜明けの帯（夜→紙色）。途中の中間色の上ではコントラストが崩れるので、文字は置かない。 -->
+  <div class="dawn" aria-hidden="true"></div>
 
   <!-- ============ Works ============ -->
   <section class="section" id="works" aria-labelledby="works-title">
     <div class="container">
       <header class="section__head reveal">
         <p class="eyebrow">Works &middot; 01</p>
-        <h2 class="display" id="works-title">テンプレではない。<br><em>実際に動く</em>ものを、公開しています。</h2>
-        <p class="lead">「作品で語る」がLilacの方針です。公開しているものは実物の画面とリンクを載せています。そのまま触って品質を確かめてください。<small style="display:block;color:var(--ink-3);margin-top:8px;">※ クライアント案件は、掲載の許諾を得たものだけ載せています。</small></p>
+        <h2 class="display bx" id="works-title">テンプレではない。<br><em>実際に動く</em>ものを、<wbr>公開しています。</h2>
+        <p class="lead bx">「作品で語る<span class="nb">」が</span>Lilacの<wbr>方針です。<wbr>公開しているものは<wbr>実物の<wbr>画面と<wbr>リンクを<wbr>載せています。<wbr>そのまま<wbr>触って<wbr>品質を<wbr>確かめてください。<small style="display:block;color:var(--ink-3);margin-top:8px;" class="bx">※ クライアント案件は、<wbr>掲載の<wbr>許諾を<wbr>得たものだけ載せています。</small></p>
       </header>
 
       <div class="works-grid">
@@ -169,9 +183,9 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
           <div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">PWA / 多言語</span></div>
-            <h3>市民科学アプリ「ザリダス」</h3>
-            <p>多言語対応・PWA・AI画像判定の市民参加型アプリ。地域×環境テーマで企画から開発まで。</p>
-            <p class="work-card__result">公開運用中<a class="textlink" href="https://zaridasu.com" target="_blank" rel="noopener">zaridasu.com を開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
+            <h3 class="bx">市民科学アプリ<wbr>「ザリダス」</h3>
+            <p class="bx">多言語対応・PWA・AI画像判定の<wbr>市民参加型アプリ。<wbr>地<span class="nb">域×環</span>境テーマで<wbr>企画から<wbr>開発まで。</p>
+            <p class="work-card__result bx">公開運用中<a class="textlink" href="https://zaridasu.com" target="_blank" rel="noopener">zaridasu.com を<wbr>開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
           </div>
         </article>
 
@@ -179,9 +193,9 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
           <div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/shufuto-demo-poster.webp" width="1200" height="750" aria-label="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる様子のデモ映像"><source src="assets/works/shufuto-demo.mp4" type="video/mp4" /><img src="assets/works/shufuto-demo-poster.webp" alt="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div>
-            <h3>シフト管理アプリ「シュフト」</h3>
-            <p>週単位でシフトを管理できる、スタッフとマネージャーのためのWebアプリ。シフトの作成・共有から人件費の把握まで一元化。</p>
-            <p class="work-card__result">公開運用中<a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">シュフトを開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
+            <h3 class="bx">シフト管理アプリ<wbr>「シュフト」</h3>
+            <p class="bx">週単位で<wbr>シフトを<wbr>管理できる、<wbr>スタッフと<wbr>マネージャーのためのWebアプリ。<wbr>シフトの<wbr>作成・共有から<wbr>人件費の<wbr>把握まで<wbr>一元化。</p>
+            <p class="work-card__result bx">公開運用中<a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">シュフトを<wbr>開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
           </div>
         </article>
 
@@ -189,19 +203,19 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
           <div class="work-card__media"><img src="assets/works/gtrtokyo.webp" alt="GTR TOKYOのサイト。ピンクのロゴと『930HP GT-R プライベートガイド』の見出しが、夜の東京に停まるマゼンタのGT-Rの写真に重なっている。" width="1200" height="750" loading="lazy" /></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">多言語 / GA4</span></div>
-            <h3>GT-R体験ドライブ「<span style="white-space:nowrap">GTR TOKYO</span>」</h3>
-            <p>訪日ゲスト向けの多言語サイト。表示の高速化から、GA4計測・週次レポート自動化まで運用を支援。</p>
-            <p class="work-card__result">公開運用中<a class="textlink" href="https://www.gtrtokyo.com/ja" target="_blank" rel="noopener">gtrtokyo.com を開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
+            <h3 class="bx">GT-R体験ドライブ<wbr>「<span style="white-space:nowrap">GTR TOKYO</span>」</h3>
+            <p class="bx">訪日ゲスト向けの<wbr>多言語サイト。<wbr>表示の<wbr>高速化から、GA4計測・週次レポート<wbr>自動化まで<wbr>運用を<wbr>支援。</p>
+            <p class="work-card__result bx">公開運用中<a class="textlink" href="https://www.gtrtokyo.com/ja" target="_blank" rel="noopener">gtrtokyo.com を<wbr>開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
           </div>
         </article>
 
         <article class="work-card reveal" data-d="4">
-          <div class="work-card__media work-card__media--note"><span class="note">社内向け<small>お客様の業務データを扱うため、画面は掲載していません</small></span></div>
+          <div class="work-card__media work-card__media--note"><span class="note">社内向け<small class="bx">お客様の<wbr>業務データを<wbr>扱うため、<wbr>画面は<wbr>掲載していません</small></span></div>
           <div class="work-card__body">
             <div class="work-card__tags"><span class="tag tag--lilac">自動化 / 分析</span><span class="tag">GAS / GA4</span></div>
-            <h3>運用データの分析自動化</h3>
-            <p>各種データをGASで自動集計・可視化。手作業のレポートを仕組みに変え、改善提案まで内製。</p>
-            <p class="work-card__result">レポートを <b>自動化</b></p>
+            <h3 class="bx">運用データの<wbr>分析自動化</h3>
+            <p class="bx">各種データをGASで<wbr>自動集計・可視化。<wbr>手作業の<wbr>レポートを<wbr>仕組みに<wbr>変え、<wbr>改善提案まで<wbr>内製。</p>
+            <p class="work-card__result bx">レポートを<wbr> <b>自動化</b></p>
           </div>
         </article>
       </div>
@@ -217,16 +231,16 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
     <div class="container">
       <header class="section__head reveal">
         <p class="eyebrow">Services &middot; 02</p>
-        <h2 class="display" id="services-title">Webも、アプリも、システムも。<br><em>窓口ひとつ</em>で、全部任せられる。</h2>
-        <p class="lead">サイト制作だけで終わりません。予約システム、業務システム、業務の自動化、そして公開後の解析・改善まで。一人で一気通貫だから、話が早くて、つながりが切れません。</p>
+        <h2 class="display bx" id="services-title">Webも、<wbr>アプリも、<wbr>システムも。<br><em>窓口ひとつ</em>で、<wbr>全部<wbr>任せられる。</h2>
+        <p class="lead bx">サイト制作だけで<wbr>終わりません。<wbr>予約システム、<wbr>業務システム、<wbr>業務の<wbr>自動化、<wbr>そして<wbr>公開後の<wbr><span class="nb">解析・改善</span>まで。<wbr>一人で<wbr>一気通貫だから、<wbr>話が<wbr>早くて、<wbr>つながりが<wbr>切れません。</p>
       </header>
 
       <div class="services-list">
         <div class="service-row reveal" data-d="1">
           <svg class="svc-icon" viewBox="0 0 24 24"><use href="#i-web"/></svg>
           <div>
-            <h3><span class="en">Website / LP</span>Webサイト・LP制作</h3>
-            <p>コーポレート、店舗、ブランドサイト、ランディングページ。情報設計とデザインで「伝わる・問い合わせが増える」状態をつくります。</p>
+            <h3 class="bx"><span class="en">Website / LP</span>Webサイト・LP制作</h3>
+            <p class="bx">コーポレート、<wbr>店舗、<wbr>ブランドサイト、<wbr>ランディングページ。<wbr>情報設計と<wbr>デザインで<wbr>「伝わる・問い合わせが<wbr>増える」状態を<wbr>つくります。</p>
             <div class="meta"><span>情報設計・構成</span><span>デザイン</span><span>SEO・表示速度</span><span>公開後の運用・改善</span></div>
           </div>
           <a class="btn btn--ghost btn--sm service-row__cta" href="services.html#web">詳しく</a>
@@ -235,8 +249,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
         <div class="service-row reveal" data-d="2">
           <svg class="svc-icon" viewBox="0 0 24 24"><use href="#i-app"/></svg>
           <div>
-            <h3><span class="en">Web App / System</span>Webアプリ・システム開発</h3>
-            <p>予約・会員・決済（Stripe）、業務システム、PWA。「動くもの」を実際に作って公開してきた技術力で、テンプレでは届かない要望に応えます。</p>
+            <h3 class="bx"><span class="en">Web App / System</span>Webアプリ・システム開発</h3>
+            <p class="bx">予約・会員・決済<wbr>（Stripe）、<wbr>業務システム、PWA。<wbr>「動くもの<span class="nb">」を</span><wbr>実際に<wbr>作って<wbr>公開してきた<wbr>技術力で、<wbr>テンプレでは<wbr>届かない<wbr>要望に<wbr>応えます。</p>
             <div class="meta"><span>要件定義</span><span>フロント／バック実装</span><span>認証・決済</span><span>保守</span></div>
           </div>
           <a class="btn btn--ghost btn--sm service-row__cta" href="services.html#app">詳しく</a>
@@ -245,8 +259,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
         <div class="service-row reveal" data-d="3">
           <svg class="svc-icon" viewBox="0 0 24 24"><use href="#i-auto"/></svg>
           <div>
-            <h3><span class="en">Automation</span>業務自動化・分析</h3>
-            <p>定型業務の自動化、データ集計、AIを使ったパイプライン化。「人がやらなくていいこと」を仕組みに変え、アクセス解析・効果測定まで。</p>
+            <h3 class="bx"><span class="en">Automation</span>業務自動化・分析</h3>
+            <p class="bx">定型業務の<wbr>自動化、<wbr>データ集計、AIを<wbr>使った<wbr>パイプライン化。<wbr>「人が<wbr>やらなくていいこと<span class="nb">」を</span><wbr>仕組みに<wbr>変え、<wbr>アクセス解析・効果測定まで。</p>
             <div class="meta"><span>GAS・API連携</span><span>データ集計</span><span>GA4 計測</span><span>ダッシュボード</span></div>
           </div>
           <a class="btn btn--ghost btn--sm service-row__cta" href="services.html#auto">詳しく</a>
@@ -260,30 +274,30 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
     <div class="container">
       <header class="section__head section__head--center reveal">
         <p class="eyebrow eyebrow--center">Why Lilac &middot; 03</p>
-        <h2 class="display" id="why-title">秋田で、<em>選ばれる理由</em>。</h2>
-        <p class="lead">同じ価格帯のフリーランスにも、地元の制作会社にもない交点に立っています。</p>
+        <h2 class="display bx" id="why-title">秋田で、<em>選ばれる<wbr>理由</em>。</h2>
+        <p class="lead bx">同じ<wbr>価格帯の<wbr>フリーランスにも、<wbr>地元の<wbr>制作会社にもない<wbr>交点に<wbr>立っています。</p>
       </header>
 
       <div class="why-grid">
         <article class="why-card reveal" data-d="1"><div class="why-card__no">01</div>
-          <h3>Webもアプリも、システムも、窓口ひとつ。</h3>
-          <p>サイト制作から予約システム、業務システム、自動化まで、一人で一気通貫。やりとりがシンプルです。</p></article>
+          <h3 class="bx">Webも<wbr>アプリも、<wbr>システムも、<wbr>窓口ひとつ。</h3>
+          <p class="bx">サイト制作から<wbr>予約システム、<wbr>業務システム、<wbr>自動化まで、<wbr>一人で<wbr>一気通貫。<wbr>やりとりが<wbr>シンプルです。</p></article>
         <article class="why-card reveal" data-d="2"><div class="why-card__no">02</div>
-          <h3>AIを使い倒すから、早くて無理のない価格。</h3>
-          <p>自作のAI制作パイプラインで、制作会社並みの幅を、個人ならではの価格と短納期で。</p></article>
+          <h3 class="bx">AIを<wbr>使い倒すから、<wbr>早くて<wbr>無理のない<wbr>価格。</h3>
+          <p class="bx">自作のAI制作パイプラインで、<wbr>制作会社並みの<wbr>幅を、<wbr>個人ならではの<wbr>価格と<wbr>短納期で。</p></article>
         <article class="why-card reveal" data-d="3"><div class="why-card__no">03</div>
-          <h3>テンプレじゃない。実際に動くものを公開。</h3>
-          <p>市民科学アプリ「ザリダス」など、自分で作って運用中の実物で品質を確かめられます。</p></article>
+          <h3 class="bx">テンプレじゃない。<wbr>実際に動くものを<wbr>公開。</h3>
+          <p class="bx">市民科学アプリ<wbr>「ザリダス」など、<wbr>自分で<wbr>作って<wbr>運用中の<wbr>実物で<wbr>品質を<wbr>確かめられます。</p></article>
         <article class="why-card reveal" data-d="4"><div class="why-card__no">04</div>
-          <h3>作って終わりにしない。解析・改善まで。</h3>
-          <p>アクセス解析・表示速度・改善まで含め、「問い合わせが増える」状態を目指します。</p></article>
+          <h3 class="bx">作って<wbr>終わりにしない。<wbr><span class="nb">解析・改善</span>まで。</h3>
+          <p class="bx">アクセス解析・表示速度・改善まで<wbr>含め、<wbr>「問い合わせが<wbr>増える」状態を<wbr>目指します。</p></article>
         <article class="why-card reveal" data-d="1"><div class="why-card__no">05</div>
-          <h3>できること・できないことを、正直に。</h3>
-          <p>実績も数字も盛りません。最初に範囲をはっきりお伝えし、ソース・ドメイン・サーバーもお渡しします。</p></article>
+          <h3 class="bx">できること・できないことを、<wbr>正直に。</h3>
+          <p class="bx">実績も<wbr>数字も<wbr>盛りません。<wbr>最初に<wbr>範囲を<wbr>はっきり<wbr>お伝えし、<wbr><span class="nb">ソース・ドメイン・サーバー</span>も<wbr>お渡しします。</p></article>
         <article class="why-card reveal" data-d="2" style="background:var(--ink);color:var(--paper);border-color:transparent">
           <div class="why-card__no" style="color:var(--gold-l)">＋</div>
-          <h3 style="color:var(--paper)">秋田・由利本荘から、伴走します。</h3>
-          <p style="color:rgba(250,248,244,.7)">同じ地域の事業者として、経営やお金まわりの相談にも。顔が見える距離で長くお付き合いします。</p></article>
+          <h3 style="color:var(--paper)" class="bx">秋田・<wbr>由利本荘から、<wbr>伴走します。</h3>
+          <p style="color:rgba(250,248,244,.7)" class="bx">同じ<wbr>地域の<wbr>事業者として、<wbr>経営や<wbr>お金まわりの<wbr>相談にも。<wbr>顔が<wbr>見える<wbr>距離で<wbr>長く<wbr>お付き合いします。</p></article>
       </div>
     </div>
   </section>
@@ -293,52 +307,52 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
     <div class="container">
       <header class="section__head section__head--center reveal">
         <p class="eyebrow eyebrow--center">Pricing &middot; 04</p>
-        <h2 class="display" id="pricing-title">料金は、<em>正直に</em>。</h2>
-        <p class="lead">目安レンジを最初に提示します。完全非公開にはしません。まずは無料のお見積もりから。</p>
+        <h2 class="display bx" id="pricing-title">料金は、<em>正直に</em>。</h2>
+        <p class="lead bx">目安レンジを<wbr>最初に<wbr>提示します。<wbr>完全非公開にはしません。<wbr>まずは<wbr>無料の<wbr>お見積もりから。</p>
       </header>
 
       <div class="pricing">
         <article class="price-card reveal" data-d="1">
-          <p class="plan-en">Simple</p><p class="plan">シンプル</p>
+          <p class="plan-en">Simple</p><p class="plan bx">シンプル</p>
           <p class="amount">¥50,000<small> 〜</small></p>
-          <ul><li>1ページLP / 小規模サイト</li><li>スマホ最適化</li><li>お問い合わせ導線</li><li>公開・初期設定</li></ul>
+          <ul><li class="bx">1ページLP / 小規模サイト</li><li class="bx">スマホ最適化</li><li class="bx">お問い合わせ導線</li><li class="bx">公開・初期設定</li></ul>
         </article>
         <article class="price-card is-featured reveal" data-d="2">
-          <p class="plan-en">Standard</p><p class="plan">スタンダード</p>
+          <p class="plan-en">Standard</p><p class="plan bx">スタンダード</p>
           <p class="amount">¥300,000<small> 〜</small></p>
-          <ul><li>複数ページ・本格デザイン</li><li>SEO・表示速度の作り込み</li><li>Googleマップ・予約連携</li><li>GA4 計測設計</li></ul>
+          <ul><li class="bx">複数ページ・本格<wbr>デザイン</li><li class="bx">SEO・表示速度の<wbr>作り込み</li><li class="bx">Googleマップ・予約連携</li><li class="bx">GA4 計測設計</li></ul>
         </article>
         <article class="price-card reveal" data-d="3">
-          <p class="plan-en">Custom</p><p class="plan">カスタム</p>
+          <p class="plan-en">Custom</p><p class="plan bx">カスタム</p>
           <p class="amount">¥500,000<small> 〜</small></p>
-          <ul><li>Webアプリ・予約・決済</li><li>システム / 自動化</li><li>多言語・大規模</li><li>要件定義から</li></ul>
+          <ul><li class="bx">Webアプリ・予約・決済</li><li class="bx">システム / <wbr>自動化</li><li class="bx">多言語・<wbr>大規模</li><li class="bx">要件定義から</li></ul>
         </article>
       </div>
-      <p class="pricing-note reveal">月額保守 <b>¥3,000</b>　／　ソース・ドメイン・サーバーは <b>お渡し＝資産が残る・縛りなし</b>　／　ドメイン・サーバー費用は別途</p>
+      <p class="pricing-note reveal bx"><span class="pricing-note__seg">月額保守 <b>¥3,000</b><i aria-hidden="true">／</i></span><span class="pricing-note__seg"><span class="nb">ソース・ドメイン・サーバー</span>は<wbr> <b>お渡し＝資産が<wbr>残る・縛りなし</b><i aria-hidden="true">／</i></span><span class="pricing-note__seg"><span class="nb">ドメイン・サーバー</span>費用は<wbr>別途</span></p>
       <dl class="pricing-details">
-        <div><dt>制作期間の目安</dt><dd>Simpleは2〜4週間、Standardは2〜3か月。Customは要件整理後にご提案します。素材と要件が確定してからの目安で、ご希望の公開日と合わせて調整します。</dd></div>
-        <div><dt>修正回数・対象範囲</dt><dd>ページ数、機能、素材のご用意、修正回数はお見積もりで確認します。合意した範囲を超える追加対応は、事前に料金をご案内します。</dd></div>
-        <div><dt>月額保守について</dt><dd>月額3,000円を目安に、対象とする作業・頻度をご契約前に確認します。更新や機能追加を無制限に含むプランではありません。</dd></div>
-        <div><dt>お支払い前に、総額を確認</dt><dd>表示額は参考価格です。税の扱い、ドメイン・サーバー代、外部サービスの利用料を含め、発生する費用をお見積もりで明示します。</dd></div>
+        <div><dt class="bx">制作期間の<wbr>目安</dt><dd class="bx">Simpleは2〜4週間、Standardは2〜3か月。Customは<wbr>要件整理後に<wbr>ご提案します。<wbr>素材と<wbr>要件が<wbr>確定してからの<wbr>目安で、<wbr>ご希望の<wbr>公開日と<wbr>合わせて<wbr>調整します。</dd></div>
+        <div><dt class="bx">修正回数・対象範囲</dt><dd class="bx">ページ数、<wbr>機能、<wbr>素材の<wbr>ご用意、<wbr>修正回数は<wbr>お見積もりで<wbr>確認します。<wbr>合意した<wbr>範囲を<wbr>超える<wbr>追加対応は、<wbr>事前に<wbr>料金を<wbr>ご案内します。</dd></div>
+        <div><dt class="bx">月額保守について</dt><dd class="bx">月額3,000円を<wbr>目安に、<wbr>対象とする<wbr>作業・頻度を<wbr>ご契約前に<wbr>確認します。<wbr>更新や<wbr>機能追加を<wbr>無制限に<wbr>含むプランではありません。</dd></div>
+        <div><dt class="bx">お支払い前に、<wbr>総額を<wbr>確認</dt><dd class="bx">表示額は<wbr>参考価格です。<wbr>税の<wbr>扱い、<wbr><span class="nb">ドメイン・サーバー</span>代、<wbr>外部サービスの<wbr>利用料を<wbr>含め、<wbr>発生する<wbr>費用を<wbr>お見積もりで<wbr>明示します。</dd></div>
       </dl>
+      <p class="pricing-cta reveal bx"><a class="btn btn--primary" href="#contact">この<wbr>内容で<wbr>無料相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a></p>
     </div>
   </section>
 
-  <!-- ============ Process ============ -->
+  <!-- ============ Process（4段階。段階ごとの合言葉と、蕾から満開へ育つ花。花は章の目印と同じ4枚の楕円）============ -->
   <section class="section" id="process" aria-labelledby="process-title">
-    <div class="container narrow">
+    <div class="container">
       <header class="section__head reveal">
         <p class="eyebrow">Process &middot; 05</p>
-        <h2 class="display" id="process-title">進め方</h2>
-        <p class="lead">小さく始めて、長く育てる。各ステップで認識を合わせながら進めます。</p>
+        <h2 class="display bx" id="process-title">進め方</h2>
+        <p class="lead bx">小さく<wbr>始めて、<wbr>長く<wbr>育てる。<wbr>各ステップで<wbr>認識を<wbr>合わせながら<wbr>進めます。</p>
       </header>
-      <div class="process">
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>ヒアリング<span class="en">Hearing</span></h3><p>目的・ターゲット・ご予算をお伺いします。「何を達成したいか」を一緒に言葉にします。無理な営業はしません。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>設計・ご提案<span class="en">Plan</span></h3><p>情報設計・構成・お見積もりをご提案。できること／できないことと、範囲を最初に正直にお伝えします。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>デザイン・実装<span class="en">Build</span></h3><p>デザインから実装まで。途中で実際の画面を見ながら、認識のズレを早めに潰していきます。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>公開<span class="en">Launch</span></h3><p>表示速度・SEO・計測タグを整えて公開。ソース・ドメイン・サーバーはお客様の資産としてお渡しします。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>運用・改善<span class="en">Grow</span></h3><p>公開してからが本番。アクセス解析を見ながら「増える」状態へ伴走します。</p></div></div>
-      </div>
+      <ol class="process" role="list">
+        <li class="process-step reveal bx" data-d="1"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">企画<span class="en">Plan</span></h3><p class="process-step__word bx">聞く。</p><p class="bx">目的・ターゲット・<wbr>ご予算を<wbr>お伺いし、<wbr>「何を達成したいか<span class="nb">」を</span><wbr>一緒に<wbr>言葉にします。<wbr>できること／できないことと、<wbr>範囲・<wbr>お見積もりを<wbr>最初に<wbr>正直に<wbr>お伝えします。<wbr>無理な営業はしません。</p></div></li>
+        <li class="process-step reveal bx" data-d="2"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">制作<span class="en">Build</span></h3><p class="process-step__word bx">描く。</p><p class="bx">情報設計から<wbr>デザイン、<wbr>実装まで。<wbr>途中で<wbr>実際の<wbr>画面を<wbr>見ていただきながら、<wbr>認識の<wbr>ズレを<wbr>早めに<wbr>潰します。</p></div></li>
+        <li class="process-step reveal bx" data-d="3"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">運用<span class="en">Operate</span></h3><p class="process-step__word bx">届ける。</p><p class="bx">表示速度・SEO・計測タグを<wbr>整えて<wbr>公開します。<wbr><span class="nb">ソース・ドメイン・サーバー</span>は<wbr>お客様の<wbr>資産としてお渡しします。<wbr>公開後の<wbr>保守<wbr>（月額3,000円が目安<span class="nb">）も</span><wbr>ご相談ください。</p></div></li>
+        <li class="process-step reveal bx" data-d="4"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">改善<span class="en">Grow</span></h3><p class="process-step__word bx">咲かせる。</p><p class="bx">公開してからが<wbr>本番です。<wbr>アクセス解析を<wbr>見ながら、<wbr>問い合わせが<wbr>「増える」状態へ<wbr>伴走します。</p></div></li>
+      </ol>
     </div>
   </section>
 
@@ -352,16 +366,28 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
         </div>
         <div class="about-body reveal" data-d="1">
           <p class="eyebrow">About &middot; 06</p>
-          <h2 class="display" id="about-title">秋田から、<em>ひとりで全部</em>。</h2>
-          <p>Lilac（ライラック）は、秋田・由利本荘を拠点にWeb制作・アプリ開発・業務システム・自動化を手がける個人事業です。企画から実装、公開後の運用・改善まで、窓口ひとつで一気通貫します。</p>
-          <p>サイトは「公開してから」が本番。アクセス解析や効果測定まで含めて伴走します。そして個人事業だからこそ、できること・できないことを最初に正直にお伝えします。</p>
+          <h2 class="display bx" id="about-title">秋田から、<em>ひとりで全部</em>。</h2>
+          <p class="bx">Lilac（ライラック<span class="nb">）は</span>、<wbr>秋田・<wbr>由利本荘を<wbr>拠点にWeb制作・アプリ開発・業務システム・<wbr>自動化を<wbr>手がける<wbr>個人事業です。<wbr>企画から<wbr>実装、<wbr>公開後の<wbr>運用・改善まで、<wbr>窓口ひとつで<wbr>一気通貫します。</p>
+          <p class="bx">サイトは<wbr>「公開してから<span class="nb">」が</span><wbr>本番。<wbr>アクセス解析や<wbr>効果測定まで<wbr>含めて<wbr>伴走します。<wbr>そして<wbr>個人事業だからこそ、<wbr>できること・できないことを<wbr>最初に<wbr>正直に<wbr>お伝えします。</p>
           <div class="about-stats">
             <div><strong>Web</strong><span>サイト・LP・アプリ</span></div>
             <div><strong>System</strong><span>予約・会員・決済</span></div>
             <div><strong>AI</strong><span>制作・自動化を高速化</span></div>
           </div>
-          <p style="margin-top:1.6rem"><a class="textlink" href="about.html">わたしについて、もっと見る<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
+
+          <p style="margin-top:1.6rem" class="bx"><a class="textlink" href="about.html">わたしについて、<wbr>もっと<wbr>見る<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
         </div>
+      </div>
+      <div class="profile-band reveal">
+        <h3 class="profile__title bx">事業概要</h3>
+        <dl class="profile">
+          <div><dt class="bx">屋号</dt><dd class="bx">Lilac（ライラック）</dd></div>
+          <div><dt class="bx">代表</dt><dd class="bx">西原 一輝</dd></div>
+          <div><dt class="bx">開業</dt><dd class="bx">2026年</dd></div>
+          <div><dt class="bx">事業内容</dt><dd class="bx"><span>Webサイト・LP制作／</span><span>Webアプリ・システム開発／</span><span>業務自動化・分析</span></dd></div>
+          <div><dt class="bx">所在地</dt><dd class="bx"><span>秋田県由利本荘市</span><span>（全国オンライン対応）</span></dd></div>
+          <div><dt class="bx">連絡先</dt><dd class="bx"><span>メール・電話は</span><span>下の<wbr>「<a href="#contact">お問い合わせ</a><span class="nb">」に</span><wbr>記載</span></dd></div>
+        </dl>
       </div>
     </div>
   </section>
@@ -372,18 +398,18 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
       <div class="contact-wrap">
         <div class="contact-aside reveal">
           <p class="eyebrow">Contact &middot; 07</p>
-          <h2 class="display" id="contact-title">まずは、<em>気軽に</em><span style="white-space:nowrap">ご相談を。</span></h2>
-          <p class="lead">「こんなことできる？」のひと言からで大丈夫です。しつこい営業はしません。無料でお見積もり・簡単なご提案までいたします。</p>
-          <p class="contact-hint">選ぶだけの相談メモからでも、いつもの連絡方法からでも。まだ予算や内容が決まっていなくても大丈夫です。</p>
+          <h2 class="display bx" id="contact-title">まずは、<em>気軽に</em><span style="white-space:nowrap">ご相談を。</span></h2>
+          <p class="lead bx">「こんなことできる？<span class="nb">」の</span><wbr>ひと言からで<wbr>大丈夫です。<wbr>しつこい<wbr>営業は<wbr>しません。<wbr>無料で<wbr>お見積もり・簡単な<wbr>ご提案まで<wbr>いたします。</p>
+          <p class="contact-hint bx">選ぶだけの<wbr>相談メモからでも、<wbr>いつもの<wbr>連絡方法からでも。<wbr>まだ<wbr>予算や<wbr>内容が<wbr>決まっていなくても<wbr>大丈夫です。</p>
         <div class="contact-channels">
-          <a class="is-primary" href="mailto:lilac.webstudio00@gmail.com?subject=Web%E5%88%B6%E4%BD%9C%E3%81%AE%E3%81%94%E7%9B%B8%E8%AB%87%EF%BC%88Lilac%EF%BC%89"><span class="ico"><svg width="18" height="18"><use href="#i-mail"/></svg></span><span><small>Mail &middot; 件名が入った状態で開きます</small><b>lilac.webstudio00@gmail.com</b></span></a>
-          <a href="tel:000-0000-0000"><span class="ico"><svg width="18" height="18"><use href="#i-phone"/></svg></span><span><small>Tel &middot; そのまま発信できます</small><b>000-0000-0000</b></span></a>
-          <a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18"><use href="#i-ig"/></svg></span><span><small>Instagram &middot; プロフィールが開きます</small><b>@haranishi.lk</b></span></a>
+          <a class="is-primary" href="mailto:lilac.webstudio00@gmail.com?subject=Web%E5%88%B6%E4%BD%9C%E3%81%AE%E3%81%94%E7%9B%B8%E8%AB%87%EF%BC%88Lilac%EF%BC%89"><span class="ico"><svg width="18" height="18"><use href="#i-mail"/></svg></span><span><small class="bx">Mail &middot; 件名が<wbr>入った<wbr>状態で<wbr>開きます</small><b>lilac.webstudio00@gmail.com</b></span></a>
+          <a href="tel:000-0000-0000"><span class="ico"><svg width="18" height="18"><use href="#i-phone"/></svg></span><span><small class="bx">Tel &middot; <wbr>そのまま<wbr>発信できます</small><b>000-0000-0000</b></span></a>
+          <a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18"><use href="#i-ig"/></svg></span><span><small class="bx">Instagram &middot; プロフィールが<wbr>開きます</small><b>@haranishi.lk</b></span></a>
         </div>
         </div>
         <div class="contact-wizard" id="contact-wizard">
-          <h3>相談メモをつくる</h3>
-          <p>フォームの準備をしています。表示されない場合は、メール・電話・Instagramからご連絡ください。</p>
+          <h3 class="bx">相談メモを<wbr>つくる</h3>
+          <p class="bx">フォームの<wbr>準備をしています。<wbr>表示されない<wbr>場合は、<wbr>メール・電話・Instagramから<wbr>ご連絡ください。</p>
           <noscript><p>相談メモの作成にはJavaScriptが必要です。上記の連絡先もご利用いただけます。</p></noscript>
         </div>
       </div>
@@ -391,18 +417,30 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   </section>
 </main>
 
+<!-- ============ 章の目印（1200px以上・右端）。ヘッダーのナビと行き先が重なるので、支援技術には出さない ============ -->
+<nav class="rail" aria-hidden="true">
+  <svg class="rail__bloom" viewBox="0 0 640 640" fill="none"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg>
+  <a href="#works" tabindex="-1"><span class="rail__no">01</span><span class="rail__label">WORKS</span></a>
+  <a href="#services" tabindex="-1"><span class="rail__no">02</span><span class="rail__label">SERVICES</span></a>
+  <a href="#why" tabindex="-1"><span class="rail__no">03</span><span class="rail__label">WHY</span></a>
+  <a href="#pricing" tabindex="-1"><span class="rail__no">04</span><span class="rail__label">PRICING</span></a>
+  <a href="#process" tabindex="-1"><span class="rail__no">05</span><span class="rail__label">PROCESS</span></a>
+  <a href="#about" tabindex="-1"><span class="rail__no">06</span><span class="rail__label">ABOUT</span></a>
+  <a href="#contact" tabindex="-1"><span class="rail__no">07</span><span class="rail__label">CONTACT</span></a>
+</nav>
+
 <!-- ============ Footer ============ -->
 <footer class="site-footer">
   <div class="container">
     <div class="footer-top">
       <div class="footer-brand">
         <span class="wordmark" style="font-size:1.7rem"><i class="dia"></i>Lilac<i class="dia"></i></span>
-        <p>秋田・由利本荘のWeb制作。Webサイト・アプリ・業務システム・自動化を、企画から運用まで一人で。</p>
-        <p class="tagline">Bloom your connection &middot; Akita Est. 2026</p>
+        <p class="bx">秋田・<wbr>由利本荘のWeb制作。Webサイト・アプリ・業務システム・<wbr>自動化を、<wbr>企画から<wbr>運用まで<wbr>一人で。</p>
+        <p class="tagline">Bloom your connection&nbsp;&middot; Akita Est.&nbsp;2026</p>
       </div>
       <div class="footer-col">
         <h4>Menu</h4>
-        <a href="works.html">制作事例</a><a href="services.html">サービス</a><a href="about.html">わたしについて</a>
+        <a href="works.html">制作事例</a><a href="services.html">サービス</a><a href="#pricing">料金</a><a href="about.html">わたしについて</a>
       </div>
       <div class="footer-col">
         <h4>Contact</h4>
@@ -422,7 +460,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <a class="btn btn--primary btn--sm" href="#contact">無料で相談する</a>
 </div>
 
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 <script src="contact-data.js?v=2"></script>
 <script src="contact.js?v=2"></script>
 </body>

@@ -72,8 +72,12 @@ async function clickAnchor(page, hash) {
 
   if (index >= 0) {
     await page.locator(`a[href="${hash}"]`).nth(index).click();
-    return;
+    return true;
   }
+
+  // デスクトップ幅（ハンバーガーが出ない）で、押せる入口がスマホのメニューにしか無い章（進め方など）は、ここでは押せない。
+  // その着地は、メニュー経由で押す390pxの検査で確かめる。
+  if (!(await page.locator('#hamburger').isVisible())) return false;
 
   // Phone layout: the links live behind the hamburger. That is the real mobile
   // path, so exercise it — and wait for the overlay to finish sliding away, or the
@@ -85,6 +89,7 @@ async function clickAnchor(page, hash) {
     const m = document.getElementById('menu');
     return !m.classList.contains('is-open') && m.getBoundingClientRect().bottom <= 0;
   });
+  return true;
 }
 
 /** Header bottom vs. the landed target and its heading, in viewport coordinates. */
@@ -184,9 +189,12 @@ test.describe('3. 全アンカーで着地時に見出しがヘッダー下端�
     test(`同一ページ内リンク ${vw}px — ${file}`, async ({ page }) => {
       await page.setViewportSize({ width: vw, height: vh });
       await openForAnchors(page, file);
+      // 右端の章の目印（.rail）は除く。1200px以上で、章に入ってから出る飾りのナビで、最初の画面では押せない。
+      // 目印のリンクの着地は tests/pilotz-reference.spec.mjs が、出ている状態で1つずつ押して確かめる。
       const hashes = await page.evaluate(() =>
         [...new Set(
           [...document.querySelectorAll('a[href^="#"]')]
+            .filter((a) => !a.closest('.rail'))
             .map((a) => a.getAttribute('href'))
             .filter((h) => h && h.length > 1 && !h.startsWith('#i-'))
         )]
@@ -194,11 +202,13 @@ test.describe('3. 全アンカーで着地時に見出しがヘッダー下端�
       // Every nav page must actually offer in-page anchors on index; sub pages may not.
       if (file === 'index.html') expect(hashes.length).toBeGreaterThan(0);
 
+      const skipped = [];
       for (const hash of hashes) {
         const id = hash.slice(1);
         // Click the real link, the way a visitor gets there.
         await page.evaluate(() => window.scrollTo(0, 0));
-        await clickAnchor(page, hash);
+        const clicked = await clickAnchor(page, hash);
+        if (!clicked) { skipped.push(hash); continue; }
         await assertLanded(page, id);
         await scrollSettled(page);
         const geom = await readLanding(page, id);
@@ -215,6 +225,11 @@ test.describe('3. 全アンカーで着地時に見出しがヘッダー下端�
           `${file}${hash}: セクション上端 ${Math.round(geom.targetTop)}px がヘッダー下端 ` +
           `${Math.round(geom.headerBottom)}px に潜っている（scroll-padding-top が効いていない）`
         ).toBeGreaterThanOrEqual(geom.headerBottom);
+      }
+      // 飛ばすのはデスクトップ幅のスマホ専用の入口だけ（全部を飛ばして素通りしない）。
+      if (file === 'index.html') {
+        const pressed = hashes.length - skipped.length;
+        expect(pressed, `押せた入口 ${pressed}件（飛ばした: ${skipped.join(' ')}）`).toBeGreaterThanOrEqual(vw >= 761 ? 3 : hashes.length);
       }
     });
   }
@@ -305,7 +320,8 @@ test.describe('5. 全リンク・ボタンに可視フォーカスが出る', ()
 // ---------------------------------------------------------------- §6.6
 test.describe('6. 761〜1400pxでh1とエンブレムの矩形が交差しない', () => {
   // 上限を1100→1400に広げた理由：1101〜1366でも「作品」が金の輪に乗っていた（実測・目視確認済み）。
-  // 1401px以上はエンブレムが右上に戻り、h1の右端とわずかに触れるが視覚的には離れている（下のテストで幅を縛る）。
+  // 2026-10（REQ-pilotz-reference）でヒーローを中央寄せにし、エンブレムは h1 の上の流れの中に置いた。
+  // 重なる配置ではなくなったが、文字と絵を重ねない約束は同じなので、同じ幅で見張り続ける。
   for (const width of [761, 820, 900, 1024, 1100, 1200, 1280, 1366, 1400]) {
     for (const height of [700, 900]) {
       test(`${width}x${height}`, async ({ page }) => {
@@ -327,7 +343,9 @@ test.describe('6. 761〜1400pxでh1とエンブレムの矩形が交差しない
   }
 });
 
-/* 1401px以上はエンブレムが右上に戻るので、ここは「文字と絵が重なっていないか」を直接見る。
+/* 1401px以上は、ここで「文字と絵が重なっていないか」を直接見る。
+   （2026-10の中央寄せ以降、エンブレムは h1 の上にある。白抜き版 emblem-dark.webp は四隅が透明なので、
+   下の内側の扱いは安全側に働く。以下は右上に置いていた頃の経緯。）
 
    要素の矩形どうしでは判定できない。h1のボックスは760px幅の段組み全体で、文字はその手前で終わる。
    エンブレムの画像も四隅に薄い板が入っていて（`emblem-trans.webp` は完全な透明画素が0%）、

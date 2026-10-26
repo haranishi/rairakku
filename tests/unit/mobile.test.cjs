@@ -45,7 +45,9 @@ test('スマホ用の変更はPCの見た目を動かさない（規則が全て
   const css = readFileSync(path.join(root, 'styles.css'), 'utf8');
   const at = css.indexOf('スマホの読みやすさと押しやすさ（2026-10）');
   assert.ok(at > 0, '該当のブロックが見つからない');
-  const block = css.slice(css.lastIndexOf('/*', at)).replace(/\/\*[\s\S]*?\*\//g, ''); // コメントの先頭から切り出す
+  const end = css.indexOf('/* スマホの読みやすさと押しやすさ: ここまで */', at);
+  assert.ok(end > at, '該当ブロックの終端がある');
+  const block = css.slice(css.lastIndexOf('/*', at), end).replace(/\/\*[\s\S]*?\*\//g, ''); // コメントの先頭から切り出す
   assert.ok(block.length > 100);
   // 波括弧の深さを数える。深さ0で開く { は、画面幅の条件（@media (max-width: 760px)）だけに許す。
   let depth = 0, head = '';
