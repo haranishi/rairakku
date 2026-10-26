@@ -336,21 +336,20 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
     </div>
   </section>
 
-  <!-- ============ Process ============ -->
+  <!-- ============ Process（4段階。段階ごとの合言葉と、蕾から満開へ育つ花。花は章の目印と同じ4枚の楕円）============ -->
   <section class="section" id="process" aria-labelledby="process-title">
-    <div class="container narrow">
+    <div class="container">
       <header class="section__head reveal">
         <p class="eyebrow">Process &middot; 05</p>
         <h2 class="display" id="process-title">進め方</h2>
         <p class="lead">小さく始めて、長く育てる。各ステップで認識を合わせながら進めます。</p>
       </header>
-      <div class="process">
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>ヒアリング<span class="en">Hearing</span></h3><p>目的・ターゲット・ご予算をお伺いします。「何を達成したいか」を一緒に言葉にします。無理な営業はしません。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>設計・ご提案<span class="en">Plan</span></h3><p>情報設計・構成・お見積もりをご提案。できること／できないことと、範囲を最初に正直にお伝えします。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>デザイン・実装<span class="en">Build</span></h3><p>デザインから実装まで。途中で実際の画面を見ながら、認識のズレを早めに潰していきます。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>公開<span class="en">Launch</span></h3><p>表示速度・SEO・計測タグを整えて公開。ソース・ドメイン・サーバーはお客様の資産としてお渡しします。</p></div></div>
-        <div class="process-step reveal" data-d="1"><div class="process-step__no"></div><div><h3>運用・改善<span class="en">Grow</span></h3><p>公開してからが本番。アクセス解析を見ながら「増える」状態へ伴走します。</p></div></div>
-      </div>
+      <ol class="process" role="list">
+        <li class="process-step reveal" data-d="1"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3>企画<span class="en">Plan</span></h3><p class="process-step__word">聞く。</p><p>目的・ターゲット・ご予算をお伺いし、「何を達成したいか」を一緒に言葉にします。できること／できないことと、範囲・お見積もりを最初に正直にお伝えします。無理な営業はしません。</p></div></li>
+        <li class="process-step reveal" data-d="2"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3>制作<span class="en">Build</span></h3><p class="process-step__word">描く。</p><p>情報設計からデザイン、実装まで。途中で実際の画面を見ていただきながら、認識のズレを早めに潰します。</p></div></li>
+        <li class="process-step reveal" data-d="3"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3>運用<span class="en">Operate</span></h3><p class="process-step__word">届ける。</p><p>表示速度・SEO・計測タグを整えて公開します。ソース・ドメイン・サーバーはお客様の資産としてお渡しします。公開後の保守（月額3,000円が目安）もご相談ください。</p></div></li>
+        <li class="process-step reveal" data-d="4"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3>改善<span class="en">Grow</span></h3><p class="process-step__word">咲かせる。</p><p>公開してからが本番です。アクセス解析を見ながら、問い合わせが「増える」状態へ伴走します。</p></div></li>
+      </ol>
     </div>
   </section>
 
@@ -372,6 +371,17 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
             <div><strong>System</strong><span>予約・会員・決済</span></div>
             <div><strong>AI</strong><span>制作・自動化を高速化</span></div>
           </div>
+          <!-- 事業概要。所在地は市まで（legal.html の「請求に応じて開示」と同じ扱い）。番地・登録番号は載せない（REQ §3）。
+               span は折り返してよい位置の区切り（「／」や括弧の前でだけ行を改める）。 -->
+          <h3 class="profile__title reveal">事業概要</h3>
+          <dl class="profile reveal" data-d="1">
+            <div><dt>屋号</dt><dd>Lilac（ライラック）</dd></div>
+            <div><dt>代表</dt><dd>西原 一輝</dd></div>
+            <div><dt>開業</dt><dd>2026年</dd></div>
+            <div><dt>事業内容</dt><dd><span>Webサイト・LP制作／</span><span>Webアプリ・システム開発／</span><span>業務自動化・分析</span></dd></div>
+            <div><dt>所在地</dt><dd><span>秋田県由利本荘市</span><span>（全国オンライン対応）</span></dd></div>
+            <div><dt>連絡先</dt><dd><span>メール・電話は</span><span>下の「<a href="#contact">お問い合わせ</a>」に記載</span></dd></div>
+          </dl>
           <p style="margin-top:1.6rem"><a class="textlink" href="about.html">わたしについて、もっと見る<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p>
         </div>
       </div>

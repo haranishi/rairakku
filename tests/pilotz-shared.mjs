@@ -1,10 +1,55 @@
-// pilotz-reference.spec.mjs と pilotz-reference-webkit.spec.mjs が共有する部品（テストではない）。
+// pilotz-reference.spec.mjs・pilotz-reference-webkit.spec.mjs・pilotz-reference-sections.spec.mjs が共有する部品（テストではない）。
 import { expect } from '@playwright/test';
+
+/** ホームを開く（ローディングなし・外部への通信は呼び出し側で遮断する）。
+ *  still: true なら、スクロール出現（.reveal）の途中の位置ずれを外して、止まった配置を測れるようにする。 */
+export async function openHome(page, width, height, { still = false } = {}) {
+  await page.setViewportSize({ width, height });
+  await page.goto('/index.html?skip-loader', { waitUntil: 'load' });
+  await expect(page.locator('#loader')).toHaveCount(0);
+  await page.evaluate(() => document.fonts.ready);
+  if (still) await page.evaluate(() => document.documentElement.classList.remove('js'));
+}
 
 /** 滑らかなスクロールを切って、その位置で止める。app.js の更新（rAF）が済むまで2コマ待つ。 */
 export async function scrollToY(page, y) {
   await page.evaluate((top) => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, top); }, y);
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
+/** selector に当たる各要素を、実際に折り返された行ごとの文字列にする（空白は除く）。
+ *  1文字ずつの矩形の縦の中心で行を分ける（和文と欧文で箱の上端がずれても、同じ行にまとまる）。 */
+export function lineTexts(page, selector) {
+  return page.evaluate((sel) => [...document.querySelectorAll(sel)].map((el) => {
+    const size = parseFloat(getComputedStyle(el).fontSize);
+    const lines = [];
+    let center = null;
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walker.nextNode());) {
+      for (let i = 0; i < node.textContent.length; i++) {
+        if (/\s/.test(node.textContent[i])) continue;
+        const range = document.createRange();
+        range.setStart(node, i); range.setEnd(node, i + 1);
+        const box = [...range.getClientRects()].find(r => r.width > 0 && r.height > 0);
+        if (!box) continue;
+        const mid = (box.top + box.bottom) / 2;
+        if (center === null || Math.abs(mid - center) > size * 0.5) { lines.push(''); center = mid; }
+        lines[lines.length - 1] += node.textContent[i];
+      }
+    }
+    return { text: el.textContent.trim().slice(0, 24), lines };
+  }), selector);
+}
+
+/** 1文字だけの行（句読点・閉じ括弧を除いて数える）や、「ー」で始まる行が無いこと。 */
+export function expectNoOrphans(items, label) {
+  expect(items.length, `${label}: 対象が見つかる`).toBeGreaterThan(0);
+  for (const { text, lines } of items) {
+    for (const line of lines) {
+      expect(line.replace(/[。、，．・」』）)!！?？]/g, '').length, `${label}「${text}」に1文字だけの行: ${lines.join(' / ')}`).toBeGreaterThan(1);
+      expect(line, `${label}「${text}」に「ー」で始まる行: ${lines.join(' / ')}`).not.toMatch(/^ー/);
+    }
+  }
 }
 
 /** Services の章まで進めて、章の目印・本文の右端・目印の部品の矩形を測る。 */

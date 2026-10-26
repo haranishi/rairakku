@@ -1069,6 +1069,101 @@ body.is-loaded .loader--bloom .loader__bloom { animation: none; }
   .hero__emblem { transform: none; }
 }
 
+/* ---------- 実績（ホームだけ）: 1件ずつ大きく ----------
+   .works-grid / .work-card は works・blog・about でも使う。ホームの見た目だけを変えるため、必ず #works で絞る。
+   枠と影はカードの外周から外し、画面（メディア）にだけ付ける。本文の頭に金の連番（読み上げない）。
+   981px以上はメディア1.5：本文1の2列で、偶数件は左右を入れ替える。それ未満は縦に積む。 */
+#works .works-grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(56px, 8vw, 120px); counter-reset: work; margin-bottom: clamp(12px, 3vw, 40px); }
+#works .work-card { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 26px; overflow: visible; background: none; border: 0; border-radius: 0; box-shadow: none; counter-increment: work; }
+#works .work-card:focus-within { box-shadow: none; }
+#works .work-card__media { border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+#works .work-card:focus-within .work-card__media { box-shadow: var(--shadow-md), 0 0 0 1px var(--line-gold); }
+/* 画面を出せない「社内向け」は、同じ16:10の点線の面にする（写真の代わりに、載せない理由を読ませる）。 */
+#works .work-card__media--note { box-shadow: none; border: 1.5px dashed var(--line-gold);
+  background: radial-gradient(circle, rgba(200,169,106,.3) 1px, transparent 1.6px) 0 0 / 18px 18px, linear-gradient(135deg, rgba(244,238,226,.75), rgba(239,231,244,.75)); }
+#works .work-card__media--note .note { font-size: .95rem; }
+/* 「扱うため、」の後で行を改める（15字＋読点の幅）。 */
+#works .work-card__media--note .note small { max-width: 15.5em; margin-inline: auto; font-size: .8rem; }
+#works .work-card__body { padding: 0; }
+#works .work-card__body::before { content: counter(work, decimal-leading-zero); content: counter(work, decimal-leading-zero) / "";
+  display: block; margin-bottom: clamp(14px, 1.6vw, 22px); font-family: var(--f-serif-en); font-size: clamp(2.6rem, 4.4vw, 4rem); line-height: 1; color: var(--gold); }
+#works .work-card h3 { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
+/* 説明の最後の行に1〜2文字だけ残さない（pretty）。Chrome系は文節で折り返す（auto-phrase）。 */
+#works .work-card__body p, #process .process-step__body > p:last-child { text-wrap: pretty; word-break: auto-phrase; }
+/* 1列では1件ずつ画面に入るので、横並び用の出現のずらし（data-d）は要らない。 */
+.js #works .work-card.reveal { transition-delay: 0s; }
+/* タブレット幅の縦積みでは、番号を本文の左に置く（説明の行が長くなりすぎない）。 */
+@media (min-width: 600px) and (max-width: 980px) {
+  #works .work-card__body { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(24px, 4vw, 40px); }
+  #works .work-card__body::before { grid-column: 1; grid-row: 1 / span 4; margin: 0; }
+  #works .work-card__body > * { grid-column: 2; }
+}
+@media (min-width: 981px) {
+  #works .work-card { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "media body"; column-gap: clamp(40px, 4.4vw, 64px); align-items: center; }
+  #works .work-card:nth-child(even) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-areas: "body media"; }
+  #works .work-card__media { grid-area: media; }
+  #works .work-card__body { grid-area: body; }
+}
+
+/* ---------- 進め方（4段階）: 合言葉と、蕾から満開へ育つ花 ----------
+   見出し（企画）→ 合言葉（聞く。）→ 説明。花は章の目印と同じ4枚の楕円で、開き具合は --open（.25／.5／.75／1）。
+   760px以下は縦のリスト（左に番号と花）、761〜1099pxは2×2、1100px以上は4列を細い線でつなぐ。 */
+#process .process { list-style: none; }
+#process .process-step { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "no body" "bloom body"; row-gap: 0; align-content: start; }
+#process .process-step:nth-child(1) { --open: .25; }
+#process .process-step:nth-child(2) { --open: .5; }
+#process .process-step:nth-child(3) { --open: .75; }
+#process .process-step:nth-child(4) { --open: 1; }
+#process .process-step__no { grid-area: no; }
+#process .process-step__no::before { content: "0" counter(step); content: "0" counter(step) / ""; }
+.process-step__body { grid-area: body; }
+.process-step__bloom { grid-area: bloom; justify-self: center; align-self: start; width: 34px; height: 34px; margin-top: 14px; overflow: visible; color: var(--lilac-d); scale: calc(.7 + var(--open, 1) * .3); }
+.process-step__bloom ellipse { fill: currentColor; fill-opacity: .1; stroke: currentColor; stroke-width: 18; opacity: calc(.55 + var(--open, 1) * .4); transform-origin: 320px 320px; }
+.process-step__bloom ellipse:nth-child(1) { transform: rotate(calc(-14deg + var(--open, 1) * 14deg)); }
+.process-step__bloom ellipse:nth-child(2) { transform: rotate(calc(-5deg + var(--open, 1) * 50deg)); }
+.process-step__bloom ellipse:nth-child(3) { transform: rotate(calc(5deg + var(--open, 1) * 85deg)); }
+.process-step__bloom ellipse:nth-child(4) { transform: rotate(calc(14deg + var(--open, 1) * 121deg)); }
+#process .process-step h3 { font-size: 1rem; color: var(--ink-2); letter-spacing: .04em; }
+#process .process-step .process-step__word { max-width: none; margin: .3rem 0 .7rem; font-family: var(--f-serif-jp); font-size: clamp(1.5rem, 2.3vw, 1.9rem); font-weight: 600; line-height: 1.3; color: var(--ink); }
+#process .process-step__body > p:last-child { font-size: .94rem; line-break: strict; }
+@media (min-width: 761px) {
+  #process .process { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(44px, 5vw, 60px) clamp(32px, 4vw, 48px); }
+  #process .process-step { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "no bloom line" "body body body"; column-gap: 14px; padding: 0; border-bottom: 0; }
+  #process .process-step__no { min-width: 0; font-size: clamp(2.2rem, 3vw, 2.7rem); }
+  #process .process-step__bloom { width: 38px; height: 38px; margin-top: 0; align-self: center; }
+  #process .process-step__body { margin-top: 22px; }
+}
+@media (min-width: 1100px) {
+  #process .process { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* 細い線: 花の右から、次の段階の番号の手前まで（列の間の溝に伸ばす）。最後の段階は消えていく線。 */
+  #process .process-step::after { content: ""; grid-area: line; align-self: center; height: 1px; margin: 0 calc(14px - clamp(32px, 4vw, 48px)) 0 8px;
+    background: linear-gradient(90deg, var(--line-gold), rgba(200,169,106,.2)); }
+  #process .process-step:last-child::after { margin-right: 0; background: linear-gradient(90deg, var(--line-gold), transparent); }
+}
+
+/* ---------- 事業概要（About の中の表）----------
+   所在地は市まで（legal.html と同じ）。番地・登録番号は載せない。dd の中の span は inline-block で、「／」や括弧の前でだけ折り返す。 */
+.profile__title { display: flex; align-items: center; gap: .7em; margin-top: 2.2rem; font-family: var(--f-serif-jp); font-size: 1.05rem; font-weight: 600; }
+.profile__title::before { content: ""; width: 7px; height: 7px; rotate: 45deg; background: var(--lilac); }
+.profile { margin-top: .9rem; border-top: 1px solid var(--line); }
+.profile > div { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 0 1.1em; align-items: baseline; padding: .78rem 0; border-bottom: 1px solid var(--line); }
+.profile dt { font-size: .82rem; font-weight: 700; letter-spacing: .08em; color: var(--ink-2); }
+.profile dd { font-size: .92rem; line-height: 1.8; color: var(--ink); }
+.profile dd span { display: inline-block; }
+.profile a { color: var(--lilac-d); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-gold); text-underline-offset: 3px; }
+.profile a:hover { text-decoration-color: var(--lilac-d); }
+/* 事業概要の分だけ本文の列が長くなった。似顔絵は真ん中に浮かせず上でそろえ、読み進める間は画面に残す（2列のときだけ）。 */
+@media (min-width: 981px) {
+  #about .about-grid { align-items: start; }
+  #about .about-portrait { position: sticky; top: 112px; }
+}
+/* 380〜480px幅では、3つの強みが2つと1つに割れていた。3列にそろえる。 */
+@media (max-width: 480px) {
+  #about .about-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  #about .about-stats div strong { font-size: 1.5rem; }
+  #about .about-stats div span { display: block; line-height: 1.6; word-break: auto-phrase; }
+}
+
 /* ---------- スマホの読みやすさと押しやすさ（2026-10） ----------
    iPhone 17（iOS 27 の Safari）と Pixel 7 相当で、320〜430px 幅の全13ページを点検して見つけた所。
    ・押しにくいリンク: フッターの法務リンクは高さ24px、本文外のテキストリンクは30〜33px。
