@@ -2,6 +2,7 @@
 // 測るもの: 読み込み（LCP・FCP・読み込み中の CLS・転送の実寸）と、全体をスクロールする間の
 // CLS・50ms超のタスク・レイアウト回数・エンジンの1コマ（LilacMotion.stats がある場合）。
 // ヘッドレスには GPU が無いので、ここで測れるのは主スレッドの負荷とレイアウトまで（実機の滑らかさは測れない）。
+import { brotliCompressSync } from 'node:zlib';
 import { chromium, devices } from '@playwright/test';
 
 /** Chrome DevTools の「Slow 4G」と同じ値。REQ-mobile-2026-10 の基準と揃える。 */
@@ -27,11 +28,20 @@ export async function measureLoad(baseURL, path, { profile = 'desktop', query = 
     await cdp.send('Network.emulateNetworkConditions', SLOW_4G);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   }
+  // bytes = 無圧縮の実寸、zbytes = 本番（Cloudflare Pages）が配る形に近い値（文字のファイルは brotli、画像などはそのまま）。
+  // 予算は zbytes で数える（無圧縮で数えると、ファイルごとの上限と食い違う）。
   let bytes = 0;
+  let zbytes = 0;
   const files = [];
   page.on('response', async (res) => {
     if (!res.url().startsWith(baseURL)) return;
-    try { const n = (await res.body()).length; bytes += n; files.push([res.url().replace(baseURL, ''), n]); } catch { /* 取得の途中で閉じた */ }
+    try {
+      const body = await res.body();
+      const text = /text\/|javascript|json|svg|xml/.test(res.headers()['content-type'] || '');
+      bytes += body.length;
+      zbytes += text ? brotliCompressSync(body).length : body.length;
+      files.push([res.url().replace(baseURL, ''), body.length]);
+    } catch { /* 取得の途中で閉じた */ }
   });
   await page.addInitScript(() => {
     window.__load = { lcp: 0, cls: 0, fcp: 0 };
@@ -43,7 +53,7 @@ export async function measureLoad(baseURL, path, { profile = 'desktop', query = 
   await page.waitForTimeout(mobile ? 3000 : 1500);
   const load = await page.evaluate(() => window.__load);
   await browser.close();
-  return { ...load, cls: Math.round(load.cls * 1000) / 1000, bytes, files: files.sort((a, b) => b[1] - a[1]) };
+  return { ...load, cls: Math.round(load.cls * 1000) / 1000, bytes, zbytes, files: files.sort((a, b) => b[1] - a[1]) };
 }
 
 /** ページ全体を、画面の1/4ずつ上から下へスクロールして、負荷を測る。page は読み込み済みであること。 */
