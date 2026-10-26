@@ -12,7 +12,18 @@ const parser = loadDefaultJapaneseParser();
 const nowrapRe = rules.NOWRAP_TERMS.length
   ? new RegExp([...rules.NOWRAP_TERMS].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g')
   : null;
-const wrapNowrap = text => (nowrapRe ? text.replace(nowrapRe, '<span class="nb">$&</span>') : text);
+// ブラウザは、閉じかっこ（」）の後ろと「×」の前後に、keep-all でも折れる位置を元から持つ。
+// 「…したいか」を／地域×環境 を割らないよう、この組も span.nb で包む（<wbr> を書かないだけでは防げない）。
+const NATIVE_BREAKS = /[」』）][をがはにでとものへ]|[^\s<>]×[^\s<>]/g;
+const wrapNowrap = text => {
+  let out = nowrapRe ? text.replace(nowrapRe, '<span class="nb">$&</span>') : text;
+  // すでに span.nb の中にある文字は、二重に包まない（タグの外のテキストだけを対象にする）。
+  return out.split(/(<[^>]*>)/).map((part, i, all) => {
+    if (i % 2) return part;
+    const inside = all.slice(0, i).reduce((n, p, k) => (k % 2 ? n + (p.startsWith('<span class="nb"') ? 1 : p === '</span>' ? -1 : 0) : n), 0) > 0;
+    return inside ? part : part.replace(NATIVE_BREAKS, '<span class="nb">$&</span>');
+  }).join('');
+};
 const args = process.argv.slice(2);
 const unknown = args.find(a => a.startsWith('--') && !['--check', '--report'].includes(a));
 if (unknown) throw new Error(`不明なオプション: ${unknown}`);

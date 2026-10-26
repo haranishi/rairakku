@@ -17,9 +17,10 @@ const NO_START = ['こと', 'もの', 'ため', 'よう', 'とき', 'ところ',
   'により', 'における', 'ない', 'ます', 'です', 'ました', 'ません', 'たい', 'でも', 'には',
   'では', 'とは', 'にも', 'ので', 'のに', 'けど', 'けれど', 'ながら', 'ても', 'ずに',
   'ように', 'ような', 'という', 'といった', 'ほか', 'ごと', 'くらい', 'ぐらい'];
-const NO_BREAK_BEFORE_CHARS = '、。，．）」』】〕〉》］｝・ー～〜…！？!?)]ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ';
-const NO_BREAK_AFTER_CHARS = '（「『【〔〈《［｛([';
-const BANNED_PAIRS = /[にでとへ][はもの]/;
+const NO_BREAK_BEFORE_CHARS = '、。，．）」』】〕〉》］｝・ー～〜…！？!?)]ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ×';
+const NO_BREAK_AFTER_CHARS = '（「『【〔〈《［｛([×';
+// 助詞の連なり（には・では…）と、閉じかっこの直後の助詞（「…したいか」を／「相談メモ」が）。助詞は前の語につなげて折る。
+const BANNED_PAIRS = /[にでとへ][はもの]|[」』）][をがはにでとものへ]/;
 // 「・」「／」の後ろは、word-break: keep-all でも折れてしまう。これらを含む保護語は、折らない指定の箱（span.nb）で包む。
 const NOWRAP_TERMS = PROTECTED.filter(word => /[・／]/.test(word));
 module.exports = { PROTECTED, NO_START, NO_BREAK_BEFORE_CHARS, NO_BREAK_AFTER_CHARS, BANNED_PAIRS, NOWRAP_TERMS };
