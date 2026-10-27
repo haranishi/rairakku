@@ -206,17 +206,18 @@ html .rail.is-on-dark .rail__bloom { color: var(--lilac); }
   html.mo #process .lead { margin-top: .7rem; color: #faf8f4cc; }
   html.mo .scene__flower { grid-area: flower; position: relative; min-height: 0; margin-block: clamp(6px, 1.6svh, 18px); }
   html.mo .scene__flower svg, html.mo :is(.scene__outer, .scene__inner) { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  /* 花: 蕾（細く・重なる）から扇状に開いて満開へ。花びら（1枚ずつの svg の箱）は --a0 から --da だけ回る。内側の星は遅れて開く。
+  /* 花: 蕾（細く・重なる）から扇状に開いて、四弁の小花（ライラックの花）の満開へ。花びら（1枚ずつの svg の箱）は --a0 から --da だけ回る。
+     外側の4枚は斜め（-135・-45・45・135°）に開き、内側の小さな4枚は遅れて、その間（-90・0・90・180°）へ開く。
      SVG の中の要素を動かすと毎コマ SVG のレイアウトが起きるので、動かすのは箱ごと（html の transform と同じ扱い）。 */
   html.mo :is(.scene__outer, .scene__inner) svg { animation-name: mo-petal; }
   html.mo .scene__flower svg:nth-child(1) { --k: 1; }
   html.mo .scene__flower svg:nth-child(2) { --k: 2; }
   html.mo .scene__flower svg:nth-child(3) { --k: 3; }
   html.mo .scene__flower svg:nth-child(4) { --k: 4; }
-  html.mo .scene__outer svg { --a0: calc((var(--k) - 2.5) * 9.4deg); --da: calc((var(--k) - 1) * 45deg - var(--a0)); }
-  html.mo .scene__inner svg { --d: .06; --a0: calc((var(--k) - 2.5) * 6deg); --da: calc((var(--k) - 1) * 45deg + 22.5deg - var(--a0)); }
-  html.mo .scene__outer ellipse { fill: url(#scene-petal); stroke: #ad8fc6; stroke-opacity: .55; stroke-width: 1.8; }
-  html.mo .scene__inner ellipse { fill: url(#scene-petal-gold); stroke: #dec48f; stroke-opacity: .6; stroke-width: 1.5; }
+  html.mo .scene__outer svg { --a0: calc((var(--k) - 2.5) * 9.4deg); --da: calc((var(--k) - 2.5) * 90deg - var(--a0)); }
+  html.mo .scene__inner svg { --d: .06; --a0: calc((var(--k) - 2.5) * 6deg); --da: calc((var(--k) - 2) * 90deg - var(--a0)); }
+  html.mo .scene__outer path { fill: url(#scene-petal); stroke: #ad8fc6; stroke-opacity: .55; stroke-width: 1.8; stroke-linejoin: round; }
+  html.mo .scene__inner path { fill: url(#scene-petal-gold); stroke: #dec48f; stroke-opacity: .6; stroke-width: 1.5; stroke-linejoin: round; }
   html.mo .scene__flower .scene__glow { animation-name: mo-glow; }
   html.mo .scene__flower .scene__heart { animation-name: mo-heart; }
   html.mo .scene__flower .scene__burst { animation-name: mo-burst; } /* 終わり: 中心から金の光の輪が広がる */

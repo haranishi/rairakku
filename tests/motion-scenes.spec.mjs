@@ -1,3 +1,5 @@
+// なぜ失敗したか: 金額の数え上げで途中の値が表示された（2026-10-27 の採点）。
+// 料金は属性を外し、スクロール直後0msで最終値を読む。待ってからの一致では再発を検出できない。
 // T3: 章の振り付け（R4・R9〜R11）と、T4: 進め方の夜の舞台（R8。末尾）。
 import { test, expect } from '@playwright/test';
 import { lineTexts, expectNoOrphans } from './pilotz-shared.mjs';
@@ -30,7 +32,7 @@ async function open(page, query = '', file = 'index.html') {
 }
 const frames = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 const scrollTo = (page, y) => page.evaluate(top => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, top); }, y);
-const countTexts = page => page.locator('#pricing [data-mo-count]').allTextContents();
+const amountTexts = page => page.locator('#pricing .amount').allTextContents();
 
 test('R15: ホーム全体の出現は途中も切り抜かず、距離・長さ・ずらしの予算を守る', async ({ page }) => {
   await open(page, '&mo=full');
@@ -103,7 +105,7 @@ for (const [width, limit] of [[390, 17779], [768, 15139], [1440, 13195]]) {
     await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[data-mo-reveal], .reveal, [data-mo-split]')]
       .filter(el => !el.classList.contains('mo-in') || getComputedStyle(el).opacity !== '1').map(el => el.id || el.className)), { timeout: 4000 }).toEqual([]);
     await expect.poll(() => page.locator(`${headings.split(', ').join(' .mo-u, ')} .mo-u`).evaluateAll(els => els.every(el => getComputedStyle(el).opacity === '1')), { timeout: 4000 }).toBe(true);
-    await expect.poll(() => countTexts(page), { timeout: 4000 }).toEqual(amounts);
+    expect(await amountTexts(page), '金額の途中表示: 全体スクロール後も最終値を保つ').toEqual(amounts);
     const shape = await page.evaluate(() => ({ h: document.documentElement.scrollHeight, w: document.documentElement.scrollWidth, vw: innerWidth }));
     expect(shape.h).toBeLessThanOrEqual(limit);
     expect(shape.w).toBeLessThanOrEqual(shape.vw);
@@ -146,7 +148,7 @@ test('章: .mo を外すだけで、reduced と同じ各章の高さに戻る', 
 test('章: reduced では金額は最初から最終値・帯は複製も動きも無い', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
-  expect(await countTexts(page)).toEqual(amounts);
+  expect(await amountTexts(page)).toEqual(amounts);
   await expect(page.locator('.chapter-band')).toHaveCount(2);
   await expect(page.locator('.chapter-band .mo-marquee__track')).toHaveCount(2);
   expect(await page.evaluate(() => document.getAnimations().filter(a => a.animationName === 'mo-marquee' && a.playState !== 'paused').length)).toBe(0);
@@ -373,8 +375,15 @@ test('夜の舞台: 花は、p=0 は閉じた蕾（細く・重なる）、p=1 �
   const half = await petals();
   await atStage(page, 1);
   const bloom = await petals(), bloomGlow = await glow();
-  expect(bloom.map(x => Math.round(x.angle)), '満開: 0・45・90・135 度').toEqual([0, 45, 90, 135]);
+  // なぜ失敗したか（2026-10-27 の採点・独創性1点）: 長い楕円を45°ずつ回した8枚は、花でなく「軌道」に見えた。
+  // 四弁の小花（外側の丸い4枚が斜めに開き、内側の小さな4枚がその間に開く）に作り替えたので、満開の角度と形を測り直す。
+  // 楕円に戻すと、角度は同じでも軌道の見た目に戻る。形（path の数・楕円が0個）も一緒に縛る。
+  expect(bloom.map(x => Math.round(x.angle)), '満開: 外側の4枚は斜め（-135・-45・45・135 度）に開く。型: 花びらの最終角度の式が45°刻みに戻った').toEqual([-135, -45, 45, 135]);
   expect(new Set(bloom.map(x => x.angle)).size, '満開: 角度が全部違う').toBe(4);
+  expect(await page.evaluate(() => ({ ellipses: document.querySelectorAll('.scene__flower ellipse').length, outer: document.querySelectorAll('.scene__outer svg path').length, inner: document.querySelectorAll('.scene__inner svg path').length })),
+    '満開の花の形: 楕円ではなく花弁（外4・内4）。型: 楕円に戻すと軌道に見える').toEqual({ ellipses: 0, outer: 4, inner: 4 });
+  expect(await page.evaluate(() => [...document.querySelectorAll('.scene__inner svg')].map(el => { const m = getComputedStyle(el).transform.match(/matrix\(([^)]+)\)/), [a, b] = m ? m[1].split(',').map(Number) : [1, 0]; return Math.round(Math.atan2(b, a) * 180 / Math.PI); })),
+    '満開: 内側の小さな4枚は、外側の間（-90・0・90・180 度）に開く').toEqual([-90, 0, 90, 180]);
   for (const x of bloom) { expect(x.sx).toBeCloseTo(1, 3); expect(x.sy).toBeCloseTo(1, 3); }
   expect(JSON.stringify(bloom), 'p=0 と p=1 で花びらの変形が違う').not.toBe(JSON.stringify(bud));
   expect(half[3].angle, '開いていく途中').toBeGreaterThan(bud[3].angle);
@@ -577,26 +586,31 @@ test('夜の舞台: 固定の範囲をスクロールしても、レイアウト
 });
 
 
-test('金額: 途中の書き換えは100ms間隔まで、1.4秒後は元の文字列', async ({ page }) => {
-  test.slow();
+test('金額: 全3プランはスクロール直後0msから最終値で、文字を書き換えない', async ({ page }) => {
   await open(page, '&mo=full');
-  await page.evaluate(() => {
-    document.querySelector('main').insertAdjacentHTML('beforeend', '<section id="t-zone" class="container"><div style="height:150vh"></div><p class="amount" data-mo-count id="t-count">¥50,000<small> 〜</small></p></section>');
-    window.LilacMotion.refresh();
-    const el = document.getElementById('t-count');
-    window.__countWrites = [];
-    window.__countObserver = new MutationObserver(() => window.__countWrites.push(performance.now()));
-    window.__countObserver.observe(el, { characterData: true, subtree: true });
-    el.scrollIntoView({ block: 'center', behavior: 'instant' });
+  await expect(page.locator('[data-mo-count]'), '金額の途中表示: 公開ページに数え上げ属性を残さない').toHaveCount(0);
+  expect(await amountTexts(page), '金額の途中表示: スクロール前から最終値').toEqual(amounts);
+  const immediate = await page.evaluate(() => {
+    const els = [...document.querySelectorAll('#pricing .amount')];
+    window.__amountWrites = [];
+    window.__amountObserver = new MutationObserver(records => window.__amountWrites.push(...records.map(r => r.type)));
+    els.forEach(el => window.__amountObserver.observe(el, { characterData: true, childList: true, subtree: true }));
+    // 同じ処理の中でスクロールして読み取る。rAF・IO・タイマーを待たない（0ms）。
+    return els.map(el => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return el.textContent;
+    });
   });
-  await expect.poll(() => page.locator('#t-count').textContent(), { timeout: 4000 }).toBe('¥50,000 〜');
-  const r = await page.evaluate(() => {
-    window.__countObserver.disconnect();
-    return { times: window.__countWrites, numeric: getComputedStyle(document.getElementById('t-count')).fontVariantNumeric };
+  expect(immediate, '金額の途中表示: 進入直後0msで3つとも最終値').toEqual(amounts);
+  await page.waitForTimeout(1600);
+  const result = await page.evaluate(() => {
+    window.__amountObserver.disconnect();
+    return { writes: window.__amountWrites, numeric: [...document.querySelectorAll('#pricing .amount')].map(el => getComputedStyle(el).fontVariantNumeric) };
   });
-  expect(r.times.length).toBeGreaterThan(0);
-  expect(r.times.length).toBeLessThanOrEqual(15);
-  // The exact final value is always written, even just after a sampled update.
-  for (let i = 1; i < r.times.length - 1; i++) expect(r.times[i] - r.times[i - 1]).toBeGreaterThanOrEqual(85);
-  expect(r.numeric).toBe('tabular-nums');
+  expect(result.writes, '金額の途中表示: 出現中にも文字列を書き換えない').toEqual([]);
+  expect(await amountTexts(page), '金額の途中表示: 出現後も最終値を保つ').toEqual(amounts);
+  // 料金の数字は .price-card .amount の lining-nums（段の高さがそろう数字）で組む。等幅は、数え上げの桁ぞろえ用だったので不要。
+  // なぜ失敗したか: 以前の検査は、検査用に .price-card の外へ差し込んだ金額を測っていたため tabular-nums で通っていた。
+  // 実際の料金は、より強い .price-card .amount の規則が勝ち、等幅だったことは一度もなかった。実際の料金を測る。
+  expect(result.numeric, '金額の組版: 料金の数字は lining-nums。型: 検査用の差し込み要素ではなく、実際の料金（.price-card .amount の規則）を測る').toEqual(Array(3).fill('lining-nums'));
 });

@@ -31,8 +31,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 </style>
 <!-- エンジンより先の描画で、ヒーローの文字がちらつかない印（mo-pre。motion.css・motion.js） -->
 <script>(function(){try{if(localStorage.getItem('lilac-motion')==='stopped')return}catch(e){}if(!/static|mo=(reduced|off)/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo-pre')})()</script>
-<link rel="stylesheet" href="styles.css?v=21" />
-<link rel="stylesheet" href="motion.css?v=2" />
+<link rel="stylesheet" href="styles.css?v=22" />
+<link rel="stylesheet" href="motion.css?v=3" />
 <link rel="stylesheet" href="contact.css?v=3" />
 <!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
 <noscript><style>.site-header{position:absolute}</style></noscript>
@@ -73,10 +73,10 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <p class="loader__caption" aria-hidden="true"><span></span>WEB DESIGN STUDIO</p>
   <svg class="loader__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true">
     <g class="loader__petals">
-      <ellipse cx="320" cy="320" rx="126" ry="282" />
-      <ellipse cx="320" cy="320" rx="126" ry="282" transform="rotate(45 320 320)" />
-      <ellipse cx="320" cy="320" rx="126" ry="282" transform="rotate(90 320 320)" />
-      <ellipse cx="320" cy="320" rx="126" ry="282" transform="rotate(135 320 320)" />
+      <path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" transform="rotate(45 320 320)" />
+      <path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" transform="rotate(135 320 320)" />
+      <path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" transform="rotate(225 320 320)" />
+      <path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" transform="rotate(315 320 320)" />
     </g>
     <circle class="loader__orbit" cx="320" cy="320" r="306" />
   </svg>
@@ -103,10 +103,11 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 
 <!-- ============ SVG sprite ============ -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs><path id="i-floret" d="M7.82 7.82A4.2 4.2 0 1 1 16.18 7.82A4.2 4.2 0 1 1 16.18 16.18A4.2 4.2 0 1 1 7.82 16.18A4.2 4.2 0 1 1 7.82 7.82Z"/></defs>
   <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
-  <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="15" rx="2"/><path d="M3 8h18M6.5 6.2h.01M9 6.2h.01"/></symbol>
-  <symbol id="i-app" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7l-4 5 4 5M15 7l4 5-4 5"/></symbol>
-  <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 4v2.4M12 17.6V20M20 12h-2.4M6.4 12H4M17.6 6.4l-1.7 1.7M8.1 15.9l-1.7 1.7M17.6 17.6l-1.7-1.7M8.1 8.1 6.4 6.4"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><use href="#i-floret"/><circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-app" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 7.2) scale(.5) translate(-12 -12)" stroke-width="2.5"><use href="#i-floret"/></g><g transform="translate(7 16.2) scale(.5) translate(-12 -12)" stroke-width="2.5"><use href="#i-floret"/></g><g transform="translate(17 16.2) scale(.5) translate(-12 -12)" stroke-width="2.5"><use href="#i-floret"/></g><circle cx="12" cy="7.2" r=".6" fill="currentColor" stroke="none"/><circle cx="7" cy="16.2" r=".6" fill="currentColor" stroke="none"/><circle cx="17" cy="16.2" r=".6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(12 12) scale(.5) translate(-12 -12)" stroke-width="2.6"><use href="#i-floret"/></g><circle cx="12" cy="12" r=".7" fill="currentColor" stroke="none"/><path d="M4.1 8.6A8.6 8.6 0 0 1 18.6 5.6M19.9 15.4A8.6 8.6 0 0 1 5.4 18.4"/><path d="M19.2 2.4 19 6.2 15.3 5.6M4.8 21.6 5 17.8 8.7 18.4"/></symbol>
   <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></symbol>
   <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h3.6l1.8 4.5-2.3 1.4a11 11 0 0 0 4.8 4.8l1.4-2.3 4.5 1.8V18a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 1-2z"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></symbol>
@@ -325,18 +326,18 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
       <div class="pricing">
         <article class="price-card" data-mo-reveal="rise" data-mo-delay="1" data-mo-tilt>
           <p class="plan-en">Simple</p><p class="plan bx">シンプル</p>
-          <p class="amount" data-mo-count>¥50,000<small> 〜</small></p>
+          <p class="amount">¥50,000<small> 〜</small></p>
           <ul><li class="bx">1ページLP / 小規模サイト</li><li class="bx">スマホ最適化</li><li class="bx">お問い合わせ導線</li><li class="bx">公開・初期設定</li></ul>
         </article>
         <article class="price-card is-featured" data-mo-reveal="rise" data-mo-delay="2" data-mo-tilt>
           <span class="price-badge">人気<i aria-hidden="true"></i></span>
           <p class="plan-en">Standard</p><p class="plan bx">スタンダード</p>
-          <p class="amount" data-mo-count>¥300,000<small> 〜</small></p>
+          <p class="amount">¥300,000<small> 〜</small></p>
           <ul><li class="bx">複数ページ・本格<wbr>デザイン</li><li class="bx">SEO・表示速度の<wbr>作り込み</li><li class="bx">Googleマップ・予約連携</li><li class="bx">GA4 計測設計</li></ul>
         </article>
         <article class="price-card" data-mo-reveal="rise" data-mo-delay="3" data-mo-tilt>
           <p class="plan-en">Custom</p><p class="plan bx">カスタム</p>
-          <p class="amount" data-mo-count>¥500,000<small> 〜</small></p>
+          <p class="amount">¥500,000<small> 〜</small></p>
           <ul><li class="bx">Webアプリ・予約・決済</li><li class="bx">システム / <wbr>自動化</li><li class="bx">多言語・<wbr>大規模</li><li class="bx">要件定義から</li></ul>
         </article>
       </div>
@@ -365,7 +366,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
           <h2 class="display bx" data-mo-split="phrases" id="process-title">進め方</h2>
           <p class="lead bx" data-mo-reveal="rise">小さく<wbr>始めて、<wbr>長く<wbr>育てる。<wbr>各ステップで<wbr>認識を<wbr>合わせながら<wbr>進めます。</p>
         </header>
-        <div class="scene__flower" aria-hidden="true"><svg class="scene__glow" viewBox="0 0 640 640" fill="none" focusable="false"><defs><radialGradient id="scene-glow"><stop offset="0" stop-color="#f6e7be" stop-opacity=".9" /><stop offset=".18" stop-color="#f0dcaa" stop-opacity=".6" /><stop offset=".4" stop-color="#dec48f" stop-opacity=".3" /><stop offset=".7" stop-color="#c8a96a" stop-opacity=".09" /><stop offset="1" stop-color="#c8a96a" stop-opacity="0" /></radialGradient><radialGradient id="scene-petal"><stop offset="0" stop-color="#ece1f6" stop-opacity=".34" /><stop offset=".55" stop-color="#ad8fc6" stop-opacity=".2" /><stop offset="1" stop-color="#ad8fc6" stop-opacity=".06" /></radialGradient><radialGradient id="scene-petal-gold"><stop offset="0" stop-color="#f6e7be" stop-opacity=".4" /><stop offset="1" stop-color="#dec48f" stop-opacity=".08" /></radialGradient><radialGradient id="scene-halo"><stop offset=".62" stop-color="#dec48f" stop-opacity="0" /><stop offset=".84" stop-color="#f1dba8" stop-opacity=".5" /><stop offset="1" stop-color="#dec48f" stop-opacity="0" /></radialGradient></defs><circle cx="320" cy="320" r="250" fill="url(#scene-glow)" /></svg><svg class="scene__burst" viewBox="0 0 640 640" fill="none" focusable="false"><circle cx="320" cy="320" r="160" fill="url(#scene-halo)" /></svg><div class="scene__outer"><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="126" ry="282" /></svg></div><div class="scene__inner"><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="72" ry="170" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="72" ry="170" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="72" ry="170" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><ellipse cx="320" cy="320" rx="72" ry="170" /></svg></div><svg class="scene__heart" viewBox="0 0 640 640" fill="none" focusable="false"><circle cx="320" cy="320" r="52" fill="url(#scene-glow)" /></svg></div>
+        <div class="scene__flower" aria-hidden="true"><svg class="scene__glow" viewBox="0 0 640 640" fill="none" focusable="false"><defs><radialGradient id="scene-glow"><stop offset="0" stop-color="#f6e7be" stop-opacity=".9" /><stop offset=".18" stop-color="#f0dcaa" stop-opacity=".6" /><stop offset=".4" stop-color="#dec48f" stop-opacity=".3" /><stop offset=".7" stop-color="#c8a96a" stop-opacity=".09" /><stop offset="1" stop-color="#c8a96a" stop-opacity="0" /></radialGradient><radialGradient id="scene-petal"><stop offset="0" stop-color="#ece1f6" stop-opacity=".34" /><stop offset=".55" stop-color="#ad8fc6" stop-opacity=".2" /><stop offset="1" stop-color="#ad8fc6" stop-opacity=".06" /></radialGradient><radialGradient id="scene-petal-gold"><stop offset="0" stop-color="#f6e7be" stop-opacity=".4" /><stop offset="1" stop-color="#dec48f" stop-opacity=".08" /></radialGradient><radialGradient id="scene-halo"><stop offset=".62" stop-color="#dec48f" stop-opacity="0" /><stop offset=".84" stop-color="#f1dba8" stop-opacity=".5" /><stop offset="1" stop-color="#dec48f" stop-opacity="0" /></radialGradient></defs><circle cx="320" cy="320" r="250" fill="url(#scene-glow)" /></svg><svg class="scene__burst" viewBox="0 0 640 640" fill="none" focusable="false"><circle cx="320" cy="320" r="160" fill="url(#scene-halo)" /></svg><div class="scene__outer"><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 326C300 284 222 236 222 158C222 104 268 64 320 64C372 64 418 104 418 158C418 236 340 284 320 326Z" /></svg></div><div class="scene__inner"><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 322C308 296 262 270 262 226C262 192 288 172 320 172C352 172 378 192 378 226C378 270 332 296 320 322Z" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 322C308 296 262 270 262 226C262 192 288 172 320 172C352 172 378 192 378 226C378 270 332 296 320 322Z" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 322C308 296 262 270 262 226C262 192 288 172 320 172C352 172 378 192 378 226C378 270 332 296 320 322Z" /></svg><svg viewBox="0 0 640 640" fill="none" focusable="false"><path d="M320 322C308 296 262 270 262 226C262 192 288 172 320 172C352 172 378 192 378 226C378 270 332 296 320 322Z" /></svg></div><svg class="scene__heart" viewBox="0 0 640 640" fill="none" focusable="false"><circle cx="320" cy="320" r="52" fill="url(#scene-glow)" /></svg></div>
         <ol class="process" role="list">
           <li class="process-step bx"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">企画<span class="en">Plan</span></h3><p class="process-step__word bx">聞く。</p><p class="bx">目的・ターゲット・<wbr>ご予算を<wbr>お伺いし、<wbr>「何を達成したいか<span class="nb">」を</span><wbr>一緒に<wbr>言葉にします。<wbr>できること／できないことと、<wbr>範囲・<wbr>お見積もりを<wbr>最初に<wbr>正直に<wbr>お伝えします。<wbr>無理な営業はしません。</p></div></li>
           <li class="process-step bx"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">制作<span class="en">Build</span></h3><p class="process-step__word bx">描く。</p><p class="bx">情報設計から<wbr>デザイン、<wbr>実装まで。<wbr>途中で<wbr>実際の<wbr>画面を<wbr>見ていただきながら、<wbr>認識の<wbr>ズレを<wbr>早めに<wbr>潰します。</p></div></li>
@@ -483,7 +484,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 </div>
 
 <script src="app.js?v=17"></script>
-<script src="motion.js?v=2"></script>
+<script src="motion.js?v=3"></script>
 <script src="contact-data.js?v=2"></script>
 <script src="contact.js?v=2"></script>
 </body>

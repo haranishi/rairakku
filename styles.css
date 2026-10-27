@@ -124,7 +124,7 @@ ul { list-style: none; }
   font-weight: 600; line-height: 1.28; letter-spacing: .01em;
   font-size: var(--t-display); color: var(--ink);
 }
-.display em { font-family: var(--f-serif-en); font-style: italic; color: var(--lilac-d); font-weight: 500; }
+.display em { font-family: var(--f-serif-en); font-style: normal; color: var(--lilac-d); font-weight: 500; }
 .lead { color: var(--ink-2); font-size: 1.02rem; max-width: 60ch; }
 
 .section__head { margin-bottom: clamp(34px, 5vw, 60px); }
@@ -306,8 +306,8 @@ img { height: auto; }
    h1折返し位置に依存するヒーローのテストがあるため、カード本文だけに絞って適用する。 */
 .work-card__body p { line-break: strict; }
 .work-card__tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-.tag { font-family: var(--f-caps); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); border: 1px solid var(--line-gold); border-radius: 999px; padding: 4px 11px; }
-.tag--lilac { color: var(--lilac-d); border-color: rgba(125,79,142,.3); background: var(--lilac-soft); }
+.tag { font-family: var(--f-caps); font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--line-gold); border-radius: 999px; padding: 4px 11px; background: transparent; }
+/* tag--lilac も共通の金の細枠・墨文字に統一（2026-10-27 本人の決定）。 */
 .work-card h3 { font-family: var(--f-serif-jp); font-size: var(--t-h3); font-weight: 600; line-height: 1.4; }
 .work-card p { color: var(--ink-3); font-size: .92rem; margin-top: 8px; }
 .work-card__result { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: .86rem; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
@@ -320,11 +320,11 @@ img { height: auto; }
 .service-row:hover { background: rgba(255,255,255,.5); }
 .service-row__no { font-family: var(--f-caps); color: var(--gold-ink); font-size: 1.1rem; letter-spacing: .1em; padding-top: 4px; }
 .service-row h3 { font-family: var(--f-serif-jp); font-size: clamp(1.3rem, 2.2vw, 1.8rem); font-weight: 600; }
-.service-row h3 .en { display: block; font-family: var(--f-caps); font-size: .72rem; letter-spacing: .24em; color: var(--lilac-d); text-transform: uppercase; margin-bottom: 6px; }
+.service-row h3 .en { display: block; font-family: var(--f-caps); font-size: .72rem; letter-spacing: .24em; color: var(--gold-ink); text-transform: uppercase; margin-bottom: 6px; }
 .service-row p { color: var(--ink-3); margin-top: 10px; max-width: 52ch; }
 .service-row .meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .service-row .meta span { font-size: .82rem; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
-.service-row .meta span::before { content: ""; width: 5px; height: 5px; rotate: 45deg; background: var(--lilac); }
+.service-row .meta span::before { content: ""; width: 5px; height: 5px; rotate: 45deg; background: var(--gold); }
 .service-row__cta { align-self: center; }
 .svc-icon { width: 50px; height: 50px; color: var(--lilac-d); }
 
@@ -344,7 +344,7 @@ img { height: auto; }
 .price-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
 .price-card.is-featured { border-color: var(--line-gold); box-shadow: var(--shadow-md), inset 0 0 0 1px rgba(200,169,106,.25); }
 .price-card.is-featured::before { content: "人気"; position: absolute; top: -12px; left: 50%; translate: -50% 0; background: linear-gradient(135deg, var(--gold-l), var(--gold)); color: #2b2412; font-size: .72rem; font-weight: 700; letter-spacing: .1em; padding: 5px 16px; border-radius: 999px; }
-.price-card .plan-en { font-family: var(--f-caps); letter-spacing: .22em; text-transform: uppercase; color: var(--lilac-d); font-size: .72rem; }
+.price-card .plan-en { font-family: var(--f-caps); letter-spacing: .22em; text-transform: uppercase; color: var(--gold-ink); font-size: .72rem; }
 .price-card .plan { font-family: var(--f-serif-jp); font-size: 1.3rem; font-weight: 600; margin-top: 4px; }
 .price-card .amount { font-family: var(--f-serif-en); font-size: 2.5rem; color: var(--ink); margin: 14px 0 4px; }
 .price-card .amount small { font-size: .9rem; color: var(--ink-3); font-family: var(--f-jp); }
@@ -352,14 +352,14 @@ img { height: auto; }
 .price-card li { font-size: .88rem; color: var(--ink-2); display: flex; gap: 10px; }
 .price-card li::before { content: "✦"; color: var(--gold); }
 .pricing-note { margin-top: 28px; text-align: center; color: var(--ink-3); font-size: .88rem; }
-.pricing-note b { color: var(--lilac-d); }
+.pricing-note b { color: var(--ink); }
 .pricing-details { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px;margin:32px auto 0;max-width:900px;padding-top:28px;border-top:1px solid var(--line); }
 .pricing-details dt { font-size:.9rem;font-weight:700;margin-bottom:8px; }
 .pricing-details dd { margin:0;font-size:.82rem;line-height:1.9;color:var(--ink-2); }
 .case-details { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:48px; }
 .case-detail { min-width:0;padding:clamp(24px,4vw,40px);border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface); }
 .case-detail h3 { font-family:var(--f-serif-jp);font-size:1.25rem;line-height:1.6;margin-bottom:24px; }
-.case-detail dt { font-size:.72rem;color:var(--lilac-d);font-weight:700;letter-spacing:.08em;margin-top:20px; }
+.case-detail dt { font-size:.72rem;color:var(--gold-ink);font-weight:700;letter-spacing:.08em;margin-top:20px; }
 .case-detail dd { margin:6px 0 0;font-size:.86rem;line-height:1.9; }
 .case-detail .textlink { margin-top:24px; }
 @media(max-width:760px){.pricing-details,.case-details{grid-template-columns:1fr}.pricing-details{gap:20px}}
@@ -402,7 +402,7 @@ img { height: auto; }
 .about-body .display { margin: .4rem 0 1.2rem; }
 .about-body p { color: var(--ink-2); margin-bottom: 1rem; }
 .about-stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
-.about-stats div strong { display: block; font-family: var(--f-serif-en); font-size: 1.8rem; color: var(--lilac-d); }
+.about-stats div strong { display: block; font-family: var(--f-serif-en); font-size: 1.8rem; color: var(--ink); }
 .about-stats div span { font-size: .78rem; color: var(--ink-3); }
 
 /* ---------- Contact ---------- */
@@ -817,7 +817,7 @@ body.is-loaded .loader--bloom {
   background: var(--lilac); transform: rotate(45deg);
 }
 
-/* 4つの楕円からなる花。動きは一度だけ、transform と opacity に限定。 */
+/* 四弁の小花（丸い花弁4枚）。動きは一度だけ、transform と opacity に限定。 */
 .loader--bloom .loader__bloom {
   position: absolute; z-index: 1;
   width: min(66vw, 650px, 77svh); height: auto;
@@ -960,9 +960,15 @@ body.is-loaded .loader--bloom {
   color: #fff; transform: none; box-shadow: none;
 }
 .loader--bloom .loader__skip:focus-visible { outline-color: var(--gold-l); }
-/* 退場は親の透明度だけ。部品ごとに先に消して余韻を切らない。 */
+/* 退場: 文字・進み具合・スキップは先に素早く消す（ヒーローの見出しと字が重ならないように）。
+   エンブレムと光は親の透明度でゆっくり消える（余韻）。2026-10-27 本人の決定 */
+@keyframes loader-chrome-out { to { opacity: 0; } }
+body.is-loaded .loader--bloom :is(.loader__caption, .loader__progress, .loader__word, .loader__jp, .loader__tag, .loader__skip) {
+  animation: loader-chrome-out .24s cubic-bezier(.22,1,.36,1) both;
+}
 @media (prefers-reduced-motion: reduce) {
   .loader--bloom :is(.loader__emblem-wrap, .loader__caption, .loader__progress-copy, .loader__pct, .loader__word, .loader__jp, .loader__tag) { animation: none !important; opacity: 1 !important; translate: none !important; }
+  body.is-loaded .loader--bloom :is(.loader__caption, .loader__progress, .loader__word, .loader__jp, .loader__tag, .loader__skip) { animation: none !important; }
   body.is-loaded .loader--bloom { translate: none; }
 }
 
@@ -1167,14 +1173,14 @@ body.is-loaded .loader--bloom {
 /* ---------- 事業概要（About の中の表）----------
    所在地は市まで（legal.html と同じ）。番地・登録番号は載せない。dd の中の span は inline-block で、「／」や括弧の前でだけ折り返す。 */
 .profile__title { display: flex; align-items: center; gap: .7em; margin-top: 2.2rem; font-family: var(--f-serif-jp); font-size: 1.05rem; font-weight: 600; }
-.profile__title::before { content: ""; width: 7px; height: 7px; rotate: 45deg; background: var(--lilac); }
+.profile__title::before { content: ""; width: 7px; height: 7px; rotate: 45deg; background: var(--gold); }
 .profile { margin-top: .9rem; border-top: 1px solid var(--line); }
 .profile > div { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 0 1.1em; align-items: baseline; padding: .78rem 0; border-bottom: 1px solid var(--line); }
 .profile dt { font-size: .82rem; font-weight: 700; letter-spacing: .08em; color: var(--ink-2); }
 .profile dd { font-size: .92rem; line-height: 1.8; color: var(--ink); }
 .profile dd span { display: inline-block; }
-.profile a { color: var(--lilac-d); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-gold); text-underline-offset: 3px; }
-.profile a:hover { text-decoration-color: var(--lilac-d); }
+.profile a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--line-gold); text-underline-offset: 3px; }
+.profile a:hover { text-decoration-color: var(--gold); }
 /* 380〜480px幅では、3つの強みが2つと1つに割れていた。3列にそろえる。 */
 @media (max-width: 480px) {
   #about .about-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
