@@ -35,8 +35,8 @@ for (const tier of ['full', 'lite', 'reduced']) for (const file of files) {
       await expect(page.locator('link[href^="motion.css"],script[src^="motion.js"]')).toHaveCount(0);
     } else {
       await expect(page.locator('html')).toHaveAttribute('data-mo', tier);
-      await expect(page.locator('link[href="motion.css?v=2"]')).toHaveCount(1);
-      await expect(page.locator('script[src="motion.js?v=2"]')).toHaveCount(1);
+      await expect(page.locator('link[href="motion.css?v=3"]')).toHaveCount(1);
+      await expect(page.locator('script[src="motion.js?v=3"]')).toHaveCount(1);
     }
     await page.waitForTimeout(1800);
     expect(await overflow(page)).toBeLessThanOrEqual(0);

@@ -1,5 +1,7 @@
+// なぜ失敗したか: 料金が0から数え上がり、途中の金額が読めた（2026-10-27 の採点）。
+// 料金の検査は公開ページの3金額をスクロール直後0msで確認する。
 // REQ-motion-2026-10 T1（動きの土台: motion.js・motion.css）の受け入れテスト。R1〜R5・R14 と、エンジンの約束。
-// 新しい部品（分割・進行度・流れる帯・数字・ポインタ効果・カーソル）は、まだ HTML に使っていないので、
+// 新しい部品（分割・進行度・流れる帯・ポインタ効果・カーソル）は、まだ HTML に使っていないので、
 // テストが検査用の要素を差し込み、LilacMotion.refresh() で拾わせて確かめる。
 // WebKit（webkit-mobile）では、ポインタを使わない検査（段階・出現・分割・停止ボタン）だけを走らせる。
 import { test, expect } from '@playwright/test';
@@ -191,13 +193,13 @@ test('停止ボタン: 保存できない環境でも、押すとその画面の
   expect(errors).toEqual([]);
 });
 
-test('停止ボタン: 止めると、付けた部品を片づけ（分割・複製・数字・カーソル）、戻すと付け直す', async ({ page, browserName }) => {
+test('停止ボタン: 止めると、付けた部品を片づけ、戻すと付け直す（分割・複製・カーソル）。金額は保つ', async ({ page, browserName }) => {
   chromiumOnly(browserName, 'カーソルは細かいポインタだけ');
   await page.setViewportSize({ width: 1280, height: 800 });
   await open(page);
   await inject(page, `<h2 class="display bx" data-mo-split="chars" id="t-split">咲く<wbr>言葉。</h2>
     <div data-mo-marquee="10" id="t-band"><div class="mo-marquee__track"><span>Plan</span> <span>Build</span></div></div>
-    <p data-mo-count id="t-count">¥50,000<small> 〜</small></p><div data-mo-cursor="VIEW" style="height:80px">view</div>`);
+    <p class="amount" id="t-count">¥50,000<small> 〜</small></p><div data-mo-cursor="VIEW" style="height:80px">view</div>`);
   await page.mouse.move(200, 200);
   await page.mouse.move(220, 210);
   const parts = () => page.evaluate(() => ({
@@ -495,21 +497,20 @@ test('流れる帯: reduced では複製もせず、止まっている', async (
 });
 
 // ================================================================ 数字
-test('数字: 視界に入ると 0 から数え上げ、最後は元の文字列と完全に同じ（子要素も残る）。lite・reduced は最初から最終値', async ({ page, browserName }) => {
-  chromiumOnly(browserName, '?mo= の強制は Chromium で十分');
-  await open(page);
-  await inject(page, '<div style="height:150vh"></div><p class="amount" data-mo-count id="t-count">¥50,000<small> 〜</small></p>');
-  const read = () => page.evaluate(() => { const el = document.getElementById('t-count'); return { text: el.textContent, small: !!el.querySelector('small') }; });
-  expect(await read()).toEqual({ text: '¥0 〜', small: true });
-  await page.evaluate(() => document.getElementById('t-count').scrollIntoView({ block: 'center', behavior: 'instant' }));
-  await expect.poll(async () => (await read()).text, { timeout: 4000 }).toBe('¥50,000 〜');
-  expect((await read()).small).toBe(true);
-  for (const query of ['&mo=lite', '&mo=reduced']) {
-    await open(page, query);
-    await inject(page, '<div style="height:150vh"></div><p data-mo-count id="t-count">¥50,000<small> 〜</small></p>');
-    expect(await read(), query).toEqual({ text: '¥50,000 〜', small: true });
-  }
-});
+for (const tier of ['full', 'lite', 'reduced', 'off']) {
+  test(`金額: ${tier}でも全3プランはスクロール直後0msで最終値・子要素を保つ`, async ({ page }) => {
+    await open(page, `&mo=${tier}`);
+    await expect(page.locator('[data-mo-count]'), '金額の途中表示: 数え上げ属性を残さない').toHaveCount(0);
+    const read = () => page.locator('#pricing .amount').evaluateAll(els => els.map(el => ({ text: el.textContent, small: el.querySelector('small')?.textContent })));
+    const expected = ['¥50,000 〜', '¥300,000 〜', '¥500,000 〜'].map(text => ({ text, small: ' 〜' }));
+    expect(await read(), '金額の途中表示: 進入前から最終値と波線の子要素を保つ').toEqual(expected);
+    const immediate = await page.locator('#pricing .amount').evaluateAll(els => els.map(el => {
+      el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return { text: el.textContent, small: el.querySelector('small')?.textContent };
+    }));
+    expect(immediate, '金額の途中表示: スクロール直後0msで最終値と子要素を保つ').toEqual(expected);
+  });
+}
 
 // ================================================================ ポインタ効果（R10）
 const POINTER_HTML = `<div style="position:absolute;left:40px;top:150px;width:300px;height:200px;background:#fff" data-mo-spot data-mo-tilt id="t-card">card</div>
