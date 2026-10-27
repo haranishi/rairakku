@@ -1,5 +1,5 @@
 // REQ-motion-2026-10 T2b: ヒーローの導入（R6）とオーロラ（R7）、夜明けの帯の合言葉の受け入れテスト。
-// - 導入の合図は html.mo-hero-go（幕が上がる body.is-loaded／ローディングが無ければ最初のフレーム）。1.8秒後に mo-hero-done。
+// - 導入の合図は html.mo-hero-go（幕が上がる body.is-loaded／ローディングが無ければ最初のフレーム）。2.6秒後に mo-hero-done。
 // - シェーダーは full・細かいポインタ・幅900px以上だけ。読み込みは load の後の空き時間、描くのは導入が終わってから。
 // - WebKit（webkit-mobile・タッチ）では、ポインタと WebGL を使わない検査だけを走らせる（シェーダーは読まれない側）。
 // ヘッドレスはGPUの無い合成のため、シェーダーの絵を毎コマ読み戻し、ドライバーが「GPU stall due to ReadPixels」を出す
@@ -99,7 +99,7 @@ const finalState = page => page.evaluate(() => {
 const SHOWN = ['.hero .eyebrow', '.hero__sub', '.hero__cta > :nth-child(1)', '.hero__cta > :nth-child(2)', '.hero__inner', '.hero__emblem'].map(s => `${s} 1 none none none`);
 
 // ================================================================ 導入（R6）
-test('導入: 幕が上がってから1.7秒で、ヒーローの有限のアニメーションはすべて終わり、見出しの全文字が見え、文字列と読み上げは元のまま', async ({ page, browserName }) => {
+test('導入: 幕が上がってから2.4秒で、ヒーローの有限のアニメーションはすべて終わり、見出しの全文字が見え、文字列と読み上げは元のまま', async ({ page, browserName }) => {
   chromiumOnly(browserName, 'ローディングを見せる流れは Chromium で確かめる（WebKit は下のローディングなしの検査）');
   const logs = watch(page);
   await recordGo(page);
@@ -108,9 +108,9 @@ test('導入: 幕が上がってから1.7秒で、ヒーローの有限のアニ
   await page.waitForFunction(() => document.body.classList.contains('is-loaded'), null, { timeout: 10_000 });
   const lag = await page.evaluate(() => Math.round(performance.now() - window.__go));
   expect(lag, '合図は幕が上がる瞬間（is-loaded）に付く').toBeLessThan(120);
-  await waitSinceGo(page, 1700);
+  await waitSinceGo(page, 2400);
   const s = await finalState(page);
-  expect(s.running, '1.7秒後に動いている有限のアニメーション').toEqual([]);
+  expect(s.running, '2.4秒後に動いている有限のアニメーション').toEqual([]);
   expect(s.n).toBeGreaterThan(20);
   expect(s.chars).toEqual(['1 none none none none']);
   expect(s.parts).toEqual(SHOWN);
@@ -119,7 +119,7 @@ test('導入: 幕が上がってから1.7秒で、ヒーローの有限のアニ
   expect(logs).toEqual([]);
 });
 
-test('導入: ローディングが無いときは最初のフレームから始まり、1.7秒で出きる（順番は エンブレム→見出し→英文→ボタン）', async ({ page }) => {
+test('導入: ローディングが無いときは最初のフレームから始まり、2.4秒で出きる（順番は エンブレム→見出し→英文→ボタン）', async ({ page }) => {
   const logs = watch(page);
   // 合図の瞬間に、各部品の動きの名前と「始まる時刻」（遅れ）を読む
   await page.addInitScript(() => {
@@ -140,8 +140,8 @@ test('導入: ローディングが無いときは最初のフレームから始
   expect(o.first[1]).toBeGreaterThan(o.emblem[1]);
   expect(o.en[1]).toBeGreaterThan(o.first[1]);
   expect(o.cta[1]).toBeGreaterThan(o.en[1]);
-  expect(o.cta[1], 'ボタンが出きるのは1.6秒以内').toBeLessThanOrEqual(1080);
-  await waitSinceGo(page, 1700);
+  expect(o.cta[1], 'ボタンが出きるのは2.4秒以内').toBeLessThanOrEqual(1080);
+  await waitSinceGo(page, 2400);
   const s = await finalState(page);
   expect(s.running).toEqual([]);
   expect(s.chars).toEqual(['1 none none none none']);
@@ -171,17 +171,18 @@ test('導入: エンブレム（LCP）は、合図の前も後も、どのフレ
 });
 
 for (const width of [320, 390, 768, 1024, 1440]) {
-  test(`分割: 見出しの折り返し（lineTexts）は分割の前と同じで、マスクの箱は行をまたがない（${width}px）`, async ({ page, browserName }) => {
+  test(`分割: 見出しの折り返し（lineTexts）は分割の前と同じで、途中もマスクしない（${width}px）`, async ({ page, browserName }) => {
     if (browserName !== 'chromium' && ![320, 390].includes(width)) test.skip(true, 'WebKit はスマホ幅だけ');
     await open(page, { width, height: 900, query: '&mo=reduced' });
     const plain = await lineTexts(page, '#hero-title');
     await open(page, { width, height: 900 });
     await page.waitForTimeout(150); // 分割し直し（約80ms）が済むまで（導入はまだ途中）
-    // 導入の間、マスク（clip-path）の掛かった箱は1行に収まっている（2行にまたがると、2行目の文字が隠れる）
+    // 導入中も、見出しと分割した部品のすべてに切り抜きがない。
     const masked = await page.evaluate(() => [...document.querySelectorAll('#hero-title .mo-w')]
       .map(w => [w.textContent, getComputedStyle(w).clipPath !== 'none', w.getClientRects().length]));
-    expect(masked.filter(([, clip]) => clip).length, 'マスクが掛かっている').toBeGreaterThan(0);
-    expect(masked.filter(([, clip, n]) => clip && n !== 1), '2行にまたがるのにマスクの掛かった箱').toEqual([]);
+    expect(masked.length).toBeGreaterThan(0);
+    expect(masked.filter(([, clip]) => clip), '切り抜かれた箱').toEqual([]);
+    expect(await page.locator('#hero-title, #hero-title *').evaluateAll(els => els.every(el => getComputedStyle(el).clipPath === 'none'))).toBe(true);
     // 導入の動き（文字の位置ずらし）を外してから、折れる位置を測る
     await page.evaluate(() => document.documentElement.classList.add('mo-hero-done'));
     expect(await page.evaluate(() => document.querySelectorAll('#hero-title .mo-u').length)).toBeGreaterThan(20);
@@ -201,7 +202,7 @@ test('分割: 導入の途中で分割し直しても（フォントの到着な
     return { t: parseFloat(h1.style.getPropertyValue('--mo-t')), opacity: +cs.opacity, label: h1.getAttribute('aria-label') };
   });
   expect(r.t, '合図からの経過（ms）を書く').toBeGreaterThanOrEqual(650);
-  // 1文字目（200ms から 560ms）は、700ms の時点でほぼ立ち上がっている。やり直すと 0 に戻る
+  // 1文字目（200〜1200ms）は、700msにはやわらかい減速でほぼ現れる。やり直すと0に戻る。
   expect(r.opacity).toBeGreaterThan(0.85);
   expect(r.label).toBe(TITLE);
 });
@@ -237,7 +238,7 @@ test('lite: 見出しは分割せず、文字の面をまとめて透明度だ�
   }));
   expect(r.units).toBe(0);
   expect(r.drift, 'lite のオーロラは止まった1枚').toBe(0);
-  await waitSinceGo(page, 1700);
+  await waitSinceGo(page, 2400);
   const s = await finalState(page);
   expect(s.running).toEqual([]);
   expect(s.parts).toEqual(SHOWN);
@@ -344,7 +345,7 @@ test('シェーダー: 1440×900・細かいポインタでは、導入の後に
   expect((await glState(page)).gl, '導入の間は CSS のオーロラ').toBe('css');
   await waitGL(page);
   const go = await page.evaluate(() => performance.now() - window.__go);
-  expect(go, '描き始めるのは導入が終わってから').toBeGreaterThanOrEqual(1700);
+  expect(go, '描き始めるのは導入が終わってから').toBeGreaterThanOrEqual(2600);
   const r = await page.evaluate(() => {
     const hero = document.querySelector('.hero'), c = hero.querySelector('canvas.hero__gl');
     return { first: hero.firstElementChild === c, hidden: c.getAttribute('aria-hidden'), pe: getComputedStyle(c).pointerEvents, z: getComputedStyle(c).zIndex, w: c.width > 0 };
@@ -559,7 +560,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     });
     await recordGo(page);
     await open(page, { width, height });
-    await waitSinceGo(page, 1900);
+    await waitSinceGo(page, 2700);
     for (const k of [0, 0.5, 1]) {
       await page.evaluate(k => { for (const a of document.getAnimations()) if (/mo-drift/.test(a.animationName)) { a.pause(); a.currentTime = a.effect.getComputedTiming().duration * k; } }, k);
       for (const [sel, ratio] of await worstContrast(page)) expect(ratio, `${sel}（漂い ${k * 100}%）`).toBeGreaterThanOrEqual(4.5);

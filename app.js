@@ -127,11 +127,13 @@
       sessionStorage.setItem(SESS_KEY, '1');
     } catch (e) {}
     var dwell = immediate === true ? 0 : DWELL_MS;
+    // スキップは待たせず削除。通常のBloomだけ1.2秒浮いて消え、ヒーローと重なる。
+    var exitMS = immediate === true ? (reduced ? 200 : 0) : (bloom ? 1200 : 700);
     setTimeout(function () {
       body.classList.add('is-loaded');
       doc.classList.remove('loading');
       body.classList.remove('loading');
-      setTimeout(removeLoader, 700);   // = 幕上げ transition の 0.7s
+      setTimeout(removeLoader, exitMS);
     }, dwell);
   }
   function closeNow() { close(true); }

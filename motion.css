@@ -10,34 +10,27 @@
   --mo-inout: cubic-bezier(.65, 0, .35, 1);     /* 位置の入れ替え・往復 */
   --mo-bloom: cubic-bezier(.34, 1.35, .64, 1);  /* 咲く。わずかに行き過ぎて戻る（効かせどころだけ） */
   --mo-t-micro: .24s; --mo-t-ui: .48s; --mo-t-reveal: .9s; --mo-t-hero: 1.4s;
-  --mo-stagger-phrase: 70ms; --mo-stagger-char: 28ms; --mo-stagger-card: 90ms;
+  --mo-stagger-phrase: 100ms; --mo-stagger-char: 36ms; --mo-stagger-card: 100ms;
+  --mo-float-y: 28px; --mo-float-t: 1.3s; --mo-float-fade: 1s;
+  --mo-float-ease: cubic-bezier(.22,1,.36,1); --mo-float-stagger: 100ms;
 }
 
 /* ---------- 出現 ----------
-   既存の .reveal は第1弾と同じ（26px 下から・.8s・data-d ごとに .08s。出たあとは transform: none）。
-   data-mo-reveal は translate・scale・clip-path で動かすので、要素自身の transform（傾き・ホバー）と重ねられる。 */
-html.mo .reveal:not([data-mo-reveal]) { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
-html.mo .reveal.mo-in:not([data-mo-reveal]) { opacity: 1; transform: none; }
-html.mo [data-mo-reveal] { opacity: 0; translate: 0 26px;
-  transition: opacity var(--mo-t-reveal) var(--mo-out), translate var(--mo-t-reveal) var(--mo-out), scale var(--mo-t-reveal) var(--mo-out), clip-path var(--mo-t-reveal) var(--mo-inout); }
+   translate は傾き・ホバーの transform と重ねる。旧 clip・petal も同じ浮き上がり。 */
+html.mo :is(.reveal, [data-mo-reveal]) { opacity: 0; translate: 0 var(--mo-float-y);
+  transition: opacity var(--mo-float-fade) var(--mo-float-ease), translate var(--mo-float-t) var(--mo-float-ease), scale var(--mo-float-t) var(--mo-float-ease); }
+html.mo :is(.reveal, [data-mo-reveal]).mo-in { opacity: 1; translate: none; scale: none; }
 html.mo [data-mo-reveal="fade"] { translate: none; }
-html.mo [data-mo-reveal="clip"] { opacity: 1; translate: none; clip-path: inset(100% 0 0 0); }
-/* 花びら: 円が中心から開く。影も円で切れるので、影のある箱には内側の要素に付ける。 */
-html.mo [data-mo-reveal="petal"] { opacity: 1; translate: none; scale: .94; clip-path: circle(0% at 50% 50%); transition-duration: 1.1s; }
-html.mo [data-mo-reveal].mo-in { opacity: 1; translate: none; scale: none; }
-html.mo [data-mo-reveal="clip"].mo-in { clip-path: inset(0); }
-html.mo [data-mo-reveal="petal"].mo-in { clip-path: circle(72% at 50% 50%); }
-html.mo :is([data-mo-delay="1"], .reveal[data-d="1"]) { transition-delay: .08s; }
-html.mo :is([data-mo-delay="2"], .reveal[data-d="2"]) { transition-delay: .16s; }
-html.mo :is([data-mo-delay="3"], .reveal[data-d="3"]) { transition-delay: .24s; }
-html.mo :is([data-mo-delay="4"], .reveal[data-d="4"]) { transition-delay: .32s; }
-html.mo :is([data-mo-delay="5"], .reveal[data-d="5"]) { transition-delay: .4s; }
-html.mo :is([data-mo-delay="6"], .reveal[data-d="6"]) { transition-delay: .48s; }
+html.mo :is([data-mo-delay="1"], .reveal[data-d="1"]) { transition-delay: .1s; }
+html.mo :is([data-mo-delay="2"], .reveal[data-d="2"]) { transition-delay: .2s; }
+html.mo :is([data-mo-delay="3"], .reveal[data-d="3"]) { transition-delay: .3s; }
+html.mo :is([data-mo-delay="4"], .reveal[data-d="4"]) { transition-delay: .4s; }
+html.mo :is([data-mo-delay="5"], .reveal[data-d="5"]) { transition-delay: .5s; }
+html.mo :is([data-mo-delay="6"], .reveal[data-d="6"]) { transition-delay: .6s; }
 /* ホームの実績は1列で1件ずつ画面に入るので、横並び用のずらしは要らない。 */
 html.mo #works .work-card.reveal { transition-delay: 0s; }
 /* lite（データ節約・非力な端末）は透明度だけ。 */
-html.mo-lite .reveal:not([data-mo-reveal]) { transform: none; }
-html.mo-lite [data-mo-reveal]:not(.mo-in) { opacity: 0; translate: none; scale: none; clip-path: none; }
+html.mo-lite :is(.reveal, [data-mo-reveal], [data-mo-split] .mo-u):not(.mo-in) { translate: none; scale: none; }
 /* 隠れたまま、キーボードのフォーカスが来た要素は待たせずに出す。 */
 html.mo :is(.mo-now, .mo-now .mo-u) { transition: none !important; }
 
@@ -50,10 +43,12 @@ html.mo .mo-w { white-space: nowrap; }
 html.mo .mo-lines { white-space: nowrap; }
 .mo-br { display: none; }
 html.mo .mo-br { display: inline; }
-html.mo .mo-u { display: inline-block; transition: opacity var(--mo-t-reveal) var(--mo-out), translate var(--mo-t-reveal) var(--mo-out);
-  transition-delay: calc(var(--i, 0) * var(--mo-stagger-phrase)); }
-html.mo [data-mo-split="chars"] .mo-u { transition-delay: calc(var(--i, 0) * var(--mo-stagger-char)); }
-html.mo [data-mo-split]:not(.mo-in) .mo-u { opacity: 0; translate: 0 .5em; }
+html.mo .mo-u { display: inline-block; transition: opacity 1s var(--mo-float-ease), translate 1.1s var(--mo-float-ease);
+  transition-delay: min(calc(var(--i, 0) * var(--mo-float-stagger)), 600ms); }
+html.mo [data-mo-split]:not(.mo-in) .mo-u { opacity: 0; translate: 0 20px; }
+/* 分割する見出し自身は動かさず、文節だけを浮かせる（移動距離とずらしを二重にしない）。 */
+html.mo [data-mo-split="phrases"][data-mo-reveal] { opacity: 1; translate: none; transition: none; }
+html.mo-lite [data-mo-split]:not(.mo-in) .mo-u { translate: none; }
 
 /* ---------- 流れる帯（data-mo-marquee="秒"） ----------
    中の .mo-marquee__track を、エンジンが帯の幅を埋めるだけ複製する（複製は aria-hidden）。全部が同じだけ左へ進むので継ぎ目が出ない。
@@ -85,8 +80,8 @@ html.mo .mo-cursor.is-link .mo-cursor__ring { scale: 1.5; }
 html.mo .mo-cursor.is-label .mo-cursor__ring { scale: 2.4; border-color: transparent; background: rgba(22, 24, 26, .86); }
 html.mo .mo-cursor.is-label .mo-cursor__label { opacity: 1; }
 
-/* ---------- ヒーローの導入（R6）: 幕が上がってから1.6秒で エンブレム→見出し→英文→ボタン ----------
-   合図 mo-hero-go・終わり mo-hero-done（1.8秒後。分割し直しても再生しない）はエンジンが付ける。途中の分割し直しは --mo-t で続きから。
+/* ---------- ヒーローの導入（R6・R15）: is-loaded から2.4秒以内 ----------
+   合図 mo-hero-go・終わり mo-hero-done（2.6秒後）はエンジンが付ける。分割し直しは --mo-t で続きから。
    エンブレムは LCP なので隠さない。mo-pre は <head> の印（エンジンより先の描画で文字が一度見えるのを防ぐ。JS が止まっても4.8秒で見える）。 */
 html.mo-pre .hero :is(.eyebrow, #hero-title, .hero__sub, .hero__cta > *, .hero__ring),
 html.mo:not(.mo-lite):not(.mo-hero-go) .hero :is(.eyebrow, #hero-title .mo-u, .hero__sub, .hero__cta > *, .hero__ring),
@@ -94,18 +89,17 @@ html.mo-lite:not(.mo-hero-go) .hero__inner { opacity: 0; }
 html.mo-pre .hero__emblem, html.mo:not(.mo-lite):not(.mo-hero-go) .hero__emblem { scale: .94; filter: brightness(.7); }
 html.mo-pre .hero :is(.eyebrow, #hero-title, .hero__sub, .hero__cta > *, .hero__ring, .hero__emblem) { animation: mo-safe .4s var(--mo-out) 4.8s forwards; }
 @keyframes mo-safe { to { opacity: 1; scale: none; filter: none; } }
-/* 見出しは出現（.mo-in）でなく導入で出す。文字は単位の箱の下端（マスク）から立ち上がる。中で折れる箱（br 入り）は2行目を隠すのでマスクしない。 */
+/* 見出しは切り抜かず、18px 下から浮かせる。 */
 html.mo #hero-title .mo-u { transition: none; opacity: 1; translate: none; }
-html.mo:not(.mo-lite):not(.mo-hero-done) #hero-title { position: relative; overflow: hidden; }
-html.mo:not(.mo-lite):not(.mo-hero-done) #hero-title .mo-w:not(.en .mo-w):not(:has(> br)) { clip-path: inset(-.5em -.3em 0); }
+html.mo:not(.mo-lite):not(.mo-hero-done) #hero-title { position: relative; }
 html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero__emblem { animation: mo-emblem .9s var(--mo-bloom) backwards; }
 html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero__ring circle { animation: mo-draw .9s var(--mo-inout) backwards; }
 html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) #hero-title .mo-u {
-  animation: mo-rise .56s var(--mo-out) calc(200ms + var(--i, 0) * var(--mo-stagger-char) - var(--mo-t, 0ms)) backwards; }
-html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) #hero-title .en .mo-u { animation: mo-en .7s var(--mo-out) calc(700ms - var(--mo-t, 0ms)) backwards; }
-html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero .eyebrow { animation: mo-track .6s var(--mo-out) .6s backwards; }
-html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero :is(.hero__sub, .hero__cta > *) { animation: mo-up .52s var(--mo-out) 1s backwards; }
-html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero__cta > :nth-child(2) { animation-delay: 1.08s; }
+  animation: mo-rise 1s var(--mo-float-ease) calc(200ms + min(var(--i, 0) * var(--mo-stagger-char), 600ms) - var(--mo-t, 0ms)) backwards; }
+html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) #hero-title .en .mo-u { animation-name: mo-en; animation-delay: calc(700ms + min((var(--i, 0) - var(--mo-en-start, 0)) * var(--mo-stagger-char), 600ms) - var(--mo-t, 0ms)); }
+html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero .eyebrow { animation: mo-up 1.3s var(--mo-float-ease) .6s backwards; }
+html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero :is(.hero__sub, .hero__cta > *) { animation: mo-up 1.2s var(--mo-float-ease) .95s backwards; }
+html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) .hero__cta > :nth-child(2) { animation-delay: 1.05s; }
 /* 金の光が見出しの箱の中を一度だけ走る（screen: 白い文字は白のまま、間の夜だけがほのかに明るむ）。 */
 html.mo.mo-hero-go:not(.mo-lite):not(.mo-hero-done) #hero-title::after { content: ""; position: absolute; left: 0; top: 0; width: 24%; height: 100%;
   pointer-events: none; background: radial-gradient(closest-side, rgba(222, 196, 143, .3), rgba(222, 196, 143, .08) 60%, transparent);
@@ -116,11 +110,9 @@ html.mo-lite.mo-hero-go:not(.mo-hero-done) .hero__inner { animation: mo-fade .5s
 html.mo .hero__cta > :focus-visible { animation: none !important; opacity: 1 !important; }
 @keyframes mo-emblem { from { scale: .94; filter: brightness(.7); } }
 @keyframes mo-draw { from { stroke-dashoffset: 1; } }
-@keyframes mo-rise { from { opacity: 0; translate: 0 .9em; } }
-/* 英文: ぼかしが取れ、字間が詰まる（--mo-c＝英文の中心の番号から離れた分だけ外から寄る）。小見出しは横だけ広い所から。 */
-@keyframes mo-en { from { opacity: 0; filter: blur(6px); translate: calc((var(--i, 0) - var(--mo-c, var(--i, 0))) * .14em) 0; } }
-@keyframes mo-track { from { opacity: 0; scale: 1.14 1; } }
-@keyframes mo-up { from { opacity: 0; translate: 0 14px; } }
+@keyframes mo-rise { from { opacity: 0; translate: 0 18px; } }
+@keyframes mo-en { from { opacity: 0; filter: blur(6px); translate: 0 18px; } }
+@keyframes mo-up { from { opacity: 0; translate: 0 28px; } 77% { opacity: 1; } }
 @keyframes mo-sheen { to { translate: 425% 0; } }
 @keyframes mo-fade { from { opacity: 0; } }
 
@@ -159,32 +151,19 @@ html:is([data-mo="reduced"], [data-mo="off"]) { scroll-behavior: auto; }
 html:is([data-mo="reduced"], [data-mo="off"]) .hero__glow::before { animation: none; }
 
 /* ---------- 章（T3） ---------- */
-html.mo :is(#works, #services, #why, #pricing, #process, #about, #contact) [data-mo-reveal] { transition-duration: var(--mo-t-reveal); }
-html.mo :is(#services, #why, #pricing, #about) [data-mo-delay] { transition-delay: calc(var(--mo-order, 0) * 70ms); }
 html.mo [data-mo-delay="1"] { --mo-order: 1; }
 html.mo [data-mo-delay="2"] { --mo-order: 2; }
 html.mo [data-mo-delay="3"] { --mo-order: 3; }
 html.mo [data-mo-delay="4"] { --mo-order: 4; }
 html.mo [data-mo-delay="5"] { --mo-order: 5; }
 html.mo [data-mo-delay="6"] { --mo-order: 6; }
-html.mo :is(#works, #services, #why, #pricing, #process, #about, #contact) [data-mo-split="phrases"] .mo-w:not(:has(> br)) { clip-path: inset(-.5em -.3em 0); }
-html.mo :is(#works, #services, #why, #pricing, #process, #about, #contact) [data-mo-split="phrases"] .mo-u { transition-delay: min(calc(var(--i, 0) * 70ms), 490ms); }
 html.mo .eyebrow[data-mo-reveal]::before, html.mo .eyebrow[data-mo-reveal]::after { transform: scaleX(0); transform-origin: center; transition: transform var(--mo-t-reveal) var(--mo-out); }
 html.mo .eyebrow[data-mo-reveal].mo-in::before, html.mo .eyebrow[data-mo-reveal].mo-in::after { transform: scaleX(1); }
 html.mo:not(.mo-lite) #works .work-card__media > :is(img, video) { transform: translateY(calc((.5 - var(--v, .5)) * 24px)) scale(1.14); }
-html.mo:not(.mo-lite) #services .service-row { transform-origin: 0 50%; transform: rotate(calc((var(--mo-order, 1) - 2) * .6deg)); transition-property: opacity, translate, transform; }
-html.mo:not(.mo-lite) #services .service-row.mo-in { transform: none; }
-html.mo:not(.mo-lite) #services .svc-icon { transform: scale(.8) rotate(-12deg); transition: transform var(--mo-t-reveal) var(--mo-out); transition-delay: inherit; }
-html.mo:not(.mo-lite) #services .mo-in .svc-icon { transform: none; }
 html.mo #services .service-row__cta .arrow { transform-origin: left; transition: transform var(--mo-t-micro) var(--mo-out); }
 html.mo #services .service-row__cta:is(:hover, :focus-visible) .arrow { transform: scaleX(1.25); }
 html.mo:not(.mo-lite) #pricing .mo-in .price-badge i { animation: mo-badge .7s var(--mo-inout) .2s both; }
 @keyframes mo-badge { from { opacity: 0; transform: translateX(-100%); } 40% { opacity: 1; } to { opacity: 0; transform: translateX(100%); } }
-html.mo .footer-bloom[data-mo-reveal] { transition-duration: 1.4s; }
-html.mo .footer-bloom[data-mo-reveal].mo-in { opacity: 1; }
-html.mo:not(.mo-lite) .footer-bloom[data-mo-reveal]:not(.mo-in) { transform: scale(.94); }
-html.mo:not(.mo-lite) .footer-bloom[data-mo-reveal] { transition-property: opacity, transform; }
-html.mo .footer-bloom[data-mo-reveal].mo-in { transform: none; }
 html.mo-lite [data-mo-spot]::before { display: none; }
 @media (hover: none), (pointer: coarse) {
   html.mo [data-mo-spot]::before { display: none; }
@@ -302,5 +281,4 @@ html.mo .site-header { transition: transform var(--mo-t-ui) var(--mo-out); }
 html.mo .site-header.mo-hidden { transform: translateY(-100%); }
 html.mo .site-header:focus-within { transform: none; }
 html.mo .mo-progress { display: block; position: absolute; inset: 0 0 auto; height: 2px; pointer-events: none; background: linear-gradient(90deg,var(--gold),var(--lilac)); transform-origin: left; transform: scaleX(var(--prog,0)); }
-html.mo [data-mo-auto] [data-mo-split] .mo-u { transition-delay: min(calc(var(--i,0) * 70ms),490ms); }
 html.mo [data-mo-auto="reading"] [data-mo-reveal] { translate: none; transition-delay: 0s; }

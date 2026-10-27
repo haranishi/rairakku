@@ -63,12 +63,12 @@ test('2. ?loader-hold は進捗 68% で止まり、リングとバーもそこ�
   await expect(page.locator('.loader')).toBeVisible();
 });
 
-test('3. ?show-loader は 4.5 秒以内に幕上げで閉じ、ヒーローが見える', async ({ page }) => {
+test('3. ?show-loader は 浮きながら消えて閉じ、ヒーローが見える', async ({ page }) => {
   await page.goto('/index.html?show-loader', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('.loader')).toBeVisible();
 
-  // 退場は translateY(-100%) の幕上げ。0.7s 後に app.js がノードごと外す。
-  // MIN 3.2s ＋ 100% の見せ 0.3s ＋ 幕上げ 0.7s ＝ 4.2s。読み込み開始のずれを見て 5.5s。
+  // 退場は24pxの浮き上がりとフェード。1.2s 後にノードを外す。
+  // MIN 3.2s ＋ 100% の見せ 0.3s ＋ 退場1.2s。読み込み開始のずれを見て 5.5s。
   await expect(page.locator('.loader')).toHaveCount(0, { timeout: 5500 });
   await expect(page.locator('#hero-title')).toBeInViewport();
 
@@ -152,8 +152,68 @@ test('7. reduced-motion では動画が非表示で、再生も読み込みも�
 test('8. reduced-motion の通常表示は素早く閉じる', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/index.html?show-loader', { waitUntil: 'domcontentloaded' });
-  // 0.4s で close() → 0.7s 後にノード削除。余裕をみて 2.5s。
+  // 0.4s で close() → 動かさず0.2s後に削除。
   await expect(page.locator('.loader')).toHaveCount(0, { timeout: 2500 });
+});
+
+test('R16: 最短3.2秒を守り、退場とヒーロー導入が重なる。退場は1.2秒・24pxの浮き上がり', async ({ page }) => {
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      const loader = document.getElementById('loader');
+      if (loader && !window.__loaderAt) window.__loaderAt = performance.now();
+      if (document.body?.classList.contains('is-loaded') && !window.__loadedAt) window.__loadedAt = performance.now();
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  });
+  await page.goto('/index.html?show-loader&mo=full', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.documentElement.classList.contains('mo-hero-go'));
+  expect(await page.evaluate(() => window.__loadedAt - window.__loaderAt)).toBeGreaterThanOrEqual(3200);
+  const loader = page.locator('#loader');
+  await expect(loader).toHaveCount(1);
+  expect(await page.locator('#hero-title .mo-u').evaluateAll(els => els.some(el => el.getAnimations().some(a => a.playState === 'running')))).toBe(true);
+  await expect.poll(() => loader.evaluate(el => el.getAnimations().some(a => a.transitionProperty === 'translate'))).toBe(true);
+  const exit = await loader.evaluate(el => {
+    const animations = el.getAnimations().filter(a => a instanceof CSSTransition);
+    const move = animations.find(a => a.transitionProperty === 'translate');
+    animations.forEach(a => { a.pause(); a.currentTime = 1190; });
+    const c = getComputedStyle(el);
+    return { duration: move.effect.getComputedTiming().duration, opacity: +c.opacity, y: parseFloat(c.translate.split(' ')[1]), transform: c.transform };
+  });
+  expect(exit.duration).toBeGreaterThanOrEqual(1100);
+  expect(exit.duration).toBeLessThanOrEqual(1300);
+  expect(exit.opacity).toBeLessThan(.01);
+  expect(exit.y).toBeCloseTo(-24, 0);
+  expect(exit.transform).toBe('none');
+  await expect(loader).toHaveCount(0, { timeout: 2000 });
+});
+
+test('R16: 入りは28px・1.3秒、エンブレムから文言まで120msずつ浮き上がる', async ({ page }) => {
+  await openHeld(page);
+  const intro = await page.evaluate(() => ['emblem-wrap', 'caption', 'pct', 'progress-copy'].map(name => {
+    const el = document.querySelector(`.loader__${name}`);
+    const a = el.getAnimations().find(a => a.animationName === 'loader-float');
+    const timing = a.effect.getTiming();
+    a.pause(); a.currentTime = 0;
+    return { duration: timing.duration, delay: timing.delay, y: parseFloat(getComputedStyle(el).translate.split(' ')[1]) };
+  }));
+  expect(intro.map(s => s.delay)).toEqual([0, 120, 240, 360]);
+  for (const s of intro) {
+    expect(s.duration).toBeGreaterThanOrEqual(1200);
+    expect(s.duration).toBeLessThanOrEqual(1400);
+    expect(s.y).toBeGreaterThanOrEqual(24);
+    expect(s.y).toBeLessThanOrEqual(32);
+  }
+});
+
+test('R16: スキップは即削除し、reducedの入りと終わりは位置を動かさない', async ({ page }) => {
+  await openHeld(page);
+  await page.locator('#loader-skip').click();
+  await expect(page.locator('#loader')).toHaveCount(0, { timeout: 500 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openHeld(page);
+  expect(await page.locator('#loader, #loader *').evaluateAll(els => els.every(el => !el.getAnimations().some(a => a.animationName !== 'loader-safety')))).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#loader')).toHaveCSS('translate', 'none');
+  await expect(page.locator('#loader')).toHaveCount(0, { timeout: 600 });
 });
 
 test('9. 他ページのローダーは従来のまま（Bloom は index だけ）', async ({ page }) => {

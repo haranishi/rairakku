@@ -12,11 +12,12 @@
 <script defer src="fonts.js?v=1"></script>
 <!-- Loading screen (Bloom): inline critical CSS — 黒地とポスターを即描画し、CSS だけの
      安全フェードも持たせる（styles.css より前に置くこと）。前面の本番スタイルは styles.css の
-     .loader--bloom ブロック。退場は幕上げなので opacity は落とさない。 -->
+     .loader--bloom ブロック。退場は24px浮きながら透明になる。 -->
 <style>
-.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#0b0812;transition:transform .7s cubic-bezier(.22,1,.36,1);animation:loader-safety .6s ease 4.6s forwards}
+.loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:#0b0812;animation:loader-safety .6s ease 4.6s forwards}
 .loader__video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;transform:scale(1.14);filter:blur(22px) brightness(.65);opacity:.42;pointer-events:none}
-body.is-loaded .loader{transform:translateY(-100%);pointer-events:none}
+body.is-loaded .loader{opacity:0;translate:0 -24px;visibility:hidden;pointer-events:none;animation:none;transition:opacity 1.2s cubic-bezier(.22,1,.36,1),translate 1.2s cubic-bezier(.22,1,.36,1),visibility 0s linear 1.2s;}
+@media(prefers-reduced-motion:reduce){body.is-loaded .loader{translate:none;transition:opacity .2s linear,visibility 0s linear .2s}}
 @keyframes loader-safety{to{opacity:0;visibility:hidden;pointer-events:none}}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:clamp(120px,22vw,176px);height:auto}
@@ -181,14 +182,14 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <section class="section" id="works" aria-labelledby="works-title">
     <div class="container">
       <header class="section__head">
-        <p class="eyebrow" data-mo-reveal="clip">Works &middot; 01</p>
+        <p class="eyebrow" data-mo-reveal="rise">Works &middot; 01</p>
         <h2 class="display bx" data-mo-split="phrases" id="works-title">テンプレではない。<br><em>実際に動く</em>ものを、<wbr>公開しています。</h2>
         <p class="lead bx" data-mo-reveal="rise">「作品で語る<span class="nb">」が</span>Lilacの<wbr>方針です。<wbr>公開しているものは<wbr>実物の<wbr>画面と<wbr>リンクを<wbr>載せています。<wbr>そのまま<wbr>触って<wbr>品質を<wbr>確かめてください。<small style="display:block;color:var(--ink-3);margin-top:8px;" class="bx">※ クライアント案件は、<wbr>掲載の<wbr>許諾を<wbr>得たものだけ載せています。</small></p>
       </header>
 
       <div class="works-grid">
         <article class="work-card" data-mo-spot>
-          <div class="work-card__media" data-mo-reveal="petal" data-mo-view><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
+          <div class="work-card__media" data-mo-reveal="rise" data-mo-view><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
           <div class="work-card__body" data-mo-reveal="rise">
             <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">PWA / 多言語</span></div>
             <h3 class="bx">市民科学アプリ<wbr>「ザリダス」</h3>
@@ -198,7 +199,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
         </article>
 
         <article class="work-card" data-mo-spot>
-          <div class="work-card__media" data-mo-reveal="petal" data-mo-view><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/shufuto-demo-poster.webp" width="1200" height="750" aria-label="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる様子のデモ映像"><source src="assets/works/shufuto-demo.mp4" type="video/mp4" /><img src="assets/works/shufuto-demo-poster.webp" alt="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
+          <div class="work-card__media" data-mo-reveal="rise" data-mo-view><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/shufuto-demo-poster.webp" width="1200" height="750" aria-label="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる様子のデモ映像"><source src="assets/works/shufuto-demo.mp4" type="video/mp4" /><img src="assets/works/shufuto-demo-poster.webp" alt="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる。" width="1200" height="750" loading="lazy" /></video></div>
           <div class="work-card__body" data-mo-reveal="rise">
             <div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div>
             <h3 class="bx">シフト管理アプリ<wbr>「シュフト」</h3>
@@ -208,7 +209,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
         </article>
 
         <article class="work-card" data-mo-spot>
-          <div class="work-card__media" data-mo-reveal="petal" data-mo-view><img src="assets/works/gtrtokyo.webp" alt="GTR TOKYOのサイト。ピンクのロゴと『930HP GT-R プライベートガイド』の見出しが、夜の東京に停まるマゼンタのGT-Rの写真に重なっている。" width="1200" height="750" loading="lazy" /></div>
+          <div class="work-card__media" data-mo-reveal="rise" data-mo-view><img src="assets/works/gtrtokyo.webp" alt="GTR TOKYOのサイト。ピンクのロゴと『930HP GT-R プライベートガイド』の見出しが、夜の東京に停まるマゼンタのGT-Rの写真に重なっている。" width="1200" height="750" loading="lazy" /></div>
           <div class="work-card__body" data-mo-reveal="rise">
             <div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">多言語 / GA4</span></div>
             <h3 class="bx">GT-R体験ドライブ<wbr>「<span style="white-space:nowrap">GTR TOKYO</span>」</h3>
@@ -218,7 +219,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
         </article>
 
         <article class="work-card" data-mo-spot>
-          <div class="work-card__media work-card__media--note" data-mo-reveal="petal" data-mo-view><span class="note">社内向け<small class="bx">お客様の<wbr>業務データを<wbr>扱うため、<wbr>画面は<wbr>掲載していません</small></span></div>
+          <div class="work-card__media work-card__media--note" data-mo-reveal="rise" data-mo-view><span class="note">社内向け<small class="bx">お客様の<wbr>業務データを<wbr>扱うため、<wbr>画面は<wbr>掲載していません</small></span></div>
           <div class="work-card__body" data-mo-reveal="rise">
             <div class="work-card__tags"><span class="tag tag--lilac">自動化 / 分析</span><span class="tag">GAS / GA4</span></div>
             <h3 class="bx">運用データの<wbr>分析自動化</h3>
@@ -238,7 +239,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <section class="section section--tint" id="services" aria-labelledby="services-title">
     <div class="container">
       <header class="section__head">
-        <p class="eyebrow" data-mo-reveal="clip">Services &middot; 02</p>
+        <p class="eyebrow" data-mo-reveal="rise">Services &middot; 02</p>
         <h2 class="display bx" data-mo-split="phrases" id="services-title">Webも、<wbr>アプリも、<wbr>システムも。<br><em>窓口ひとつ</em>で、<wbr>全部<wbr>任せられる。</h2>
         <p class="lead bx" data-mo-reveal="rise">サイト制作だけで<wbr>終わりません。<wbr>予約システム、<wbr>業務システム、<wbr>業務の<wbr>自動化、<wbr>そして<wbr>公開後の<wbr><span class="nb">解析・改善</span>まで。<wbr>一人で<wbr>一気通貫だから、<wbr>話が<wbr>早くて、<wbr>つながりが<wbr>切れません。</p>
       </header>
@@ -283,28 +284,28 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <section class="section" id="why" aria-labelledby="why-title">
     <div class="container">
       <header class="section__head section__head--center">
-        <p class="eyebrow eyebrow--center" data-mo-reveal="clip">Why Lilac &middot; 03</p>
+        <p class="eyebrow eyebrow--center" data-mo-reveal="rise">Why Lilac &middot; 03</p>
         <h2 class="display bx" data-mo-split="phrases" id="why-title">秋田で、<em>選ばれる<wbr>理由</em>。</h2>
         <p class="lead bx" data-mo-reveal="rise">同じ<wbr>価格帯の<wbr>フリーランスにも、<wbr>地元の<wbr>制作会社にもない<wbr>交点に<wbr>立っています。</p>
       </header>
 
       <div class="why-grid">
-        <article class="why-card" data-mo-reveal="petal" data-mo-delay="1" data-mo-spot><div class="why-card__no">01</div>
+        <article class="why-card" data-mo-reveal="rise" data-mo-delay="1" data-mo-spot><div class="why-card__no">01</div>
           <h3 class="bx">Webも<wbr>アプリも、<wbr>システムも、<wbr>窓口ひとつ。</h3>
           <p class="bx">サイト制作から<wbr>予約システム、<wbr>業務システム、<wbr>自動化まで、<wbr>一人で<wbr>一気通貫。<wbr>やりとりが<wbr>シンプルです。</p></article>
-        <article class="why-card" data-mo-reveal="petal" data-mo-delay="2" data-mo-spot><div class="why-card__no">02</div>
+        <article class="why-card" data-mo-reveal="rise" data-mo-delay="2" data-mo-spot><div class="why-card__no">02</div>
           <h3 class="bx">AIを<wbr>使い倒すから、<wbr>早くて<wbr>無理のない<wbr>価格。</h3>
           <p class="bx">自作のAI制作パイプラインで、<wbr>制作会社並みの<wbr>幅を、<wbr>個人ならではの<wbr>価格と<wbr>短納期で。</p></article>
-        <article class="why-card" data-mo-reveal="petal" data-mo-delay="3" data-mo-spot><div class="why-card__no">03</div>
+        <article class="why-card" data-mo-reveal="rise" data-mo-delay="3" data-mo-spot><div class="why-card__no">03</div>
           <h3 class="bx">テンプレじゃない。<wbr>実際に動くものを<wbr>公開。</h3>
           <p class="bx">市民科学アプリ<wbr>「ザリダス」など、<wbr>自分で<wbr>作って<wbr>運用中の<wbr>実物で<wbr>品質を<wbr>確かめられます。</p></article>
-        <article class="why-card" data-mo-reveal="petal" data-mo-delay="4" data-mo-spot><div class="why-card__no">04</div>
+        <article class="why-card" data-mo-reveal="rise" data-mo-delay="4" data-mo-spot><div class="why-card__no">04</div>
           <h3 class="bx">作って<wbr>終わりにしない。<wbr><span class="nb">解析・改善</span>まで。</h3>
           <p class="bx">アクセス解析・表示速度・改善まで<wbr>含め、<wbr>「問い合わせが<wbr>増える」状態を<wbr>目指します。</p></article>
-        <article class="why-card" data-mo-reveal="petal" data-mo-delay="5" data-mo-spot><div class="why-card__no">05</div>
+        <article class="why-card" data-mo-reveal="rise" data-mo-delay="5" data-mo-spot><div class="why-card__no">05</div>
           <h3 class="bx">できること・できないことを、<wbr>正直に。</h3>
           <p class="bx">実績も<wbr>数字も<wbr>盛りません。<wbr>最初に<wbr>範囲を<wbr>はっきり<wbr>お伝えし、<wbr><span class="nb">ソース・ドメイン・サーバー</span>も<wbr>お渡しします。</p></article>
-        <article class="why-card" data-mo-reveal="petal" data-mo-delay="6" data-mo-spot style="background:var(--ink);color:var(--paper);border-color:transparent">
+        <article class="why-card" data-mo-reveal="rise" data-mo-delay="6" data-mo-spot style="background:var(--ink);color:var(--paper);border-color:transparent">
           <div class="why-card__no" style="color:var(--gold-l)">＋</div>
           <h3 style="color:var(--paper)" class="bx">秋田・<wbr>由利本荘から、<wbr>伴走します。</h3>
           <p style="color:rgba(250,248,244,.7)" class="bx">同じ<wbr>地域の<wbr>事業者として、<wbr>経営や<wbr>お金まわりの<wbr>相談にも。<wbr>顔が<wbr>見える<wbr>距離で<wbr>長く<wbr>お付き合いします。</p></article>
@@ -316,7 +317,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <section class="section section--cream" id="pricing" aria-labelledby="pricing-title">
     <div class="container">
       <header class="section__head section__head--center">
-        <p class="eyebrow eyebrow--center" data-mo-reveal="clip">Pricing &middot; 04</p>
+        <p class="eyebrow eyebrow--center" data-mo-reveal="rise">Pricing &middot; 04</p>
         <h2 class="display bx" data-mo-split="phrases" id="pricing-title">料金は、<em>正直に</em>。</h2>
         <p class="lead bx" data-mo-reveal="rise">目安レンジを<wbr>最初に<wbr>提示します。<wbr>完全非公開にはしません。<wbr>まずは<wbr>無料の<wbr>お見積もりから。</p>
       </header>
@@ -381,11 +382,11 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
     <div class="container">
       <div class="about-grid">
         <div class="about-portrait">
-          <div class="frame" data-mo-reveal="petal"><img src="assets/about-portrait-v2.webp" alt="代表 西原一輝のプロフィール画像（ピクセルアートの似顔絵）" width="1000" height="1250" loading="lazy" /></div>
+          <div class="frame" data-mo-reveal="rise"><img src="assets/about-portrait-v2.webp" alt="代表 西原一輝のプロフィール画像（ピクセルアートの似顔絵）" width="1000" height="1250" loading="lazy" /></div>
           <div class="badge"><span>REPRESENTATIVE</span><strong>西原 一輝</strong></div>
         </div>
         <div class="about-body">
-          <p class="eyebrow" data-mo-reveal="clip">About &middot; 06</p>
+          <p class="eyebrow" data-mo-reveal="rise">About &middot; 06</p>
           <h2 class="display bx" data-mo-split="phrases" id="about-title">秋田から、<em>ひとりで全部</em>。</h2>
           <p class="bx">Lilac（ライラック<span class="nb">）は</span>、<wbr>秋田・<wbr>由利本荘を<wbr>拠点にWeb制作・アプリ開発・業務システム・<wbr>自動化を<wbr>手がける<wbr>個人事業です。<wbr>企画から<wbr>実装、<wbr>公開後の<wbr>運用・改善まで、<wbr>窓口ひとつで<wbr>一気通貫します。</p>
           <p class="bx">サイトは<wbr>「公開してから<span class="nb">」が</span><wbr>本番。<wbr>アクセス解析や<wbr>効果測定まで<wbr>含めて<wbr>伴走します。<wbr>そして<wbr>個人事業だからこそ、<wbr>できること・できないことを<wbr>最初に<wbr>正直に<wbr>お伝えします。</p>
@@ -417,7 +418,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
     <div class="container">
       <div class="contact-wrap">
         <div class="contact-aside">
-          <p class="eyebrow" data-mo-reveal="clip">Contact &middot; 07</p>
+          <p class="eyebrow" data-mo-reveal="rise">Contact &middot; 07</p>
           <h2 class="display bx" data-mo-split="phrases" id="contact-title">まずは、<em>気軽に</em><span style="white-space:nowrap">ご相談を。</span></h2>
           <p class="lead bx" data-mo-reveal="rise">「こんなことできる？<span class="nb">」の</span><wbr>ひと言からで<wbr>大丈夫です。<wbr>しつこい<wbr>営業は<wbr>しません。<wbr>無料で<wbr>お見積もり・簡単な<wbr>ご提案まで<wbr>いたします。</p>
           <p class="contact-hint bx">選ぶだけの<wbr>相談メモからでも、<wbr>いつもの<wbr>連絡方法からでも。<wbr>まだ<wbr>予算や<wbr>内容が<wbr>決まっていなくても<wbr>大丈夫です。</p>
