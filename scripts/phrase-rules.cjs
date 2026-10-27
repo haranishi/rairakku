@@ -11,6 +11,8 @@ const PROTECTED = [
   '手がける', 'ひと言', '対象とする', '分析自動化', '終わりにしない',
   '連絡方法からでも', '完全非公開にはしません', '解析・改善', '資産として',
   '（月額3,000円が目安）', '無理な営業はしません', '何を達成したいか',
+  // 2026-10-27の採点（第2周・390px）で、行の途中で割れた句。
+  '全部任せられる', '「人がやらなくていいこと」を', 'お渡し＝資産が残る・縛りなし',
 ];
 const NO_START = ['こと', 'もの', 'ため', 'よう', 'とき', 'ところ', 'わけ', 'はず', 'ほう',
   'だけ', 'ほど', 'から', 'まで', 'より', 'など', 'して', 'として', 'について', 'による',
@@ -22,5 +24,7 @@ const NO_BREAK_AFTER_CHARS = '（「『【〔〈《［｛([×';
 // 助詞の連なり（には・では…）と、閉じかっこの直後の助詞（「…したいか」を／「相談メモ」が）。助詞は前の語につなげて折る。
 const BANNED_PAIRS = /[にでとへ][はもの]|[」』）][をがはにでとものへ]/;
 // 「・」「／」の後ろは、word-break: keep-all でも折れてしまう。これらを含む保護語は、折らない指定の箱（span.nb）で包む。
-const NOWRAP_TERMS = PROTECTED.filter(word => /[・／]/.test(word));
+// WebKit（iPhone）は、keep-all でも開きかっこ「の直後で折れ、「だけが行末に残る。この句も折らない箱で包む（2026-10-27の採点）。
+const NOWRAP_EXTRA = ['「人がやらなくていいこと」を'];
+const NOWRAP_TERMS = [...PROTECTED.filter(word => /[・／]/.test(word)), ...NOWRAP_EXTRA];
 module.exports = { PROTECTED, NO_START, NO_BREAK_BEFORE_CHARS, NO_BREAK_AFTER_CHARS, BANNED_PAIRS, NOWRAP_TERMS };
