@@ -109,11 +109,17 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]]) {
       const p = el.getBoundingClientRect(), b = el.querySelector('.badge').getBoundingClientRect();
       return { left: b.left - p.left, right: b.right - p.right, top: b.top - p.top, bottom: b.bottom - p.bottom };
     });
+    // 名札: 1列（980px以下）は写真の下の縁に掛かり（流れの中に置くので、下端は肖像の箱の下端と同じ・右端は写真にそろう）、
+    // 2列（981px以上）は写真の右下に重ねて右へ14px張り出す。顔にかぶらないことの全幅の検査は about-badge.spec.mjs。
     expect(badge.left).toBeGreaterThanOrEqual(0);
-    // 元の設計: 480px以下は枠の内側（right:8px）、それより広い幅は枠の右へ14px張り出す（right:-14px）。
-    expect(badge.right).toBeLessThanOrEqual(width <= 480 ? 0 : 15);
     expect(badge.top).toBeGreaterThan(0);
-    expect(badge.bottom).toBeLessThan(0);
+    if (width <= 980) {
+      expect(Math.abs(badge.right)).toBeLessThanOrEqual(1);
+      expect(Math.abs(badge.bottom)).toBeLessThanOrEqual(1);
+    } else {
+      expect(badge.right).toBeLessThanOrEqual(15);
+      expect(badge.bottom).toBeLessThan(0);
+    }
     expect(g.position).not.toBe('sticky');
     expect(g.align).toBe('center');
     await expect(page.locator('.about-grid + .profile-band > dl.profile')).toHaveCount(1);

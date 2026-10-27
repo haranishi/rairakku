@@ -534,10 +534,10 @@ a.news-row:hover { background: rgba(255,255,255,.6); padding-left: 12px; }
      width:100% が無いと、左右 auto の余白のせいで幅が中身まかせになり、遅延読み込みの画像が届くまで幅0・高さ0に潰れ、
      届いた瞬間にページが約435px伸びた（スマホで「無料で相談する」から#contactへ移ると、435px手前で止まっていた）。 */
   .about-portrait { width: 100%; max-width: 420px; margin-inline: auto; }
-}
-@media (max-width: 480px) {
-  /* right:-14pxのままだと画面端6pxまで迫りガターを破る（採点🟡） */
-  .about-portrait .badge { right: 8px; }
+  /* 名札は写真の下の縁に掛ける（写真の中に置くと、小さい幅で口〜あごを隠した。2026-10-27 本人の指摘）。
+     流れの中に置くので下の文と重ならず、写真と重なるのは下端8%（セーターの黒い帯）だけ。
+     %の余白は写真の幅基準＝4:5の高さの8%なので、幅が変わっても同じ割合で重なる。 */
+  .about-portrait .badge { position: relative; right: auto; bottom: auto; width: fit-content; margin: -10% 0 0 auto; }
 }
 @media (max-width: 380px) {
   /* 360px以下では両脇の罫を外し、eyebrow を1行に収める */
