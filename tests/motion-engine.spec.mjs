@@ -280,15 +280,19 @@ test('出現: 視界に入ると .mo-in（と後方互換の .is-in）が付き�
   }));
   const before = await state();
   expect(before.map(x => x.on), '画面の外ではまだ').toEqual([false, false, false, false]);
-  expect(before[0]).toMatchObject({ opacity: '0', translate: '0px 26px' });
+  expect(before[0]).toMatchObject({ opacity: '0', translate: '0px 28px' });
   expect(before[1]).toMatchObject({ opacity: '0', translate: 'none' });
-  expect(before[2].clip).toMatch(/^inset\(100%/);
-  expect(before[3].clip).toMatch(/^circle\(0/);
-  expect(before.map(x => x.delay)).toEqual(['0s', '0s', '0.16s', '0.48s']);
+  expect(before[2]).toMatchObject({ opacity: '0', translate: '0px 28px', clip: 'none' });
+  expect(before[3]).toMatchObject({ opacity: '0', translate: '0px 28px', clip: 'none' });
+  expect(before.map(x => x.delay)).toEqual(['0s', '0s', '0.2s', '0.6s']);
+  const timing = await page.locator('#t-rise').evaluate(el => getComputedStyle(el).transitionDuration.split(',').map(parseFloat));
+  expect(Math.min(...timing)).toBeGreaterThanOrEqual(0.9);
+  expect(parseFloat(before[0].translate.split(' ')[1])).toBeGreaterThanOrEqual(12);
+  expect(parseFloat(before[0].translate.split(' ')[1])).toBeLessThanOrEqual(40);
   await page.evaluate(() => document.getElementById('t-rise').scrollIntoView({ block: 'center', behavior: 'instant' }));
   await expect.poll(async () => (await state()).every(x => x.on)).toBe(true);
   await expect.poll(async () => (await state()).map(x => [x.opacity, x.translate])).toEqual([['1', 'none'], ['1', 'none'], ['1', 'none'], ['1', 'none']]);
-  // 既存の .reveal も同じ扱い（第1弾と同じ見た目: 26px 下から）
+  // 既存の .reveal も同じ扱い（共通の浮き上がり: 28px 下から）
   const intro = page.locator('.hero__desc.reveal');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.evaluate(() => document.querySelector('.hero__desc').scrollIntoView({ block: 'center', behavior: 'instant' }));

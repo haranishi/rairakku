@@ -32,17 +32,56 @@ const frames = page => page.evaluate(() => new Promise(done => requestAnimationF
 const scrollTo = (page, y) => page.evaluate(top => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, top); }, y);
 const countTexts = page => page.locator('#pricing [data-mo-count]').allTextContents();
 
+test('R15: ホーム全体の出現は途中も切り抜かず、距離・長さ・ずらしの予算を守る', async ({ page }) => {
+  await open(page, '&mo=full');
+  await page.waitForFunction(() => document.getAnimations().every(a => !(a instanceof CSSTransition)), null, { timeout: 8000 });
+  const initial = await page.locator('[data-mo-reveal]:not([data-mo-reveal="fade"]):not(.mo-in):not([data-mo-split])').evaluateAll(els => els.map(el => {
+    const c = getComputedStyle(el);
+    return { y: parseFloat(c.translate.split(' ')[1]) || 0, times: c.transitionDuration.split(',').map(parseFloat), delays: c.transitionDelay.split(',').map(parseFloat) };
+  }));
+  expect(initial.length).toBeGreaterThan(10);
+  for (const s of initial) {
+    expect(s.y).toBeGreaterThanOrEqual(12);
+    expect(s.y).toBeLessThanOrEqual(40);
+    expect(Math.min(...s.times)).toBeGreaterThanOrEqual(.9);
+    expect(Math.max(...s.delays)).toBeLessThanOrEqual(.6);
+  }
+  for (const id of ['works', 'services', 'why', 'pricing', 'process', 'about', 'contact']) {
+    await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    await frames(page);
+    const samples = await page.evaluate(() => {
+      const root = document.querySelector('main');
+      const animations = root.getAnimations({ subtree: true }).filter(a => a.effect && a.playState !== 'paused' && Number.isFinite(a.effect.getComputedTiming().endTime));
+      animations.forEach(a => a.pause());
+      const targets = [...new Set([...root.querySelectorAll('[data-mo-reveal], [data-mo-reveal] *, [data-mo-split], [data-mo-split] *')])];
+      const samples = [0, .5, .99].map(k => {
+        animations.forEach(a => a.currentTime = a.effect.getComputedTiming().endTime * k);
+        return targets.filter(el => { const cp = getComputedStyle(el).clipPath; return cp && cp !== 'none'; }).map(el => String(el.className));
+      });
+      animations.forEach(a => a.finish());
+      return samples;
+    });
+    expect(samples, id).toEqual([[], [], []]);
+  }
+  const phrases = await page.locator('[data-mo-split="phrases"] .mo-u').evaluateAll(els => els.map(el => {
+    const c = getComputedStyle(el);
+    return Math.max(...c.transitionDelay.split(',').map(parseFloat));
+  }));
+  expect(phrases.length).toBeGreaterThan(0);
+  expect(Math.max(...phrases)).toBeLessThanOrEqual(.6);
+});
+
 test('章: 属性の契約・2本の帯の位置・動画の構造を保つ', async ({ page }) => {
   await open(page);
   await expect(page.locator(headings)).toHaveCount(6);
   expect(await page.locator(headings).evaluateAll(els => els.every(el => el.matches('h2[data-mo-split="phrases"]')))).toBe(true);
   await expect(page.locator('#works .work-card[data-mo-spot]')).toHaveCount(4);
-  await expect(page.locator('#works .work-card__media[data-mo-reveal="petal"][data-mo-view]')).toHaveCount(4);
+  await expect(page.locator('#works .work-card__media[data-mo-reveal="rise"][data-mo-view]')).toHaveCount(4);
   await expect(page.locator('#works video.work-demo[muted][loop][playsinline] source')).toHaveCount(2);
   await expect(page.locator('#services .service-row[data-mo-reveal]')).toHaveCount(3);
-  expect(await page.locator('#why .why-card[data-mo-reveal="petal"][data-mo-spot]').evaluateAll(els => els.map(el => el.dataset.moDelay))).toEqual(['1', '2', '3', '4', '5', '6']);
+  expect(await page.locator('#why .why-card[data-mo-reveal="rise"][data-mo-spot]').evaluateAll(els => els.map(el => el.dataset.moDelay))).toEqual(['1', '2', '3', '4', '5', '6']);
   await expect(page.locator('#pricing .price-card[data-mo-tilt]')).toHaveCount(3);
-  await expect(page.locator('#about .frame[data-mo-reveal="petal"]')).toHaveCount(1);
+  await expect(page.locator('#about .frame[data-mo-reveal="rise"]')).toHaveCount(1);
   expect(await page.locator('.profile > div').evaluateAll(els => els.map(el => el.dataset.moDelay))).toEqual(['1', '2', '3', '4', '5', '6']);
   expect(await page.locator('.chapter-band').evaluateAll(els => els.map(el => [el.previousElementSibling.id, el.nextElementSibling.id, el.getAttribute('aria-hidden'), Math.round(el.getBoundingClientRect().height)])))
     .toEqual([['services', 'why', 'true', 120], ['pricing', 'process', 'true', 120]]);

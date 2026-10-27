@@ -57,7 +57,7 @@ test('ホーム: ローディング中は、画面の端が暗く、ホームの
 test('ホーム: 幕が上がり始めたら内容が見え、ローディングが消えたら背景も元に戻る', async ({ page }) => {
   await page.goto('/index.html?show-loader');
   await page.waitForFunction(() => document.body.classList.contains('is-loaded'), null, { timeout: 10_000 });
-  // 幕が上がっている最中（ローディングはまだDOMにある）でも、下の内容は見えている。
+  // 浮きながら消えている最中（ローディングはまだDOMにある）でも、下の内容は見えている。
   expect(await page.evaluate(() => !!document.getElementById('loader') && getComputedStyle(document.querySelector('main')).visibility)).toBe('visible');
   await expect(page.locator('#loader')).toHaveCount(0, { timeout: 5000 });
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).not.toBe('rgb(11, 8, 18)');
@@ -68,7 +68,9 @@ test('ホーム: JavaScriptが動かなくても、4.6秒後には内容が見�
   const page = await context.newPage();
   await page.goto('/index.html');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).visibility), 'ローディングの間は隠れている').toBe('hidden');
-  await page.waitForTimeout(5800);
+  await page.waitForTimeout(4650);
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('main')).visibility), '4.6秒で内容が見える').toBe('visible');
+  await page.waitForTimeout(1150); // 安全装置のアニメーションが終わるまで（visibility は終わりで hidden になる）
   const after = await page.evaluate(() => ({ main: getComputedStyle(document.querySelector('main')).visibility, loader: getComputedStyle(document.getElementById('loader')).visibility }));
   expect(after).toEqual({ main: 'visible', loader: 'hidden' });
   await context.close();

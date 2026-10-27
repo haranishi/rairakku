@@ -181,7 +181,7 @@
   }
 
   // ---- reveal
-  var REVEAL = '[data-mo-reveal],.reveal,[data-mo-split],[data-mo-count]', io = null, clipped = [];
+  var REVEAL = '[data-mo-reveal],.reveal,[data-mo-split],[data-mo-count]', io = null;
   // Known subpage components; prose stays quiet and nested containers do not reveal twice.
   var AUTO = '.section__head,.card,.work-card,.service-row,.price-card,.why-card,.profile > div,.prose > *,tbody > tr,.news-row,.frame';
   function autoOn() {
@@ -205,18 +205,9 @@
       list.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); show(e.target); } });
     }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
     each(REVEAL, function (el) {
-      if (el.classList.contains('mo-in') || el.__moClip) return;
-      if (/^(clip|petal)$/.test(el.dataset.moReveal)) clipped.push(el.__moClip = box(el, 1)); else io.observe(el);
+      if (!el.classList.contains('mo-in')) io.observe(el);
     });
   }
-  // IntersectionObserver counts the element's own clip-path (never visible when fully clipped): same rule on the cached box.
-  task(W, function (s) {
-    clipped = clipped.filter(function (b) {
-      if (b.top + b.h * 0.12 > s.y + s.vh * 0.92 || b.top + b.h < s.y) return true;
-      b.el.__moClip = null;
-      show(b.el);
-    });
-  });
   doc.addEventListener('focusin', function (e) {
     for (var el = e.target; on && el && el.matches; el = el.parentElement) {
       if (el.matches(REVEAL)) { el.classList.add('mo-now'); show(el); }
@@ -465,12 +456,12 @@
     if (goT) return;
     goT = performance.now();
     cls(root, 'mo-hero-go', true);
-    setTimeout(function () { done = 1; cls(root, 'mo-hero-done', true); wake(); }, 1800);
+    setTimeout(function () { done = 1; cls(root, 'mo-hero-done', true); wake(); }, 2600);
   }
-  // re-split mid-intro: new glyphs go on where the old ones were (--mo-t); --mo-c = centre of the English line
+  // re-split mid-intro: continue from --mo-t; English has its own first character index.
   function heroSync(el) {
     var en = el.querySelector('.en'), us = en ? en.querySelectorAll('.mo-u') : [];
-    if (us.length) css(en, '--mo-c', '' + (+us[0].style.getPropertyValue('--i') + (us.length - 1) / 2));
+    if (us.length) css(en, '--mo-en-start', us[0].style.getPropertyValue('--i'));
     if (goT) css(el, '--mo-t', Math.round(performance.now() - goT) + 'ms');
   }
   function glMode(v) { if (hero.getAttribute('data-gl') !== v) hero.setAttribute('data-gl', v); }
@@ -530,11 +521,10 @@
     if (io) io.disconnect();
     pointerOff();
     splits.slice().forEach(unsplit);
-    clipped.forEach(function (b) { b.el.__moClip = null; });
     progs.forEach(function (p) { p.el[p.key] = null; css(p.el, p.v, ''); });
     bands.forEach(function (el) { el.__moBand.copies.forEach(function (c) { c.remove(); }); el.__moBand = null; css(el, '--mo-mq', ''); });
     counts.forEach(function (el) { el.__moCount.nodes.forEach(function (x) { x[0].nodeValue = x[1]; }); el.__moCount = null; });
-    io = null; clipped = []; progs = []; bands = []; counts = []; running = []; rate = 1;
+    io = null; progs = []; bands = []; counts = []; running = []; rate = 1;
     boxes = boxes.filter(function (b) { return !b.fx; });
   }
 
