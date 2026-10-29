@@ -78,6 +78,32 @@
   // 正規表現は \u エスケープだけで書く（方向制御文字そのものをソースに書かない）。
   var UNSAFE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
   var LINE_BREAK = /[\t\r\n\u2028\u2029]/;
+  // 短いフォームの「お店のリンク」。ホームページ・Instagram・Googleマップなどを、1行に1つずつ書いてもらう。
+  // 公開されている http / https のURLだけを受け、? 以降と # 以降は保存しない（相談メモのURL欄と同じ決まり）。
+  var LINKS = { text: 600, line: 300, count: 5 };
+  function normalizeLink(line) {
+    // URLの途中に空白がある行（「URL お店の名前」のような書き方）は、空白が %20 に化けて通ってしまうので拒む。
+    if (line.length > LINKS.line || /\s/.test(line)) return '';
+    try {
+      var url = new URL(line);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.hostname.indexOf('.') < 1) return '';
+      return url.origin + url.pathname;
+    } catch (e) { return ''; }
+  }
+  function validateLinks(raw) {
+    if (raw === undefined || raw === '') return { value: '', error: '' };
+    if (typeof raw !== 'string') return { value: '', error: 'お店のリンクの入力を確認してください。' };
+    if (raw.length > LINKS.text) return { value: '', error: 'お店のリンクは' + LINKS.text + '文字以内で入力してください。' };
+    if (UNSAFE.test(raw) || /[\u2028\u2029]/.test(raw)) return { value: '', error: 'お店のリンクに使えない文字が含まれています。' };
+    var found = [], lines = raw.split(/\r\n|\r|\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    for (var i = 0; i < lines.length; i++) {
+      var link = normalizeLink(lines[i]);
+      if (!link) return { value: '', error: 'お店のリンクは、https:// から始まる形で、1行に1つずつ入力してください。' };
+      if (!found.includes(link)) found.push(link);
+    }
+    if (found.length > LINKS.count) return { value: '', error: 'お店のリンクは' + LINKS.count + 'つまでです。' };
+    return { value: found.join('\n'), error: '' };
+  }
   function validateContactFields(input, consent, mode) {
     var value = {}, errors = {};
     Object.keys(contactFields).forEach(function (key) {
@@ -103,6 +129,11 @@
         if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('invalid');
         value.url = url.origin + url.pathname;
       } catch (e) { errors.url = '公開されている http / https のサイトURLを入力してください。'; }
+    }
+    if (mode === 'quick') {
+      var links = validateLinks(input && input.links);
+      value.links = links.value;
+      if (links.error) errors.links = links.error;
     }
     if (consent !== true) errors.consent = '情報の利用目的とプライバシーポリシーをご確認のうえ、同意してください。';
     return { value: value, errors: errors };

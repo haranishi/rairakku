@@ -36,6 +36,8 @@ function lines(submission, { freeText }) {
     '',
     ...(freeText ? [`お名前: ${c.name}`, `メールアドレス: ${c.email}`] : []),
     ...optional.map(([label, value]) => `${label}: ${value}`),
+    // お店のリンクも自由に書ける文字列なので、運営者への通知にだけ載せる（自動返信には載せない）。
+    ...(freeText && c.links ? ['お店のリンク:', ...c.links.split('\n').map(link => `  ${link}`)] : []),
     '',
     `相談のテーマ: ${submission.theme}`,
     `提案した内容: ${submission.recommendation.name}（${submission.recommendation.plan} / ${submission.recommendation.price} / ${submission.recommendation.period}）`,

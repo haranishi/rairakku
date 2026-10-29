@@ -118,13 +118,54 @@ test('必須だけで保存し、完了から新しい相談を始める', async
   const stored = JSON.parse(await readFile(storage(baseURL, id), 'utf8'));
   expect(stored.form).toBe('quick');
   expect(stored.answers).toEqual({ industry: 1, deliverable: 6 });
-  expect(stored.contact).toEqual({ name: 'Quick Name', email: 'quick@example.invalid', company: '', url: '', phone: '', notes: '', area: '', referral: '' });
+  expect(stored.contact).toEqual({ name: 'Quick Name', email: 'quick@example.invalid', company: '', url: '', phone: '', notes: '', area: '', referral: '', links: '' });
   expect(stored.consent).toBe(true);
   await page.locator('#quick-reset').click();
   await expect(page.locator('#quick-name')).toHaveValue('');
   await expect(page.locator('#quick-consent')).not.toBeChecked();
   await expect(page.locator('#quick-deliverable')).toHaveValue('6');
   await expect(page.locator('#quick-submit')).toBeEnabled();
+});
+
+test('お店のリンクは、複数を正規化して保存し、同じものは1つにまとめる', async ({ page, baseURL }) => {
+  await open(page); await fill(page);
+  await page.locator('#quick-links').fill(' https://example.invalid/shop?utm=1#top \n\nhttps://www.instagram.com/shop.lk/\nhttps://example.invalid/shop ');
+  const id = await receipt(page);
+  const stored = JSON.parse(await readFile(storage(baseURL, id), 'utf8'));
+  expect(stored.contact.links).toBe('https://example.invalid/shop\nhttps://www.instagram.com/shop.lk/');
+  expect(stored.contact.notes).toBe('');
+});
+
+test('お店のリンクの誤りは、その欄に出てフォーカスが移り、直すと消える', async ({ page }) => {
+  await open(page); await fill(page);
+  await page.locator('#quick-links').fill('instagram.com/shop.lk');
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-links')).toBeFocused();
+  await expect(page.locator('#quick-links')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.locator('#quick-links')).toHaveAttribute('aria-describedby', 'quick-links-error');
+  await expect(page.locator('#quick-links-error')).toHaveText('お店のリンクは、https:// から始まる形で、1行に1つずつ入力してください。');
+  await expect(page.locator('#quick-error')).toHaveText('入力内容を確認してください（お店のリンク）。');
+  await page.locator('#quick-links').fill('https://www.instagram.com/shop.lk/\nhttps://example.invalid/');
+  await expect(page.locator('#quick-links')).not.toHaveAttribute('aria-invalid', /.+/);
+  await expect(page.locator('#quick-error')).toBeEmpty();
+  await page.locator('#quick-links').fill(Array.from({ length: 6 }, (_, i) => 'https://e' + i + '.example.invalid/').join('\n'));
+  await expect(page.locator('#quick-links-error')).toHaveText('お店のリンクは5つまでです。');
+});
+
+test('お店のリンクを、クラウドの送信本文に入れる（入力したままの文字列）。サーバーが正規化し直す', async ({ page }) => {
+  await cloud(page);
+  const sent = [];
+  await page.route('**/api/contact', async route => {
+    const body = route.request().postDataJSON(); sent.push(body);
+    await route.fulfill({ status: 201, json: { received: true, mode: 'cloud', id: body.id } });
+  });
+  await page.goto('/index.html?skip-loader#contact'); await fill(page);
+  await page.locator('#quick-links').fill('https://example.invalid/shop?utm=1\nhttps://www.instagram.com/shop.lk/');
+  await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
+  await page.evaluate(() => window.quickChallenge.callback('fixture-challenge'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done')).toBeVisible();
+  expect(sent[0].contact.links).toBe('https://example.invalid/shop\nhttps://www.instagram.com/shop.lk/');
 });
 
 test('誤りを項目に出し、先頭にフォーカスする', async ({ page }) => {
@@ -283,7 +324,7 @@ for (const width of [320, 390, 768, 980, 1440]) {
       };
     });
     expect(result.overflow).toBe(false);
-    expect(result.inputs).toHaveLength(6);
+    expect(result.inputs).toHaveLength(7);
     for (const input of result.inputs) { expect(input.font, input.id).toBeGreaterThanOrEqual(16); expect(input.height, input.id).toBeGreaterThanOrEqual(48); }
     expect(result.consentRow).toBeGreaterThanOrEqual(48);
     expect(result.buttonHeight).toBeGreaterThanOrEqual(52);
@@ -330,7 +371,7 @@ test('直接POSTはハニーポットを拒否し、固定した期待値で保�
   expect(stored).toMatchObject({ id: body.id, form: 'quick', mode: 'local', consent: true, policyVersion: '2026-09-17-local' });
   expect(Object.fromEntries(['answers', 'contact', 'memo', 'theme', 'recommendation'].map(key => [key, stored[key]]))).toEqual({
     answers: { industry: 1, deliverable: 6 },
-    contact: { name: 'Quick Name', email: 'quick@example.invalid', company: 'Quick Shop', url: '', phone: '', notes: 'Quick Notes https://example.invalid/notes', area: '', referral: '' },
+    contact: { name: 'Quick Name', email: 'quick@example.invalid', company: 'Quick Shop', url: '', phone: '', notes: 'Quick Notes https://example.invalid/notes', area: '', referral: '', links: '' },
     memo: { 業種: '美容・サロン・治療院', 作りたいもの: 'その他・相談して決めたい' },
     theme: 'かんたん相談：その他・相談して決めたい',
     recommendation: { kind: 'consult', name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '制作の範囲・期間はご相談後に確認', notes: [] },

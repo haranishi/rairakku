@@ -35,6 +35,7 @@ test('必須・自動入力・文字数・種類は設計の表と一致する',
     deliverable: ['select', undefined, false, undefined, undefined],
     name: ['input', 'text', true, 'name', '50'],
     email: ['input', 'email', true, 'email', '254'],
+    links: ['textarea', undefined, false, 'off', '600'],
     notes: ['textarea', undefined, false, undefined, '1000'],
     consent: ['input', 'checkbox', true, undefined, undefined],
   };
@@ -51,6 +52,7 @@ test('必須・自動入力・文字数・種類は設計の表と一致する',
     assert.ok(byId('quick-' + key + '-error'));
   }
   assert.equal(attr(byId('quick-notes'), 'rows'), '4');
+  assert.equal(attr(byId('quick-links'), 'rows'), '3');
   const trap = nodes.find(node => attr(node, 'name') === 'website');
   assert.equal(attr(trap, 'type'), 'text');
   assert.equal(attr(trap, 'hidden'), '');

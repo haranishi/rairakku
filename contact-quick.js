@@ -2,8 +2,8 @@
   'use strict';
   var form = document.getElementById('contact-quick'), data = window.LilacContactData;
   if (!form || !data) return;
-  var keys = ['company', 'industry', 'deliverable', 'name', 'email', 'notes', 'consent'];
-  var labels = { company: 'お店・会社の名前', industry: '業種', deliverable: 'ご希望', name: 'お名前', email: 'メールアドレス', notes: 'ご相談内容', consent: '同意' };
+  var keys = ['company', 'industry', 'deliverable', 'name', 'email', 'links', 'notes', 'consent'];
+  var labels = { company: 'お店・会社の名前', industry: '業種', deliverable: 'ご希望', name: 'お名前', email: 'メールアドレス', links: 'お店のリンク', notes: 'ご相談内容', consent: '同意' };
   var localReady = false, cloudReady = false, cloudConfig = {}, checking = false, sending = false, finished = false;
   var started = false, validationShown = false, focused = false, requestId = null;
   var challengeToken = '', challengeId = null, challengeLoading = null, challengeGeneration = 0, mounting = false;
@@ -66,7 +66,7 @@
   }
   function read() {
     var values = { url: '', phone: '', area: '', referral: '' };
-    ['company', 'name', 'email', 'notes'].forEach(function (key) { values[key] = form.elements[key].value; });
+    ['company', 'name', 'email', 'links', 'notes'].forEach(function (key) { values[key] = form.elements[key].value; });
     var result = data.validateContactFields(values, form.elements.consent.checked, 'quick');
     var industry = form.elements.industry.value, deliverable = form.elements.deliverable.value;
     result.answers = { industry: industry === '' ? -1 : Number(industry), deliverable: deliverable === '' ? -1 : Number(deliverable) };

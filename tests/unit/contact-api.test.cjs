@@ -7,7 +7,7 @@ let api, schema;
 // local-server と同じ値。ブラウザ側の照合にも使う。
 const quickExpected = {
   answers: { industry: 1, deliverable: 6 },
-  contact: { name: 'Quick Name', email: 'quick@example.invalid', company: 'Quick Shop', url: '', phone: '', notes: 'Quick Notes https://example.invalid/notes', area: '', referral: '' },
+  contact: { name: 'Quick Name', email: 'quick@example.invalid', company: 'Quick Shop', url: '', phone: '', notes: 'Quick Notes https://example.invalid/notes', area: '', referral: '', links: '' },
   memo: { 業種: '美容・サロン・治療院', 作りたいもの: 'その他・相談して決めたい' },
   theme: 'かんたん相談：その他・相談して決めたい',
   recommendation: { kind: 'consult', name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '制作の範囲・期間はご相談後に確認', notes: [] },
@@ -52,6 +52,39 @@ test('quickの正規化と保存は固定した期待値に一致する', async 
   const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
   assert.equal(rows[0].payload_hash, hash({ ...canonical, form: 'quick' }));
   assert.notEqual(rows[0].payload_hash, hash(canonical));
+});
+test('quickのお店のリンクは、正規化して保存し、通知にだけ載せる。自動返信には載せない', async t => {
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client);
+  const body = quickPayload();
+  body.contact = { ...body.contact, links: ' https://example.invalid/shop?utm=1#top \n\nhttps://www.instagram.com/shop.lk/\nhttps://example.invalid/shop ' };
+  const normalized = api.normalizeSubmission(body);
+  assert.equal(normalized.contact.links, 'https://example.invalid/shop\nhttps://www.instagram.com/shop.lk/');
+  assert.equal((await api.handleContact({ request: request(body), env: mailEnv() }, deps)).status, 201);
+  const { rows } = await client.execute('SELECT payload_json, payload_hash FROM contact_submissions');
+  assert.equal(JSON.parse(rows[0].payload_json).contact.links, normalized.contact.links);
+  // 重複判定のハッシュはリンクを含む（同じ番号でリンクだけ変えると409）
+  assert.equal((await api.handleContact({ request: request({ ...body, contact: { ...body.contact, links: 'https://other.example.invalid/' } }), env: mailEnv() }, deps)).status, 409);
+  const [notify, reply] = sent.map(item => item.message);
+  assert.ok(notify.textContent.includes('お店のリンク:\n  https://example.invalid/shop\n  https://www.instagram.com/shop.lk/\n'));
+  assert.ok(!notify.textContent.includes('utm=1'));
+  for (const marker of ['お店のリンク', 'example.invalid/shop', 'instagram.com']) {
+    assert.ok(!reply.textContent.includes(marker), marker);
+    assert.ok(!reply.subject.includes(marker), marker);
+  }
+});
+test('quickの不正なお店のリンクは422', async () => {
+  const bad = ['example.invalid/shop', '@shop.lk', 'javascript:alert(1)', 'https://user:pw@example.invalid/', 'https://localhost/', Array.from({ length: 6 }, (_, i) => 'https://e' + i + '.example.invalid/').join('\n'), 'x'.repeat(601), 123, ['https://example.invalid/']];
+  for (const links of bad) {
+    const body = quickPayload();
+    body.contact = { ...body.contact, links };
+    assert.throws(() => api.normalizeSubmission(body), error => error.status === 422 && error.code === 'invalid_submission', String(links).slice(0, 30));
+  }
+});
+test('相談メモの送信にお店のリンクを付けても、保存しない', () => {
+  const body = payload();
+  body.contact = { ...body.contact, links: 'https://example.invalid/shop' };
+  assert.equal('links' in api.normalizeSubmission(body).contact, false);
 });
 test('不正なformは422で、DBと外部確認へ進まない', async () => {
   for (const form of ['wizard', 1, null, [], {}, false, '']) {
