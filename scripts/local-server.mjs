@@ -16,11 +16,11 @@ const port = Number(process.env.RAIRAKKU_PORT || 4267);
 const storage = path.resolve(process.env.RAIRAKKU_LOCAL_DATA || path.join(root, '.local'));
 const origin = `http://127.0.0.1:${port}`;
 const origins = new Set([origin, `http://localhost:${port}`]);
-const files = new Set(['index.html', 'works.html', 'services.html', 'about.html', 'blog.html', 'news.html', 'legal.html', 'privacy.html', '404.html', 'privacy-mozaiker.html', 'privacy-sonomama-code.html', 'mozaiker.html', 'sonomama-code.html', 'app.js', 'motion.js', 'hero-gl.js', 'fonts.js', 'styles.css', 'motion.css', 'contact-data.js', 'contact.js', 'contact.css', 'site-events.js', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'site.webmanifest']);
+const files = new Set(['index.html', 'works.html', 'services.html', 'about.html', 'blog.html', 'news.html', 'legal.html', 'privacy.html', '404.html', 'privacy-mozaiker.html', 'privacy-sonomama-code.html', 'mozaiker.html', 'sonomama-code.html', 'app.js', 'motion.js', 'hero-gl.js', 'fonts.js', 'styles.css', 'motion.css', 'contact-data.js', 'contact.js', 'contact-quick.js', 'contact.css', 'site-events.js', 'favicon.svg', 'robots.txt', 'sitemap.xml', 'site.webmanifest']);
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const rates = new Map();
-const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error']);
+const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error']);
 const steps = new Set([...Object.keys(data.questions), 'theme', 'summary', 'contact']);
 const pages = new Set([...files].filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)));
 const placements = new Set(['header', 'footer', 'floating', 'body', 'email', 'phone', 'instagram']);
@@ -37,18 +37,22 @@ async function json(req) {
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); } catch { fail(400); }
 }
 function validateContact(body) {
-  if (!body || typeof body !== 'object' || !uuid.test(body.id || '') || body.website || body.consent !== true || !data.validAnswers(body.answers)) fail(422);
-  const validated = data.validateContactFields(body.contact, body.consent);
+  if (!body || typeof body !== 'object' || !uuid.test(body.id || '') || body.website || body.consent !== true ||
+      (body.form !== undefined && body.form !== 'quick') ||
+      !(body.form === 'quick' ? data.validQuickAnswers(body.answers) : data.validAnswers(body.answers))) fail(422);
+  const quick = body.form === 'quick';
+  if (quick && (Array.isArray(body) || typeof body.id !== 'string' || body.website !== '')) fail(422);
+  const validated = data.validateContactFields(body.contact, body.consent, quick ? 'quick' : undefined);
   if (Object.keys(validated.errors).length) fail(422);
   const contact = validated.value;
-  const answers = Object.fromEntries(data.route(body.answers).filter(k => data.questions[k]).map(k => [k, body.answers[k]]));
+  const answers = Object.fromEntries((quick ? data.quickRoute : data.route(body.answers)).filter(k => data.questions[k]).map(k => [k, body.answers[k]]));
   const memo = Object.fromEntries(Object.entries(answers).map(([key, value]) => [data.questions[key].label, (Array.isArray(value) ? value : [value]).map(i => data.questions[key].options[i]).join('、')]));
-  return { id: body.id, receivedAt: new Date().toISOString(), mode: 'local', consent: true, policyVersion: '2026-09-17-local', answers, contact, memo, theme: data.theme(answers), recommendation: data.recommendation(answers) };
+  return { id: quick ? body.id.toLowerCase() : body.id, receivedAt: new Date().toISOString(), mode: 'local', consent: true, policyVersion: '2026-09-17-local', answers, contact, memo, theme: quick ? data.quickTheme(answers) : data.theme(answers), recommendation: quick ? data.quickRecommendation(answers) : data.recommendation(answers), ...(quick ? { form: 'quick' } : {}) };
 }
 async function existingReceipt(target, receipt) {
   try {
     const existing = JSON.parse(await readFile(target, 'utf8'));
-    return JSON.stringify(existing.contact) === JSON.stringify(receipt.contact) && JSON.stringify(existing.answers) === JSON.stringify(receipt.answers) ? 200 : 409;
+    return existing.form === receipt.form && JSON.stringify(existing.contact) === JSON.stringify(receipt.contact) && JSON.stringify(existing.answers) === JSON.stringify(receipt.answers) ? 200 : 409;
   } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 

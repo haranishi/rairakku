@@ -33,7 +33,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 <script>(function(){try{if(localStorage.getItem('lilac-motion')==='stopped')return}catch(e){}if(!/static|mo=(reduced|off)/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo-pre')})()</script>
 <link rel="stylesheet" href="styles.css?v=22" />
 <link rel="stylesheet" href="motion.css?v=3" />
-<link rel="stylesheet" href="contact.css?v=3" />
+<link rel="stylesheet" href="contact.css?v=4" />
 <!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
 <noscript><style>.site-header{position:absolute}</style></noscript>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -418,21 +418,60 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <section class="section" id="contact" aria-labelledby="contact-title">
     <div class="container">
       <div class="contact-wrap">
+        <div class="contact-side">
         <div class="contact-aside">
           <p class="eyebrow" data-mo-reveal="rise">Contact &middot; 07</p>
           <h2 class="display bx" data-mo-split="phrases" id="contact-title">まずは、<em>気軽に</em><span style="white-space:nowrap">ご相談を。</span></h2>
           <p class="lead bx" data-mo-reveal="rise">「こんなことできる？<span class="nb">」の</span><wbr>ひと言からで<wbr>大丈夫です。<wbr>しつこい<wbr>営業は<wbr>しません。<wbr>無料で<wbr>お見積もり・簡単な<wbr>ご提案まで<wbr>いたします。</p>
-          <p class="contact-hint bx">選ぶだけの<wbr>相談メモからでも、<wbr>いつもの<wbr>連絡方法からでも。<wbr>まだ<wbr>予算や<wbr>内容が<wbr>決まっていなくても<wbr>大丈夫です。</p>
+          <p class="contact-hint bx">かんたん相談フォームなら1分で<wbr>送れます。<wbr>選ぶだけの<wbr>相談メモや、<wbr>メール・電話・Instagramからでも<wbr>大丈夫です。<wbr>まだ<wbr>予算や<wbr>内容が<wbr>決まっていなくても<wbr>構いません。</p>
+        </div>
         <div class="contact-channels">
           <a class="is-primary" data-mo-magnet href="mailto:lilac.webstudio00@gmail.com?subject=Web%E5%88%B6%E4%BD%9C%E3%81%AE%E3%81%94%E7%9B%B8%E8%AB%87%EF%BC%88Lilac%EF%BC%89"><span class="ico"><svg width="18" height="18"><use href="#i-mail"/></svg></span><span><small class="bx">Mail &middot; 件名が<wbr>入った<wbr>状態で<wbr>開きます</small><b>lilac.webstudio00@gmail.com</b></span></a>
           <a href="tel:000-0000-0000"><span class="ico"><svg width="18" height="18"><use href="#i-phone"/></svg></span><span><small class="bx">Tel &middot; <wbr>そのまま<wbr>発信できます</small><b>000-0000-0000</b></span></a>
           <a href="https://instagram.com/haranishi.lk" target="_blank" rel="noopener"><span class="ico"><svg width="18" height="18"><use href="#i-ig"/></svg></span><span><small class="bx">Instagram &middot; プロフィールが<wbr>開きます</small><b>@haranishi.lk</b></span></a>
         </div>
         </div>
+        <div class="contact-main">
+          <form class="quick-form" id="contact-quick" aria-labelledby="quick-title" novalidate>
+            <p id="quick-status" class="sr-only" role="status"></p>
+            <p class="wizard-badge quick-badge bx">QUICK CONTACT · かんたん相談</p>
+            <div id="quick-fields">
+              <h3 class="wizard-title bx" id="quick-title">1分で<wbr>送れる、<wbr>かんたん相談。</h3>
+              <p class="bx quick-lead">必須は、<strong>業種</strong>・<strong>お名前</strong>・<strong>メールアドレス</strong>の3つだけ。ほかは<wbr>空欄や<wbr>「未定<span class="nb">」の</span><wbr>ままで<wbr>送れます。</p>
+              <div class="wizard-field"><label for="quick-company">お店・会社の名前<span class="quick-opt">（任意）</span></label><input type="text" id="quick-company" name="company" autocomplete="organization" maxlength="100" placeholder="例）みどり食堂" aria-describedby="quick-company-error"><p class="wizard-field-error" id="quick-company-error"></p></div>
+              <div class="wizard-field"><label for="quick-industry">業種（必須）</label><select id="quick-industry" name="industry" required aria-describedby="quick-industry-error"><option value="">選択してください</option><option value="0">飲食店・カフェ・バー</option><option value="1">美容・サロン・治療院</option><option value="2">教室・スクール</option><option value="3">宿泊・観光・レジャー</option><option value="4">小売・EC</option><option value="5">クリニック・医療</option><option value="6">士業・コンサル・BtoB</option><option value="7">その他・個人</option></select><p class="wizard-field-error" id="quick-industry-error"></p></div>
+              <div class="wizard-field"><label for="quick-deliverable">ご希望<span class="quick-opt">（任意）</span></label><select id="quick-deliverable" name="deliverable" aria-describedby="quick-deliverable-error"><option value="6" selected>相談して決めたい（未定でOK）</option><option value="0">ホームページ（複数ページ）</option><option value="1">1ページのLP</option><option value="2">予約・問い合わせの仕組み</option><option value="3">Webアプリ・業務システム</option><option value="4">自動化・データ集計</option><option value="5">今あるサイトのリニューアル</option></select><p class="wizard-field-error" id="quick-deliverable-error"></p></div>
+              <div class="wizard-field"><label for="quick-name">お名前（必須）</label><input type="text" id="quick-name" name="name" autocomplete="name" maxlength="50" placeholder="例）山田 太郎" required aria-describedby="quick-name-error"><p class="wizard-field-error" id="quick-name-error"></p></div>
+              <div class="wizard-field"><label for="quick-email">メールアドレス（必須）</label><input type="email" id="quick-email" name="email" autocomplete="email" maxlength="254" placeholder="例）you@example.com" required aria-describedby="quick-email-error"><p class="wizard-field-error" id="quick-email-error"></p></div>
+              <div class="wizard-field"><label for="quick-links">お店のリンク<span class="quick-opt">（任意）</span></label><textarea id="quick-links" name="links" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" rows="3" placeholder="ホームページ・Instagram・Googleマップなど。複数あれば1行に1つずつ。" aria-describedby="quick-links-error"></textarea><p class="wizard-field-error" id="quick-links-error"></p></div>
+              <div class="wizard-field"><label for="quick-notes">ご相談内容<span class="quick-opt">（任意）</span></label><textarea id="quick-notes" name="notes" maxlength="1000" placeholder="今のサイトやInstagramのURL、困っていることなど。空欄でも送れます。" aria-describedby="quick-notes-error" rows="4"></textarea><p class="wizard-field-error" id="quick-notes-error"></p></div>
+              <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
+              <label class="wizard-consent" for="quick-consent"><input id="quick-consent" type="checkbox" name="consent" required aria-describedby="quick-consent-error"><small class="bx">相談への<wbr>回答・<wbr>見積もりのために<wbr>情報を<wbr>利用することと、<a class="nb" href="privacy.html?skip-loader" target="_blank" rel="noopener">プライバシーポリシー</a>（別タブ<span class="nb">）に</span><wbr>同意します。<span id="quick-policy-cloud">送信内容はCloudflare経由でTursoの<wbr>データベースに<wbr>保存します。</span><span id="quick-policy-local" hidden>この<wbr>確認では、<wbr>このPC内にのみ<wbr>保存します。</span></small></label>
+              <p class="wizard-field-error" id="quick-consent-error"></p>
+              <div id="quick-security" hidden><div id="quick-challenge"></div><p id="quick-challenge-status" class="wizard-note bx" role="status">安全確認を<wbr>読み込んでいます…</p><button type="button" id="quick-challenge-retry" class="wizard-link" hidden>安全確認をやり直す</button></div>
+              <div id="quick-offline" hidden><p class="wizard-note bx">現在、<wbr>フォームの<wbr>送信は<wbr>停止中です。<wbr>メール・電話・Instagramを<wbr>ご利用ください。</p><button type="button" id="quick-reconnect" class="wizard-link">送信先の接続を確認する</button></div>
+              <p id="quick-error" class="wizard-error" role="alert"></p>
+              <p id="quick-hint" class="wizard-note bx" hidden>入力を<wbr>始めると、<wbr>不正な<wbr>送信を<wbr>防ぐ<wbr>安全確認<wbr>（Cloudflare Turnstile<span class="nb">）が</span><wbr>自動で<wbr>始まります。<wbr>終わると、<wbr>下の<wbr>ボタンが<wbr>押せるようになります。</p>
+              <button type="submit" id="quick-submit" class="btn btn--primary" disabled>準備しています…</button>
+              <ul class="quick-assure"><li class="bx">相談・<wbr>お見積もり無料</li><li class="bx">2営業日以内に<wbr>返信</li><li class="bx">しつこい<wbr>営業なし</li></ul>
+              <noscript><p>JavaScriptが必要です。メール・電話・Instagramをご利用ください</p></noscript>
+            </div>
+            <div id="quick-done" hidden>
+              <h3 id="quick-done-title" class="wizard-title bx" tabindex="-1">ご相談を<wbr>受け付けました。</h3>
+              <div id="quick-done-message">
+                <p class="bx" id="quick-done-mail" hidden>ご相談内容を<wbr>保存し、<wbr>確認の<wbr>メールを<wbr>お送りしました。<wbr>数分たっても<wbr>届かない<wbr>場合は<wbr>迷惑メールフォルダを<wbr>ご確認ください。<wbr>担当の<wbr>西原より、2営業日以内に<wbr>ご返信します。<wbr>この<wbr>時点では<wbr>予約・契約は<wbr>確定しません。</p>
+                <p class="bx" id="quick-done-nomail" hidden>ご相談内容を<wbr>保存しました。<wbr>自動返信メールは<wbr>送信していません。<wbr>担当の<wbr>西原より、2営業日以内に<wbr>ご返信します。<wbr>この<wbr>時点では<wbr>予約・契約は<wbr>確定しません。</p>
+                <p class="bx" id="quick-done-local" hidden>メールは<wbr>送信していません。<wbr>予約も<wbr>行われません。<wbr>このPC内の<wbr>確認用データとして<wbr>保存しています。</p>
+              </div>
+              <p id="quick-receipt" class="wizard-note"></p>
+              <button type="button" id="quick-reset" class="wizard-link">新しい相談を入力する</button>
+            </div>
+          </form>
         <div class="contact-wizard" id="contact-wizard">
           <h3 class="bx">相談メモを<wbr>つくる</h3>
           <p class="bx">フォームの<wbr>準備をしています。<wbr>表示されない<wbr>場合は、<wbr>メール・電話・Instagramから<wbr>ご連絡ください。</p>
           <noscript><p>相談メモの作成にはJavaScriptが必要です。上記の連絡先もご利用いただけます。</p></noscript>
+        </div>
         </div>
       </div>
     </div>
@@ -485,7 +524,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 
 <script src="app.js?v=17"></script>
 <script src="motion.js?v=3"></script>
-<script src="contact-data.js?v=2"></script>
-<script src="contact.js?v=2"></script>
+<script src="contact-data.js?v=3"></script>
+<script src="contact.js?v=3"></script>
+<script src="contact-quick.js?v=1"></script>
 </body>
 </html>

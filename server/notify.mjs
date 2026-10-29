@@ -32,14 +32,17 @@ function lines(submission, { freeText }) {
   ].filter(([, value]) => value);
   return [
     `受付番号: ${submission.id}`,
+    ...(submission.form === 'quick' ? ['入口: かんたん相談（短いフォーム）'] : []),
     '',
     ...(freeText ? [`お名前: ${c.name}`, `メールアドレス: ${c.email}`] : []),
     ...optional.map(([label, value]) => `${label}: ${value}`),
+    // お店のリンクも自由に書ける文字列なので、運営者への通知にだけ載せる（自動返信には載せない）。
+    ...(freeText && c.links ? ['お店のリンク:', ...c.links.split('\n').map(link => `  ${link}`)] : []),
     '',
     `相談のテーマ: ${submission.theme}`,
     `提案した内容: ${submission.recommendation.name}（${submission.recommendation.plan} / ${submission.recommendation.price} / ${submission.recommendation.period}）`,
     '',
-    '— 相談メモ —',
+    submission.form === 'quick' ? '— ご入力の内容 —' : '— 相談メモ —',
     ...Object.entries(submission.memo).map(([label, value]) => `${label}: ${value}`),
     ...(freeText && c.notes ? ['', '— 補足 —', c.notes] : []),
   ].join('\n');

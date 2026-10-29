@@ -7,6 +7,7 @@ test.beforeEach(async ({ page }) => {
   // Local verification must never click a live contact channel or call analytics.
   await page.route(/^https:\/\//, route => route.abort());
 });
+// 2026-10-29 かんたん相談の追加で、ページにフォームが2つになった。相談メモの欄は #contact-form の中に絞って探す。
 async function open(page) {
   await page.goto('/index.html?skip-loader#contact');
   await expect(page.locator('#wizard-start')).toBeEnabled();
@@ -32,10 +33,10 @@ async function summary(page, intent = 0) {
 }
 async function fillContact(page) {
   await page.locator('#wizard-next').click();
-  await page.getByLabel('お名前（必須）', { exact: true }).fill('ローカル確認');
-  await page.getByLabel('メールアドレス（必須）', { exact: true }).fill('local-test@example.invalid');
-  await page.getByLabel('ご相談の地域（必須）', { exact: true }).selectOption('県外・オンラインを希望');
-  await page.locator('[name="consent"]').check();
+  await page.locator('#contact-form').getByLabel('お名前（必須）', { exact: true }).fill('ローカル確認');
+  await page.locator('#contact-form').getByLabel('メールアドレス（必須）', { exact: true }).fill('local-test@example.invalid');
+  await page.locator('#contact-form').getByLabel('ご相談の地域（必須）', { exact: true }).selectOption('県外・オンラインを希望');
+  await page.locator('#contact-form [name="consent"]').check();
 }
 function payload() {
   return { id: randomUUID(), website: '', consent: true, answers: { intent: 0, industry: 0, role: 0, deliverable: 1, goal: 0, timing: 3, budget: 4 }, contact: { name: 'Local test', email: 'local-test@example.invalid', company: '', url: '', phone: '', notes: '', area: '県外・オンラインを希望', referral: '' } };
@@ -190,7 +191,7 @@ test('未選択の進行禁止・排他選択・戻る・閉じる・編集', as
   await expect(page.locator('.wizard-summary')).toContainText('小売・EC');
   await page.locator('#wizard-edit-intent').click(); await select(page, 'intent', 0);
   await page.locator('#wizard-next').click(); await page.locator('#wizard-next').click();
-  await expect(page.locator('[name="deliverable"]')).toHaveCount(7);
+  await expect(page.locator('#contact-form [name="deliverable"]')).toHaveCount(7);
   await expect(page.locator('#wizard-next')).toBeDisabled();
 });
 
@@ -205,8 +206,8 @@ test('入力検証・失敗時の再送・二重送信抑止', async ({ page }) 
   await page.locator('#contact-email').fill('local-test@example.invalid');
   await page.locator('#contact-area').selectOption('県外・オンラインを希望');
   await page.locator('#wizard-next').click();
-  await expect(page.locator('[name="consent"]')).not.toBeChecked();
-  await page.locator('[name="consent"]').check();
+  await expect(page.locator('#contact-form [name="consent"]')).not.toBeChecked();
+  await page.locator('#contact-form [name="consent"]').check();
   let attempts = [];
   await page.route('**/api/contact', async route => {
     attempts.push(route.request().postDataJSON());
@@ -364,19 +365,19 @@ test('入力エラーは項目と関連付けて表示し、修正すると解�
   await page.locator('#contact-name').fill('　');
   await page.locator('#contact-email').fill('missing-domain');
   await page.locator('#contact-url').fill('not-a-url');
-  await page.locator('[name="consent"]').uncheck();
+  await page.locator('#contact-form [name="consent"]').uncheck();
   await page.locator('#wizard-next').click();
   await expect(page.locator('#contact-name')).toBeFocused();
   for (const key of ['name', 'email', 'url', 'consent']) {
-    await expect(page.locator(`[name="${key}"]`)).toHaveAttribute('aria-invalid', 'true');
-    await expect(page.locator(`[name="${key}"]`)).toHaveAttribute('aria-describedby', new RegExp('contact-' + key + '-error'));
+    await expect(page.locator(`#contact-form [name="${key}"]`)).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator(`#contact-form [name="${key}"]`)).toHaveAttribute('aria-describedby', new RegExp('contact-' + key + '-error'));
     await expect(page.locator('#contact-' + key + '-error')).not.toBeEmpty();
   }
   await page.locator('#contact-name').fill('確認用');
   await page.locator('#contact-email').fill('local-test@example.invalid');
   await page.locator('#contact-url').fill('https://example.invalid');
-  await page.locator('[name="consent"]').check();
-  await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0);
+  await page.locator('#contact-form [name="consent"]').check();
+  await expect(page.locator('#contact-form [aria-invalid="true"]')).toHaveCount(0);
   await expect(page.locator('#wizard-error')).toBeEmpty();
   await page.locator('#contact-notes').fill('確認メモ');
   await expect(page.locator('#contact-notes-count')).toHaveText('4 / 1000文字');
@@ -411,7 +412,7 @@ test('サーバーの接続確認は入力・同意を保持し、自動で送�
   await expect(page.locator('#wizard-next')).toBeEnabled();
   await expect(page.locator('#wizard-next')).toBeFocused();
   await expect(page.locator('#contact-notes')).toHaveValue('再接続の確認');
-  await expect(page.locator('[name="consent"]')).toBeChecked();
+  await expect(page.locator('#contact-form [name="consent"]')).toBeChecked();
   await expect(page.locator('#wizard-connection-note')).toContainText('接続できました');
   expect(sent).toHaveLength(0);
 });

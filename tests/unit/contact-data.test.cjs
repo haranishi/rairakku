@@ -2,6 +2,55 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const data = require('../../contact-data.js');
 
+const quickContact = () => ({ name: ' Test ', email: ' test@example.invalid ', company: '', notes: '' });
+test('quickは地域なしで送れ、空の項目を補う', () => {
+  const result = data.validateContactFields(quickContact(), true, 'quick');
+  assert.deepEqual(result, { value: { name: 'Test', email: 'test@example.invalid', company: '', url: '', phone: '', notes: '', area: '', referral: '', links: '' }, errors: {} });
+  assert.deepEqual(data.validateContactFields({ ...quickContact(), url: '', phone: '', area: '', referral: '' }, true, 'quick'), result);
+});
+test('quickの回答は2つの整数が必須', () => {
+  assert.deepEqual(data.quickRoute, ['industry', 'deliverable']);
+  for (let industry = 0; industry < 8; industry++) for (let deliverable = 0; deliverable < 7; deliverable++) {
+    const answers = { industry, deliverable, extra: '捨てる' };
+    assert.equal(data.validQuickAnswers(answers), true);
+    assert.equal(data.quickTheme(answers), 'かんたん相談：' + data.questions.deliverable.options[deliverable]);
+    assert.deepEqual(data.quickRecommendation(answers), data.recommendation(deliverable === 6 ? { intent: 2 } : { intent: 0, deliverable }));
+  }
+  for (const answers of [null, [], {}, undefined]) assert.equal(data.validQuickAnswers(answers), false);
+  for (const key of data.quickRoute) {
+    for (const value of [undefined, -1, 8, 0.5, '0', null, ...(key === 'deliverable' ? [7] : [])]) {
+      assert.equal(data.validQuickAnswers({ industry: 0, deliverable: 6, [key]: value }), false, `${key}: ${value}`);
+    }
+  }
+});
+test('quickは必須・形式・同意・長さを検査する', () => {
+  for (const key of ['name', 'email']) for (const value of ['', undefined, null]) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: value }, true, 'quick').errors[key]);
+  }
+  assert.ok(data.validateContactFields({ ...quickContact(), email: 'invalid' }, true, 'quick').errors.email);
+  assert.ok(data.validateContactFields(quickContact(), false, 'quick').errors.consent);
+  for (const key of ['name', 'email', 'company', 'notes']) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: 'a'.repeat(data.contactFields[key].max + 1) }, true, 'quick').errors[key]);
+  }
+});
+test('quickのURL・電話・地域・きっかけは空文字か未指定だけ', () => {
+  for (const key of ['url', 'phone', 'area', 'referral']) for (const value of ['https://example.invalid/', '0123456789', '県外・オンラインを希望', 'Instagram', ' ', null, 0, false, []]) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: value }, true, 'quick').errors[key], `${key}: ${value}`);
+  }
+});
+test('quickも制御文字と方向制御文字を拒む', () => {
+  for (const key of Object.keys(data.contactFields)) for (const value of ['a\u0000b', 'a\u202eb', 'a\u2066b']) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: value }, true, 'quick').errors[key]);
+  }
+  assert.equal(data.validateContactFields({ ...quickContact(), notes: '1行目\n2行目\t補足' }, true, 'quick').errors.notes, undefined);
+});
+test('第3引数なしは地域が必須で、未指定の欄も拒む', () => {
+  assert.deepEqual(Object.keys(data.validateContactFields(quickContact(), true).errors).sort(), ['area', 'phone', 'referral', 'url']);
+  assert.deepEqual(data.validateContactFields({ ...contact(), url: 'https://example.invalid/path?q=1#part', phone: '0123-45-6789', referral: 'Instagram' }, true), {
+    value: { name: 'Local test', email: 'local-test@example.invalid', company: '', url: 'https://example.invalid/path', phone: '0123-45-6789', notes: '', area: '県外・オンラインを希望', referral: 'Instagram' }, errors: {},
+  });
+});
+
 const contact = () => ({ name: ' Local test ', email: ' local-test@example.invalid ', company: '', url: '', phone: '', notes: '', area: data.contactFields.area.options[1], referral: '' });
 const expected = [
   ['simple', 'booking-starter', 'discovery', 'simple', 'analytics', 'consult'],
@@ -79,4 +128,41 @@ test('不正な型は例外を出さず拒否、未定の回答は受け付け�
   for (const input of [null, undefined, [], {}, { name: 123 }]) assert.ok(Object.keys(data.validateContactFields(input, false).errors).length);
   assert.equal(data.validAnswers({ intent: 2, industry: 7, role: 2, current: 5, pain: [6], goal: 5, timing: 3, budget: 4 }), true);
   assert.equal(data.validAnswers({ intent: 2, industry: 7, role: 2, current: 5, pain: [1, 6], goal: 5, timing: 3, budget: 4 }), false);
+});
+
+// ---- お店のリンク（quick のときだけ・改行区切りで複数） ----
+const links = raw => data.validateContactFields({ ...quickContact(), links: raw }, true, 'quick');
+test('お店のリンクは、複数を正規化し、同じものは1つにまとめる', () => {
+  const raw = ' https://example.invalid/shop?utm=1#top \r\n\n https://www.instagram.com/shop.lk/ \nhttps://example.invalid/shop\nhttp://example.invalid/map/ ';
+  const result = links(raw);
+  assert.deepEqual(result.errors, {});
+  assert.equal(result.value.links, 'https://example.invalid/shop\nhttps://www.instagram.com/shop.lk/\nhttp://example.invalid/map/');
+  // 正規化したものを送り直しても同じ（クライアントが正規化して送り、サーバーが検査し直しても変わらない）
+  assert.equal(links(result.value.links).value.links, result.value.links);
+});
+test('お店のリンクは、未指定・空・空行だけなら空で、エラーにならない', () => {
+  for (const raw of [undefined, '', '\n  \n']) assert.deepEqual([links(raw).value.links, links(raw).errors.links], ['', undefined], String(raw));
+});
+test('お店のリンクは、URLでないもの・安全でないものを拒む', () => {
+  const bad = ['example.invalid/shop', 'www.example.invalid', '@shop.lk', 'javascript:alert(1)', 'data:text/html,x', 'ftp://example.invalid/', 'https://user:pw@example.invalid/', 'https://localhost/', 'https://example.invalid/ お店', '文字だけ', 'https://example.invalid/\n見てください'];
+  for (const raw of bad) {
+    const result = links(raw);
+    assert.equal(result.errors.links, 'お店のリンクは、https:// から始まる形で、1行に1つずつ入力してください。', raw);
+    assert.equal(result.value.links, '', raw);
+  }
+});
+test('お店のリンクは、5つまで・600文字まで・1行300文字まで・制御文字なし・文字列だけ', () => {
+  const many = n => Array.from({ length: n }, (_, i) => 'https://e' + i + '.example.invalid/').join('\n');
+  assert.equal(links(many(5)).errors.links, undefined);
+  assert.equal(links(many(6)).errors.links, 'お店のリンクは5つまでです。');
+  assert.equal(links('https://example.invalid/' + 'a'.repeat(276)).errors.links, undefined); // ちょうど300文字
+  assert.ok(links('https://example.invalid/' + 'a'.repeat(277)).errors.links); // 301文字
+  assert.equal(links('x'.repeat(601)).errors.links, 'お店のリンクは600文字以内で入力してください。');
+  for (const raw of ['https://example.invalid/\u0000', 'https://example.invalid/\u202e', 'https://example.invalid/\u2028x']) assert.equal(links(raw).errors.links, 'お店のリンクに使えない文字が含まれています。', escape(raw));
+  for (const raw of [123, null, ['https://example.invalid/'], {}]) assert.equal(links(raw).errors.links, 'お店のリンクの入力を確認してください。', String(raw));
+});
+test('お店のリンクは、相談メモ（第3引数なし）では見ない', () => {
+  const result = data.validateContactFields({ name: 'Test', email: 'test@example.invalid', company: '', url: '', phone: '', notes: '', area: '県外・オンラインを希望', referral: '', links: 'x' }, true);
+  assert.deepEqual(result.errors, {});
+  assert.equal('links' in result.value, false);
 });

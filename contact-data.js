@@ -78,10 +78,41 @@
   // 正規表現は \u エスケープだけで書く（方向制御文字そのものをソースに書かない）。
   var UNSAFE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
   var LINE_BREAK = /[\t\r\n\u2028\u2029]/;
-  function validateContactFields(input, consent) {
+  // 短いフォームの「お店のリンク」。ホームページ・Instagram・Googleマップなどを、1行に1つずつ書いてもらう。
+  // 公開されている http / https のURLだけを受け、? 以降と # 以降は保存しない（相談メモのURL欄と同じ決まり）。
+  var LINKS = { text: 600, line: 300, count: 5 };
+  function normalizeLink(line) {
+    // URLの途中に空白がある行（「URL お店の名前」のような書き方）は、空白が %20 に化けて通ってしまうので拒む。
+    if (line.length > LINKS.line || /\s/.test(line)) return '';
+    try {
+      var url = new URL(line);
+      if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.hostname.indexOf('.') < 1) return '';
+      return url.origin + url.pathname;
+    } catch (e) { return ''; }
+  }
+  function validateLinks(raw) {
+    if (raw === undefined || raw === '') return { value: '', error: '' };
+    if (typeof raw !== 'string') return { value: '', error: 'お店のリンクの入力を確認してください。' };
+    if (raw.length > LINKS.text) return { value: '', error: 'お店のリンクは' + LINKS.text + '文字以内で入力してください。' };
+    if (UNSAFE.test(raw) || /[\u2028\u2029]/.test(raw)) return { value: '', error: 'お店のリンクに使えない文字が含まれています。' };
+    var found = [], lines = raw.split(/\r\n|\r|\n/).map(function (line) { return line.trim(); }).filter(Boolean);
+    for (var i = 0; i < lines.length; i++) {
+      var link = normalizeLink(lines[i]);
+      if (!link) return { value: '', error: 'お店のリンクは、https:// から始まる形で、1行に1つずつ入力してください。' };
+      if (!found.includes(link)) found.push(link);
+    }
+    if (found.length > LINKS.count) return { value: '', error: 'お店のリンクは' + LINKS.count + 'つまでです。' };
+    return { value: found.join('\n'), error: '' };
+  }
+  function validateContactFields(input, consent, mode) {
     var value = {}, errors = {};
     Object.keys(contactFields).forEach(function (key) {
       var field = contactFields[key], raw = input && input[key];
+      if (mode === 'quick' && ['url', 'phone', 'area', 'referral'].includes(key)) {
+        value[key] = '';
+        if (raw !== undefined && raw !== '') errors[key] = field.label + 'の入力を確認してください。';
+        return;
+      }
       value[key] = typeof raw === 'string' ? raw.trim() : '';
       if (typeof raw !== 'string') errors[key] = field.label + 'の入力を確認してください。';
       else if (raw.length > field.max) errors[key] = field.label + 'は' + field.max + '文字以内で入力してください。';
@@ -89,7 +120,7 @@
     });
     if (!value.name) errors.name = 'お名前を入力してください。';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) errors.email = 'メールアドレスを例の形式で入力してください（例：you@example.com）。';
-    if (!contactFields.area.options.includes(value.area)) errors.area = 'ご相談の地域を選んでください。';
+    if (mode !== 'quick' && !contactFields.area.options.includes(value.area)) errors.area = 'ご相談の地域を選んでください。';
     if (value.referral && !contactFields.referral.options.includes(value.referral)) errors.referral = '知ったきっかけを選択肢から選んでください。';
     if (value.phone && (!/^[0-9+()\-\s]{6,30}$/.test(value.phone) || value.phone.replace(/\D/g, '').length < 6)) errors.phone = '電話番号は半角数字で入力してください。ハイフン・括弧・＋も使えます。';
     if (value.url) {
@@ -98,6 +129,11 @@
         if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password) throw new Error('invalid');
         value.url = url.origin + url.pathname;
       } catch (e) { errors.url = '公開されている http / https のサイトURLを入力してください。'; }
+    }
+    if (mode === 'quick') {
+      var links = validateLinks(input && input.links);
+      value.links = links.value;
+      if (links.error) errors.links = links.error;
     }
     if (consent !== true) errors.consent = '情報の利用目的とプライバシーポリシーをご確認のうえ、同意してください。';
     return { value: value, errors: errors };
@@ -113,7 +149,21 @@
   function theme(answers) {
     return ['新しいお客さんと出会う入口をつくる', '予約・問い合わせを自動で受け付ける仕組みをつくる', '手作業を減らし、本業に集中できる仕組みをつくる', 'お店・会社の魅力が伝わる見せ方を整える', '数字から、次の改善が分かる仕組みをつくる', 'いつでも相談できる伴走相手を見つける'][answers.goal];
   }
-  var data = { questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields };
+  var quickRoute = ['industry', 'deliverable'];
+  function validQuickAnswers(answers) {
+    if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return false;
+    return quickRoute.every(function (key) {
+      var value = answers[key];
+      return Number.isInteger(value) && value >= 0 && value < questions[key].options.length;
+    });
+  }
+  function quickTheme(answers) {
+    return 'かんたん相談：' + questions.deliverable.options[answers.deliverable];
+  }
+  function quickRecommendation(answers) {
+    return recommendation(answers.deliverable === 6 ? { intent: 2 } : { intent: 0, deliverable: answers.deliverable });
+  }
+  var data = { questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields, quickRoute: quickRoute, validQuickAnswers: validQuickAnswers, quickTheme: quickTheme, quickRecommendation: quickRecommendation };
   if (typeof module !== 'undefined' && module.exports) module.exports = data;
   else root.LilacContactData = data;
 })(typeof window === 'undefined' ? globalThis : window);

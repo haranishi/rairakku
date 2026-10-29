@@ -90,4 +90,14 @@ test('compiled Pages routes → real web SDK → local SQL (all external request
   assert.deepEqual(await failed.json(), { error: 'contact_unavailable' });
   assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 1);
   assert.equal(challengeCalls, 5);
+  dbOK = true;
+  const quick = { ...body, id: randomUUID(), form: 'quick', answers: { industry: 1, deliverable: 6 }, contact: { name: 'Quick', email: 'quick@example.invalid', company: '', url: '', phone: '', notes: '', area: '', referral: '' } };
+  const quickResponse = await submit(quick);
+  if (fixtureError) throw fixtureError;
+  assert.equal(quickResponse.status, 201);
+  assert.deepEqual(await quickResponse.json(), { received: true, mode: 'cloud', id: quick.id });
+  const row = db.prepare('SELECT payload_json FROM contact_submissions WHERE id = ?').get(quick.id);
+  assert.ok(row.payload_json.includes('"form":"quick"'));
+  assert.equal(JSON.parse(row.payload_json).form, 'quick');
+  assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 2);
 });
