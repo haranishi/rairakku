@@ -76,7 +76,7 @@ function autoReply(config, submission) {
       'お心当たりがない場合は、お手数ですがこのメールを破棄してください。',
       '',
       'Lilac（ライラック） 西原一輝',
-      'https://rairakku.pages.dev',
+      'https://rairakku.com',
     ].join('\n'),
   };
 }
