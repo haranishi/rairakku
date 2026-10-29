@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Cloudflare Pages プロジェクト名（→ https://rairakku.pages.dev）
+  // Cloudflare Pages プロジェクト名（→ https://rairakku.pages.dev。正式URLは独自ドメイン https://rairakku.com）
   "name": "rairakku",
   // 公開するのは scripts/build-dist.sh が作る dist/ だけ
   "pages_build_output_dir": "dist",
@@ -15,7 +15,9 @@
       "vars": {
         "CONTACT_ENABLED": "true",
         // 末尾スラッシュ・パス・ワイルドカードは付けない。localhost は入れない。
-        "CONTACT_ALLOWED_ORIGINS": "https://rairakku.pages.dev",
+        // 正式URLは rairakku.com。pages.dev は切り戻し用（安定したら外す）。
+        // ここに無いオリジンでは問い合わせが閉じる（/api/runtime が ready:false）。
+        "CONTACT_ALLOWED_ORIGINS": "https://rairakku.com,https://rairakku.pages.dev",
         // Turnstile の公開 sitekey（ブラウザへ渡してよいキー）。秘密キーは Pages Secrets 側。
         "TURNSTILE_SITE_KEY": "0x4AAAAAAE7QaoyF_gFqwJ5f",
         // 受付通知と自動返信の差出人・宛先。Brevo で検証済みの送信元にすること。
