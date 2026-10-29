@@ -91,7 +91,9 @@ test('章: 属性の契約・2本の帯の位置・動画の構造を保つ', as
   await expect(page.locator('#wizard-start')).toHaveAttribute('data-mo-magnet', '');
 });
 
-for (const [width, limit] of [[390, 17779], [768, 15139], [1440, 13195]]) {
+// 全長の上限。2026-10-29 に「かんたん相談」（短いフォーム）を足して、実測が 390:+1267 / 768:+1131 / 1440:+916px 伸びた。
+// 上限も同じ量だけ動かし、それまでの余裕（390:1410 / 768:855 / 1440:533px）を変えない。
+for (const [width, limit] of [[390, 19046], [768, 16270], [1440, 14111]]) {
   test(`章: 全体スクロール後は全部出きる・全長と横幅の予算（${width}px）`, async ({ page, browserName }) => {
     await page.setViewportSize({ width, height: 900 });
     const errors = await open(page);
@@ -505,7 +507,10 @@ test('夜の舞台: 舞台の中では、ヘッダーと章の目印が暗い場
   }
   await scrollTo(page, g.top + g.height - headerH - 5);
   await expect(header, '舞台の終わりにヘッダーが収まっている間は暗い場面の色').toHaveClass(/is-on-dark/);
-  await scrollTo(page, g.top + g.height - headerH + 5);
+  // ヘッダーはスクロールすると 91→83px に縮む。エンジン（motion.js の measure）がどちらの高さで測り直したかは、読み込み後に
+  // 章の高さが変わるかで決まる（2026-10-29 に、問い合わせの章が高くなって、縮んだ後の83pxで測り直す回が出た）。
+  // どちらの高さでも「下端が出た」と言える位置（+12px）で確かめる。確かめる内容（出たら明るい色）は変えない。
+  await scrollTo(page, g.top + g.height - headerH + 12);
   await expect(header, 'ヘッダーの下端が舞台の外へ出たら明るい場面の色').not.toHaveClass(/is-on-dark/);
   await scrollTo(page, g.top + g.height + 400);
   await expect(header).not.toHaveClass(/is-on-dark/);

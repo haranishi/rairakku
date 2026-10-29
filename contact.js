@@ -127,6 +127,7 @@
       heading.focus({ preventScroll: true });
       if (host.getBoundingClientRect().top < 70) host.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
+    host.dataset.state = finished ? 'done' : started ? 'active' : 'idle';
   }
   function renderQuestion(question) {
     form.append(title(question.title));
