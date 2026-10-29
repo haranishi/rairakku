@@ -69,16 +69,19 @@ export async function readJSON(request, limit = 32768) {
 export function normalizeSubmission(body) {
   if (!body || Array.isArray(body) || typeof body !== 'object' || typeof body.id !== 'string' ||
       !UUID.test(body.id) || body.website !== '' || body.consent !== true || body.policyVersion !== POLICY ||
-      !data.validAnswers(body.answers)) reject(422, 'invalid_submission');
-  const result = data.validateContactFields(body.contact, body.consent);
+      (body.form !== undefined && body.form !== 'quick') ||
+      !(body.form === 'quick' ? data.validQuickAnswers(body.answers) : data.validAnswers(body.answers))) reject(422, 'invalid_submission');
+  const quick = body.form === 'quick';
+  const result = data.validateContactFields(body.contact, body.consent, quick ? 'quick' : undefined);
   if (Object.keys(result.errors).length) reject(422, 'invalid_submission');
-  const answers = Object.fromEntries(data.route(body.answers).filter(key => data.questions[key]).map(key =>
+  const answers = Object.fromEntries((quick ? data.quickRoute : data.route(body.answers)).filter(key => data.questions[key]).map(key =>
     [key, Array.isArray(body.answers[key]) ? [...body.answers[key]].sort((a, b) => a - b) : body.answers[key]]));
   const memo = Object.fromEntries(Object.entries(answers).map(([key, value]) =>
     [data.questions[key].label, (Array.isArray(value) ? value : [value]).map(index => data.questions[key].options[index]).join('、')]));
   return {
     id: body.id.toLowerCase(), answers, contact: result.value, consent: true, policyVersion: POLICY,
-    memo, theme: data.theme(answers), recommendation: data.recommendation(answers),
+    memo, theme: quick ? data.quickTheme(answers) : data.theme(answers), recommendation: quick ? data.quickRecommendation(answers) : data.recommendation(answers),
+    ...(quick ? { form: 'quick' } : {}),
   };
 }
 
@@ -96,7 +99,7 @@ export async function verifyChallenge(token, config, secret, fetcher = fetch) {
 }
 
 export async function saveSubmission(client, submission, now = new Date()) {
-  const canonical = JSON.stringify({ answers: submission.answers, contact: submission.contact, consent: true, policyVersion: submission.policyVersion });
+  const canonical = JSON.stringify({ answers: submission.answers, contact: submission.contact, consent: true, policyVersion: submission.policyVersion, ...(submission.form === 'quick' ? { form: 'quick' } : {}) });
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))), byte => byte.toString(16).padStart(2, '0')).join('');
   // Both statements run in one write transaction on the primary. A concurrent
   // retry cannot overwrite the first submission or create a duplicate row.

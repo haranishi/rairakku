@@ -2,6 +2,55 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const data = require('../../contact-data.js');
 
+const quickContact = () => ({ name: ' Test ', email: ' test@example.invalid ', company: '', notes: '' });
+test('quickは地域なしで送れ、空の項目を補う', () => {
+  const result = data.validateContactFields(quickContact(), true, 'quick');
+  assert.deepEqual(result, { value: { name: 'Test', email: 'test@example.invalid', company: '', url: '', phone: '', notes: '', area: '', referral: '' }, errors: {} });
+  assert.deepEqual(data.validateContactFields({ ...quickContact(), url: '', phone: '', area: '', referral: '' }, true, 'quick'), result);
+});
+test('quickの回答は2つの整数が必須', () => {
+  assert.deepEqual(data.quickRoute, ['industry', 'deliverable']);
+  for (let industry = 0; industry < 8; industry++) for (let deliverable = 0; deliverable < 7; deliverable++) {
+    const answers = { industry, deliverable, extra: '捨てる' };
+    assert.equal(data.validQuickAnswers(answers), true);
+    assert.equal(data.quickTheme(answers), 'かんたん相談：' + data.questions.deliverable.options[deliverable]);
+    assert.deepEqual(data.quickRecommendation(answers), data.recommendation(deliverable === 6 ? { intent: 2 } : { intent: 0, deliverable }));
+  }
+  for (const answers of [null, [], {}, undefined]) assert.equal(data.validQuickAnswers(answers), false);
+  for (const key of data.quickRoute) {
+    for (const value of [undefined, -1, 8, 0.5, '0', null, ...(key === 'deliverable' ? [7] : [])]) {
+      assert.equal(data.validQuickAnswers({ industry: 0, deliverable: 6, [key]: value }), false, `${key}: ${value}`);
+    }
+  }
+});
+test('quickは必須・形式・同意・長さを検査する', () => {
+  for (const key of ['name', 'email']) for (const value of ['', undefined, null]) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: value }, true, 'quick').errors[key]);
+  }
+  assert.ok(data.validateContactFields({ ...quickContact(), email: 'invalid' }, true, 'quick').errors.email);
+  assert.ok(data.validateContactFields(quickContact(), false, 'quick').errors.consent);
+  for (const key of ['name', 'email', 'company', 'notes']) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: 'a'.repeat(data.contactFields[key].max + 1) }, true, 'quick').errors[key]);
+  }
+});
+test('quickのURL・電話・地域・きっかけは空文字か未指定だけ', () => {
+  for (const key of ['url', 'phone', 'area', 'referral']) for (const value of ['https://example.invalid/', '0123456789', '県外・オンラインを希望', 'Instagram', ' ', null, 0, false, []]) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: value }, true, 'quick').errors[key], `${key}: ${value}`);
+  }
+});
+test('quickも制御文字と方向制御文字を拒む', () => {
+  for (const key of Object.keys(data.contactFields)) for (const value of ['a\u0000b', 'a\u202eb', 'a\u2066b']) {
+    assert.ok(data.validateContactFields({ ...quickContact(), [key]: value }, true, 'quick').errors[key]);
+  }
+  assert.equal(data.validateContactFields({ ...quickContact(), notes: '1行目\n2行目\t補足' }, true, 'quick').errors.notes, undefined);
+});
+test('第3引数なしは地域が必須で、未指定の欄も拒む', () => {
+  assert.deepEqual(Object.keys(data.validateContactFields(quickContact(), true).errors).sort(), ['area', 'phone', 'referral', 'url']);
+  assert.deepEqual(data.validateContactFields({ ...contact(), url: 'https://example.invalid/path?q=1#part', phone: '0123-45-6789', referral: 'Instagram' }, true), {
+    value: { name: 'Local test', email: 'local-test@example.invalid', company: '', url: 'https://example.invalid/path', phone: '0123-45-6789', notes: '', area: '県外・オンラインを希望', referral: 'Instagram' }, errors: {},
+  });
+});
+
 const contact = () => ({ name: ' Local test ', email: ' local-test@example.invalid ', company: '', url: '', phone: '', notes: '', area: data.contactFields.area.options[1], referral: '' });
 const expected = [
   ['simple', 'booking-starter', 'discovery', 'simple', 'analytics', 'consult'],

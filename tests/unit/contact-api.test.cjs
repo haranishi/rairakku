@@ -1,9 +1,22 @@
 const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, createHash } = require('node:crypto');
 const { readFile } = require('node:fs/promises');
 const { createClient } = require('@libsql/client');
 let api, schema;
+// local-server と同じ値。ブラウザ側の照合にも使う。
+const quickExpected = {
+  answers: { industry: 1, deliverable: 6 },
+  contact: { name: 'Quick Name', email: 'quick@example.invalid', company: 'Quick Shop', url: '', phone: '', notes: 'Quick Notes https://example.invalid/notes', area: '', referral: '' },
+  memo: { 業種: '美容・サロン・治療院', 作りたいもの: 'その他・相談して決めたい' },
+  theme: 'かんたん相談：その他・相談して決めたい',
+  recommendation: { kind: 'consult', name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '制作の範囲・期間はご相談後に確認', notes: [] },
+};
+const quickPayload = () => ({
+  ...payload(), id: '12345678-1234-4234-8234-123456789abc', form: 'quick',
+  answers: { industry: 1, deliverable: 6, goal: 0, extra: '捨てる' },
+  contact: { name: ' Quick Name ', email: ' quick@example.invalid ', company: ' Quick Shop ', notes: ' Quick Notes https://example.invalid/notes ' },
+});
 before(async () => {
   api = await import('../../server/contact.mjs');
   schema = await readFile(new URL('../../migrations/001_contact_submissions.sql', 'file://' + __filename), 'utf8');
@@ -25,6 +38,55 @@ async function database(t) {
 function dependencies(client, fetch = challenge) {
   return { fetch, createClient: () => ({ batch: (...args) => client.batch(...args), close() {} }) };
 }
+test('quickの正規化と保存は固定した期待値に一致する', async t => {
+  const body = quickPayload(), normalized = api.normalizeSubmission(body);
+  assert.deepEqual(normalized, { id: body.id, ...quickExpected, consent: true, policyVersion: body.policyVersion, form: 'quick' });
+  const client = await database(t), deps = dependencies(client);
+  assert.equal((await api.handleContact({ request: request(body), env: env() }, deps)).status, 201);
+  assert.equal((await api.handleContact({ request: request(body), env: env() }, deps)).status, 200);
+  assert.equal((await api.handleContact({ request: request({ ...body, contact: { ...body.contact, notes: '違う内容' } }), env: env() }, deps)).status, 409);
+  const { rows } = await client.execute('SELECT * FROM contact_submissions');
+  assert.equal(rows.length, 1);
+  assert.deepEqual(JSON.parse(rows[0].payload_json), normalized);
+  const canonical = { answers: quickExpected.answers, contact: quickExpected.contact, consent: true, policyVersion: body.policyVersion };
+  const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+  assert.equal(rows[0].payload_hash, hash({ ...canonical, form: 'quick' }));
+  assert.notEqual(rows[0].payload_hash, hash(canonical));
+});
+test('不正なformは422で、DBと外部確認へ進まない', async () => {
+  for (const form of ['wizard', 1, null, [], {}, false, '']) {
+    const response = await api.handleContact({ request: request({ ...payload(), form }), env: env() }, { fetch: () => assert.fail('検証前に通信した'), createClient: () => assert.fail('DBを開いた') });
+    assert.equal(response.status, 422);
+    assert.deepEqual(await response.json(), { error: 'invalid_submission' });
+  }
+});
+test('quickの不正な入力とハニーポットは422', async () => {
+  const base = quickPayload();
+  const invalid = [
+    { ...base, website: 'bot' }, { ...base, website: null }, { ...base, consent: false },
+    ...[null, [], {}, { industry: 8, deliverable: 6 }, { industry: 1, deliverable: 7 }].map(answers => ({ ...base, answers })),
+    ...Object.entries({ url: 'https://example.invalid/', phone: '0123456789', area: '県外・オンラインを希望', referral: 'Instagram', name: '', email: 'invalid', notes: 'a\u202eb' }).map(([key, value]) => ({ ...base, contact: { ...base.contact, [key]: value } })),
+  ];
+  for (const body of invalid) {
+    assert.equal((await api.handleContact({ request: request(body), env: env() }, { fetch: () => assert.fail('検証前に通信した') })).status, 422);
+  }
+});
+test('相談メモの保存形とハッシュを変えない', async t => {
+  const body = { ...payload(), id: '12345678-1234-4234-8234-123456789abc' };
+  const answers = { intent: 0, industry: 0, role: 0, deliverable: 1, goal: 0, timing: 3, budget: 4 };
+  const contact = { name: 'Test', email: 'test@example.invalid', company: '', url: 'https://example.invalid/', phone: '', notes: '', area: '県外・オンラインを希望', referral: '' };
+  const normalized = api.normalizeSubmission(body);
+  assert.deepEqual(normalized.answers, answers);
+  assert.deepEqual(normalized.contact, contact);
+  assert.deepEqual(Object.keys(normalized).sort(), ['answers', 'consent', 'contact', 'id', 'memo', 'policyVersion', 'recommendation', 'theme']);
+  const client = await database(t);
+  await api.saveSubmission(client, normalized);
+  const { rows } = await client.execute('SELECT * FROM contact_submissions');
+  const policyVersion = '2026-09-17-cloud';
+  const expectedHash = createHash('sha256').update(JSON.stringify({ answers, contact, consent: true, policyVersion })).digest('hex');
+  assert.equal(rows[0].payload_hash, expectedHash);
+  assert.deepEqual(JSON.parse(rows[0].payload_json), normalized);
+});
 test('runtime only publishes readiness, public site key and policy version', async () => {
   const response = api.handleRuntime({ request: new Request(origin + '/api/runtime'), env: env() });
   assert.deepEqual(await response.json(), { mode: 'cloud', ready: true, mail: false, turnstileSiteKey: '0xFixtureNotARealSiteKey', policyVersion: '2026-09-17-cloud' });
@@ -133,6 +195,38 @@ test('schema can be applied twice without deleting receipts', async t => {
 // --- 受付通知と自動返信 ------------------------------------------------------
 // 送信先は fixture のみ。実際のBrevoへは接続しない。
 const mailEnv = () => ({ ...env(), CONTACT_NOTIFY_FROM: 'owner@example.invalid', CONTACT_NOTIFY_TO: 'owner@example.invalid', BREVO_API_KEY: 'fixture-not-a-key' });
+test('quickの通知に入口と見出しがあり、自動返信に自由記述がない', async t => {
+  const client = await database(t), body = quickPayload();
+  const { deps, sent } = mailDependencies(client);
+  assert.equal((await api.handleContact({ request: request(body), env: mailEnv() }, deps)).status, 201);
+  assert.equal(sent.length, 2);
+  const [notify, reply] = sent.map(item => item.message);
+  for (const message of [notify, reply]) {
+    assert.ok(message.textContent.includes('受付番号: ' + body.id + '\n入口: かんたん相談（短いフォーム）\n\n'));
+    assert.ok(message.textContent.includes('— ご入力の内容 —'));
+    assert.ok(!message.textContent.includes('— 相談メモ —'));
+  }
+  assert.equal(notify.subject, '【相談】Quick Name 様 / 無料相談 / かんたん相談：その他・相談して決めたい');
+  for (const marker of Object.values(quickExpected.contact).filter(Boolean)) {
+    assert.ok(notify.textContent.includes(marker));
+    assert.ok(!reply.textContent.includes(marker));
+    assert.ok(!reply.subject.includes(marker));
+  }
+  assert.deepEqual(reply.to, [{ email: quickExpected.contact.email }]);
+  for (const marker of ['Quick Name', 'Quick Shop', 'Quick Notes', 'example.invalid/notes']) assert.ok(!JSON.stringify(reply).includes(marker));
+  // 受付が拒む欄でも、通知側から自由記述が漏れないようにする。
+  const { notifySubmission } = await import('../../server/notify.mjs');
+  const messages = [];
+  const submission = api.normalizeSubmission(body);
+  await notifySubmission({ from: 'owner@example.invalid', to: 'owner@example.invalid', key: 'fixture-not-a-key' }, {
+    ...submission, contact: { ...submission.contact, url: 'https://example.invalid/URL-MARKER', phone: '0123-45-6789' },
+  }, async (url, init) => { messages.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); });
+  for (const marker of ['https://example.invalid/URL-MARKER', '0123-45-6789']) {
+    assert.ok(messages[0].textContent.includes(marker));
+    assert.ok(!messages[1].textContent.includes(marker));
+    assert.ok(!messages[1].subject.includes(marker));
+  }
+});
 // Turnstileの確認とBrevoの送信を1つのfetchで振り分け、Brevoへの呼び出しだけ記録する。
 function mailDependencies(client, brevo = async () => new Response('{}', { status: 201 })) {
   const sent = [];
