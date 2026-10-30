@@ -9,7 +9,8 @@
 #
 # 防御ヘッダーの意図:
 #   Content-Security-Policy  外部のスクリプトを読み込ませない。XSS が起きても実行させない最後の砦。
-#     script-src  自サイト・Cloudflare Turnstile・インラインスクリプトのハッシュ。'unsafe-inline' と 'unsafe-eval' は入れない。
+#     script-src  自サイト・Cloudflare Turnstile・Google アナリティクス 4（gtag.js。analytics.js が本番のホストだけで読み込む）・インラインスクリプトのハッシュ。'unsafe-inline' と 'unsafe-eval' は入れない。
+#     connect-src・img-src  GA4 の送信先（*.google-analytics.com・*.analytics.google.com・*.googletagmanager.com）だけを足している。
 #     style-src   'unsafe-inline' はヒーロー等のインライン style 属性とクリティカルCSS用。CSS経由の攻撃はスクリプトより影響が小さいので許容した。
 #     frame-src   Turnstile のウィジェット(iframe)。frame-ancestors 'none' は、こちらを他サイトの iframe に入れさせない。
 #     Google Fonts は、preload と fonts.js が差し込む <link> を style-src で、フォント本体を font-src で許可している。
@@ -26,7 +27,7 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com {{INLINE_SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; media-src 'self'; connect-src 'self'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com {{INLINE_SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # 画像・フォント・動画は同名更新しない前提で1年キャッシュ（Vercel時代と同じ）
 /*.webp

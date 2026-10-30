@@ -1,4 +1,4 @@
-/* Local, allowlisted events only. Never send form values, URLs, IDs or referrers. */
+/* Allowlisted events only (local log + production GA4 via analytics.js). Never send form values, URLs, IDs or referrers. */
 (function () {
   'use strict';
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -10,10 +10,18 @@
   if (!pages.includes(page)) page = '404';
   var enabled = local && navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true;
   function track(event, details) {
-    if (!enabled || !names.includes(event)) return;
+    if (!names.includes(event)) return;
     var payload = { event: event, page: page };
     if (details && steps.includes(details.step)) payload.step = details.step;
     if (details && places.includes(details.placement)) payload.placement = details.placement;
+    // 本番のGA4（analytics.js が、送ってよいときだけ用意する）。page_view は GA4 が自分で送る。入力内容・URL・IDは含めない。
+    if (window.LilacAnalytics && event !== 'page_view') {
+      var params = { site_page: page };
+      if (payload.step) params.step = payload.step;
+      if (payload.placement) params.placement = payload.placement;
+      window.LilacAnalytics.event(event, params);
+    }
+    if (!enabled) return;
     fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(function () {});
   }
   window.LilacMetrics = { track: track };

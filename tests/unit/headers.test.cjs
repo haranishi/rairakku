@@ -103,11 +103,13 @@ test('CSP: 危険な許可を入れず、守りの指示が揃っている', () 
   assert.deepEqual(csp['form-action'], ["'self'"]);
   assert.deepEqual(csp['frame-ancestors'], ["'none'"], '他サイトの枠に入れさせない');
   assert.deepEqual(csp['frame-src'], ['https://challenges.cloudflare.com'], 'iframeはTurnstileだけ');
-  assert.deepEqual(csp['connect-src'], ["'self'"]);
+  // 2026-10-30: Google アナリティクス 4（analytics.js・本番のホストだけで読み込む）の送り先を、これだけ足した。広げるときは、ここと privacy.html の §5 を一緒に直す。
+  assert.deepEqual(csp['connect-src'], ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'], '通信先は自サイトとGA4だけ');
+  assert.deepEqual(csp['img-src'], ["'self'", 'data:', 'https://*.google-analytics.com', 'https://*.googletagmanager.com'], '画像は自サイト・data:・GA4のビーコンだけ');
   const scripts = csp['script-src'];
   for (const forbidden of ["'unsafe-inline'", "'unsafe-eval'", '*', 'https:', 'http:', 'data:', 'blob:']) assert.ok(!scripts.includes(forbidden), `script-src に ${forbidden} を入れない`);
   const plain = scripts.filter(source => !source.startsWith("'sha256-"));
-  assert.deepEqual(plain, ["'self'", 'https://challenges.cloudflare.com'], 'スクリプトの読み込み元は自サイトとTurnstileだけ');
+  assert.deepEqual(plain, ["'self'", 'https://challenges.cloudflare.com', 'https://www.googletagmanager.com'], 'スクリプトの読み込み元は自サイト・Turnstile・GA4（gtag.js）だけ');
   for (const name of ['style-src', 'font-src', 'img-src', 'media-src']) assert.ok(!csp[name].includes('*') && !csp[name].includes('http:'), `${name} は広く開けない`);
 });
 
