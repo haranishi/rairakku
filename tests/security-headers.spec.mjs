@@ -10,7 +10,7 @@ import { render, parseRules, hashesFor, sourceFor, TEMPLATE } from '../scripts/b
 // 公開した瞬間に初めて壊れる。ここで先に見つける。
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const policy = parseRules(render(root, TEMPLATE)).find(rule => rule.pattern === '/*').set;
-const pages = ['index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'mozaiker', 'sonomama-code', 'privacy-mozaiker', 'privacy-sonomama-code'];
+const pages = ['lp', 'index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'mozaiker', 'sonomama-code', 'privacy-mozaiker', 'privacy-sonomama-code'];
 const TURNSTILE = 'https://challenges.cloudflare.com';
 
 test.beforeEach(async ({ page, baseURL }) => {

@@ -167,9 +167,9 @@ test('数字: 最後は元の文字列そのもの（t ≥ 1）、0 未満は 0'
 
 const pages = readdirSync(root).filter(name => name.endsWith('.html')).sort();
 
-test('styles.css を使う11ページは、motion.css を styles.css の直後に、motion.js を app.js の直後（defer なし）に読む', () => {
+test('styles.css を使う12ページは、motion.css を styles.css の直後に、motion.js を app.js の直後（defer なし）に読む', () => {
   const users = pages.filter(page => /href="styles\.css\?v=\d+"/.test(read(page)));
-  assert.equal(users.length, 11);
+  assert.equal(users.length, 12);
   for (const page of users) {
     const html = read(page);
     assert.match(html, /<link rel="stylesheet" href="styles\.css\?v=\d+" \/>\n<link rel="stylesheet" href="motion\.css\?v=\d+" \/>\n/, `${page}: motion.css が styles.css の直後に無い`);
@@ -247,7 +247,8 @@ test('styles.css: .js を前提にした出現の規則は残っていない（m
 
 test('T5: サブページはAUTOを使い、読み物は専用のフェード指定（製品は対象外）', () => {
   for (const page of pages.filter(p => p !== 'index.html' && /href="styles\.css/.test(read(p)))) {
-    assert.match(read(page), /^<body data-mo-auto(?:="reading")?>/m, page);
+    // 固定の相談ボタンを持つページ（lp.html）は、body に class="has-floating-cta" が付く。
+    assert.match(read(page), /^<body(?: class="[^"]*")? data-mo-auto(?:="reading")?>/m, page);
     if (/^(legal|privacy)/.test(page)) assert.match(read(page), /<body data-mo-auto="reading">/, page);
   }
 });

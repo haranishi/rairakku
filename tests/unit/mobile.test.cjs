@@ -11,7 +11,7 @@ const links = text => [...text.replace(/<noscript>[\s\S]*?<\/noscript>/g, '').ma
 
 test('Google Fonts の定義CSSは、全ページで描画を止めない形（preload + fonts.js + noscript）で読み込む', () => {
   // 定義CSSは約700KB（圧縮後180KB）あり、描画を止める書き方だと、遅い回線で最初の描画が4.4秒遅れた。
-  assert.equal(pages.length, 13);
+  assert.equal(pages.length, 14);
   for (const page of pages) {
     const text = html(page);
     const gf = links(text).filter(tag => /fonts\.googleapis\.com\/css2/.test(tag));

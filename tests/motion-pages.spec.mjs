@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { measureScroll } from './motion-shared.mjs';
 
-const files = ['index', 'about', 'services', 'works', 'news', 'blog', 'legal', 'privacy', 'privacy-mozaiker', 'privacy-sonomama-code', '404', 'mozaiker', 'sonomama-code'];
+const files = ['lp', 'index', 'about', 'services', 'works', 'news', 'blog', 'legal', 'privacy', 'privacy-mozaiker', 'privacy-sonomama-code', '404', 'mozaiker', 'sonomama-code'];
 const products = ['mozaiker', 'sonomama-code'];
 test.beforeEach(async ({ page }) => { await page.route(/^https:\/\//, route => route.abort()); });
 async function open(page, query = '', file = 'index.html') {
