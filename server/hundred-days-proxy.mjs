@@ -1,6 +1,8 @@
 // 100日チャレンジ（hundred-days）を、rairakku.com/100days/ の下に出すための中継。
 // 仕様 → requirements/REQ-100days-mount-2026-10_設計.md §2。関数のファイルは薄い入口で、ここが本体。
 
+import { apiBrowserAllowed, createClientProof } from './hundred-days-client.mjs';
+
 const PREFIX = '/100days';
 const DEFAULT_ORIGIN = 'https://hundred-days.pages.dev';
 const API_PATH = /^\/api\/day-\d{3}\//;
@@ -47,7 +49,7 @@ export function rewriteLocation(location, upstreamOrigin, publicOrigin, prefix) 
   return `${publicOrigin}${prefix}${url.pathname}${url.search}${url.hash}`;
 }
 
-async function relay(context, { upstreamPath, prefix, extraHeaders, timeoutMs }) {
+async function relay(context, { upstreamPath, prefix, extraHeaders, timeoutMs, signApiClient = false }) {
   const { request, env } = context;
   if (request.method !== 'GET' && request.method !== 'HEAD') return text(405, 'GET と HEAD だけ使えます。', { allow: 'GET, HEAD' });
   const origin = resolveOrigin(env);
@@ -62,6 +64,14 @@ async function relay(context, { upstreamPath, prefix, extraHeaders, timeoutMs })
     if (value !== null) headers.set(name, value);
   }
   headers.set('x-via-rairakku', '1');
+  if (signApiClient) {
+    try {
+      const proof = await createClientProof(request, env, upstream);
+      for (const [name, value] of Object.entries(proof || {})) headers.set(name, value);
+    } catch {
+      return text(503, 'APIの中継を準備できません。時間をおいて、もう一度お試しください。', { 'retry-after': '10' });
+    }
+  }
 
   // 待つのは「返事（ヘッダー）が来るまで」だけ。動画のような長い本文の途中で切らない（返事が来たら時計を止める）。
   const controller = new AbortController();
@@ -101,6 +111,8 @@ export async function handlePages(context) {
 export async function handleDayApi(context) {
   const url = new URL(context.request.url);
   if (!API_PATH.test(url.pathname)) return context.next();
+  if (context.request.url.length > 8192) return text(414, 'URLが長すぎます。');
+  if (!apiBrowserAllowed(context.request)) return text(403, 'このサイトからAPIを利用してください。');
   if (!isSafeRest(url.pathname)) return text(400, '不正なパスです。');
-  return relay(context, { upstreamPath: url.pathname, prefix: '', extraHeaders: { 'x-robots-tag': 'noindex' }, timeoutMs: API_TIMEOUT_MS });
+  return relay(context, { upstreamPath: url.pathname, prefix: '', extraHeaders: { 'x-robots-tag': 'noindex' }, timeoutMs: API_TIMEOUT_MS, signApiClient: true });
 }
