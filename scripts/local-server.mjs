@@ -22,6 +22,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{1
 const rates = new Map();
 const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error']);
 const steps = new Set([...Object.keys(data.questions), 'theme', 'summary', 'contact']);
+['lp.html', 'lp.css'].forEach(f => files.add(f));
 const pages = new Set([...files].filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)));
 const placements = new Set(['header', 'footer', 'floating', 'body', 'email', 'phone', 'instagram']);
 

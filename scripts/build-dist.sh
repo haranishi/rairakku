@@ -12,5 +12,6 @@ cp ./*.html app.js motion.js hero-gl.js fonts.js styles.css motion.css contact-d
 # _headers は雛形のコピーではなく、CSP にインラインスクリプトのハッシュを差し込んで作る。
 node scripts/build-headers.mjs dist
 cp cloudflare/_routes.json dist/_routes.json
+cp lp.css dist/
 find dist -name '.DS_Store' -delete
 echo "dist/ に $(find dist -type f | wc -l | tr -d ' ') ファイル"

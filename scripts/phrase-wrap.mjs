@@ -3,8 +3,8 @@ import { parse, parseFragment } from 'parse5';
 import { loadDefaultJapaneseParser } from 'budoux';
 import rules from './phrase-rules.cjs';
 
-const DEFAULT_FILES = ['index.html'];
-const BLOCKS = new Set(['p', 'li', 'dd', 'dt', 'h1', 'h2', 'h3', 'h4', 'small', 'figcaption']);
+const DEFAULT_FILES = ['index.html', 'lp.html'];
+const BLOCKS = new Set(['p', 'li', 'dd', 'dt', 'h1', 'h2', 'h3', 'h4', 'small', 'figcaption', 'summary']);
 const SKIP = new Set(['svg', 'script', 'style', 'noscript', 'template', 'textarea', 'code', 'pre', 'button']);
 const japanese = /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u;
 const parser = loadDefaultJapaneseParser();

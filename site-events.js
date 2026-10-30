@@ -5,7 +5,7 @@
   var names = ['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error'];
   var steps = ['intent', 'industry', 'role', 'current', 'pain', 'deliverable', 'goal', 'theme', 'timing', 'budget', 'summary', 'contact'];
   var places = ['header', 'footer', 'floating', 'body', 'email', 'phone', 'instagram'];
-  var pages = ['index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'privacy-mozaiker', 'privacy-sonomama-code'];
+  var pages = ['lp', 'index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'privacy-mozaiker', 'privacy-sonomama-code'];
   var page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
   if (!pages.includes(page)) page = '404';
   var enabled = local && navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true;
