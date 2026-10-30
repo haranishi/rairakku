@@ -14,7 +14,8 @@
     "preview": "npm run build && wrangler pages dev --port 8788",
     "deploy": "npm run build && wrangler pages deploy --branch main --commit-dirty=true",
     "phrase": "node scripts/phrase-wrap.mjs",
-    "phrase:check": "node scripts/phrase-wrap.mjs --check"
+    "phrase:check": "node scripts/phrase-wrap.mjs --check",
+    "precheck:identity": "node scripts/check-commit-identity.mjs --check-config"
   },
   "repository": {
     "type": "git",

@@ -14,7 +14,7 @@ Icon
 *.log
 
 # Node (将来のため)
-node_modules/
+node_modules
 dist/
 .next/
 .cache/
