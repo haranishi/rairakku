@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://rairakku.com/sitemap.xml
+Sitemap: https://rairakku.com/100days/sitemap.xml
