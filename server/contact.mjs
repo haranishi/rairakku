@@ -1,6 +1,7 @@
 import data from '../contact-data.js';
 import { createClient } from '@libsql/client/web';
 import { mailConfiguration, notifySubmission } from './notify.mjs';
+import { planMailFor } from './mail-guard.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const POLICY = '2026-09-17-cloud';
@@ -136,7 +137,9 @@ export async function handleContact({ request, env, waitUntil }, dependencies = 
     // 相談者へ自動返信が届くのを避けるため、新規のときだけ送る。
     const mail = status === 201 ? mailConfiguration(env) : null;
     if (mail) {
-      const sending = notifySubmission(mail, submission, dependencies.fetch || fetch);
+      // 迷惑な大量送信のときは、メールだけを抑える。受付（保存）は止めない。
+      const plan = await planMailFor(client, submission);
+      const sending = notifySubmission(mail, submission, dependencies.fetch || fetch, plan);
       // 送信の完了を待たずに受付番号を返す。メールの成否は受付を左右しない。
       if (waitUntil) waitUntil(sending); else await sending;
     }
