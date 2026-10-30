@@ -7,12 +7,15 @@
   "compatibility_date": "2026-09-15",
   "compatibility_flags": ["nodejs_compat"],
   // 既定は受付停止。本番だけ、秘密情報の登録を確認したうえで有効にする。
-  "vars": { "CONTACT_ENABLED": "false" },
+  // HUNDRED_DAYS_ORIGIN: /100days/* と /api/day-NNN/* の中継先（server/hundred-days-proxy.mjs）。末尾スラッシュ・パスは付けない。
+  // Pages では env ごとに vars を書く必要がある（継承されない）ので、3か所とも書く。
+  "vars": { "CONTACT_ENABLED": "false", "HUNDRED_DAYS_ORIGIN": "https://hundred-days.pages.dev" },
   "env": {
     // Preview は本番DB・本番Turnstileを使わないため停止したまま。
-    "preview": { "vars": { "CONTACT_ENABLED": "false" } },
+    "preview": { "vars": { "CONTACT_ENABLED": "false", "HUNDRED_DAYS_ORIGIN": "https://hundred-days.pages.dev" } },
     "production": {
       "vars": {
+        "HUNDRED_DAYS_ORIGIN": "https://hundred-days.pages.dev",
         "CONTACT_ENABLED": "true",
         // 末尾スラッシュ・パス・ワイルドカードは付けない。localhost は入れない。
         // 正式URLは rairakku.com。pages.dev は切り戻し用（安定したら外す）。
