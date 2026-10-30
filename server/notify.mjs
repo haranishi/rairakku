@@ -7,6 +7,8 @@
 //
 // 送るのは新規保存のときだけ。同じ受付IDの再送で二重に届かないようにする。
 
+import { SEND_ALL } from './mail-guard.mjs';
+
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 
@@ -95,14 +97,20 @@ async function send(config, message, fetcher) {
 }
 
 // 通知と自動返信は独立して送る。片方が落ちても、もう片方は届かせる。
+// plan（mail-guard.mjs）で止めた分は送らない。止めたことだけをログに残す。
 // 例外は外へ投げない（受付は成立済みのため）。返り値は検証用。
-export async function notifySubmission(config, submission, fetcher = fetch) {
-  const results = await Promise.allSettled([
-    send(config, notification(config, submission), fetcher),
-    send(config, autoReply(config, submission), fetcher),
-  ]);
-  const failed = ['notify', 'auto_reply'].filter((_, index) => results[index].status === 'rejected');
+export async function notifySubmission(config, submission, fetcher = fetch, plan = SEND_ALL) {
+  const parts = [
+    ['notify', plan.notify, () => notification(config, submission)],
+    ['auto_reply', plan.autoReply, () => autoReply(config, submission)],
+  ];
+  const active = parts.filter(([, enabled]) => enabled);
+  const skipped = parts.filter(([, enabled]) => !enabled).map(([name]) => name);
+  // 宛先・本文は出さない。何を、なぜ止めたかだけ残す。
+  if (skipped.length) console.warn(JSON.stringify({ event: 'mail_limited', skipped, reasons: plan.reasons }));
+  const results = await Promise.allSettled(active.map(([, , build]) => send(config, build(), fetcher)));
+  const failed = active.filter((_, index) => results[index].status === 'rejected').map(([name]) => name);
   // 宛先・本文・SDKの例外詳細は出さない。どちらが落ちたかだけ残す。
   if (failed.length) console.error(JSON.stringify({ event: 'notify_failed', parts: failed }));
-  return { sent: ['notify', 'auto_reply'].filter(part => !failed.includes(part)), failed };
+  return { sent: active.map(([name]) => name).filter(name => !failed.includes(name)), failed, skipped };
 }
