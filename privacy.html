@@ -25,6 +25,7 @@ html.loading,body.loading{overflow:hidden}
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#16181a" />
+  <script defer src="analytics.js?v=1"></script>
   <script defer src="site-events.js?v=1"></script>
 </head>
 <body data-mo-auto="reading">
@@ -88,7 +89,9 @@ html.loading,body.loading{overflow:hidden}
         <ul class="check"><li>Cloudflare, Inc.（受付処理と不正送信の防止）</li><li>Turso（Chiselstrike, Inc.）（送信内容の保存。保存先は東京リージョン）</li><li>Brevo（Sendinblue SAS）（受付通知と確認メールの送信）</li></ul>
         <h2>5. サイト内の保存・計測</h2>
         <p>ローディング画面の繰り返し表示を避けるため、ブラウザのローカルストレージとセッションストレージに表示済みの情報を保存します。氏名やメールアドレスは含めません。</p>
-        <p>この確認版では、Googleアナリティクスなどの外部アクセス解析サービスへの送信は行いません。ローカル環境でのみ、ページ種別、連絡ボタンのクリック、相談フォームの開始・進行・完了・エラーを記録します。入力内容、URLのクエリ、参照元URL、個人識別用のIDは計測に含めません。Do Not TrackまたはGlobal Privacy Controlが有効な場合、この計測は行いません。</p>
+        <p>当サイト（rairakku.com）では、閲覧状況を把握してサイトを改善するため、Google LLC が提供する「Google アナリティクス 4」を使います。Cookie（_ga・_ga_ で始まる名前）などを通じて、次の情報が Google へ送信されます。閲覧したページのURL（広告や投稿の流入元を示す utm_ で始まるパラメータだけを含み、ほかのクエリは除きます）、閲覧の日時、参照元のURL、ブラウザ・端末の種類、おおまかな地域、連絡先リンクのクリックと相談フォームの開始・進行・完了・エラー（押された・進んだことだけで、入力内容は含みません）。IPアドレスそのものは Google アナリティクスに記録されず、おおまかな地域の判定にだけ使われます。</p>
+        <p>お名前・メールアドレス・ご相談内容などの入力内容は送りません。広告のための機能（Google シグナル・広告のパーソナライズ）は使いません。データは14か月で自動的に削除されます。Do Not Track または Global Privacy Control が有効なブラウザでは、Google アナリティクスを読み込まず、何も送信しません。Cookie は、ブラウザの設定で拒否できます。Google による情報の取り扱いは、<a class="textlink" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシー ポリシー</a>と<a class="textlink" href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google アナリティクス オプトアウト アドオン</a>をご覧ください。</p>
+        <p>製品紹介ページ（モザイカー・そのままコード）とそのプライバシーポリシーのページでは、Google アナリティクスを使いません。開発用のローカル環境では Google へは送信せず、ページ種別・連絡ボタンのクリック・相談フォームの開始・進行・完了・エラーを、その環境の中だけに記録します。</p>
         <p>相談フォームのローカル確認では、データをこのPC内だけに保存します。オンライン受付では、送信内容をCloudflareの受付処理を通じてTursoのデータベースへ保存します。送信前の入力内容はブラウザの保存領域には記録せず、画面を閉じると失われます。</p>
         <p>オンライン受付では、不正な送信を防ぐためCloudflare Turnstileを利用します。安全確認の際にはCloudflareがブラウザ・端末等の情報を処理します。フォームへの入力内容はTurnstileには送信しません。</p>
         <p>オンライン受付が成立すると、当方への通知メールと、ご入力のメールアドレス宛ての確認メールを送信します。この2通にはお名前、メールアドレス、ご相談内容が含まれ、送信にはBrevoを利用します。メールの送信は受付1件につき1回で、再送しても重ねて届くことはありません。オンライン予約・Googleサービスとの連携は行いません。連絡先リンクから外部サービスを利用される場合は、各サービスのポリシーをご確認ください。</p>
@@ -105,7 +108,7 @@ html.loading,body.loading{overflow:hidden}
 
         <h2>9. お問い合わせ窓口</h2>
         <p>本ポリシーに関するお問い合わせは <a class="textlink" href="mailto:lilac.webstudio00@gmail.com">lilac.webstudio00@gmail.com</a> までご連絡ください。</p>
-        <p style="color:var(--ink-3);font-size:.85rem;margin-top:2rem">確認版の更新日：2026年10月29日 ／ Lilac（ライラック・個人事業）</p>
+        <p style="color:var(--ink-3);font-size:.85rem;margin-top:2rem">確認版の更新日：2026年10月30日 ／ Lilac（ライラック・個人事業）</p>
       </div>
     </div>
   </section>
