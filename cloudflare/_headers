@@ -65,6 +65,13 @@
   ! Cache-Control
   Cache-Control: public, max-age=604800
 
+# 個人サイト（/lab/）。_astro/ の中は、ビルドが中身のハッシュを名前に入れるので同名で更新されない＝1年。
+# /*.woff2 や /*.webp の immutable も当たるため、外してから設定する（値が「,」で連結されるのを避ける）。
+# それ以外（/lab/images/ など）は /*.webp などの1年immutableが当たる。差し替えるときはファイル名を変えること。
+/lab/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 /styles.css
   Cache-Control: public, max-age=86400, must-revalidate
 /app.js

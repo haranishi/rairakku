@@ -57,6 +57,30 @@ async function existingReceipt(target, receipt) {
   } catch (e) { if (e.code === 'ENOENT') return null; throw e; }
 }
 
+// /lab/ の下は、リポジトリの lab/ に置いたファイルだけを配る。manifest・隠しファイル・上の階層への参照は404。
+async function resolveMounted(pathname) {
+  if (pathname === '/lab') return { redirect: '/lab/' };
+  const parts = pathname.slice(1).split('/');
+  if (parts.some(part => part === '..' || (part.startsWith('.') && part !== '')) || ['MOUNT-MANIFEST.json', '_headers'].includes(parts.at(-1))) return null;
+  let relative = parts.join('/');
+  if (pathname.endsWith('/')) relative += 'index.html';
+  else if (!path.extname(relative)) {
+    // ディレクトリなら末尾にスラッシュを付けて308（Cloudflare Pages と同じ）。
+    try { if ((await stat(path.resolve(root, relative))).isDirectory()) return { redirect: `${pathname}/` }; } catch { /* 無ければ404 */ }
+    return null;
+  }
+  return types[path.extname(relative)] ? { relative } : null;
+}
+
+async function replyMountedNotFound(req, res) {
+  let page;
+  try { page = await readFile(path.resolve(root, 'lab/404.html')); } catch { return reply(res, 404, { error: 'not_found' }); }
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Content-Length', page.length);
+  res.writeHead(404);
+  return req.method === 'HEAD' ? res.end() : res.end(page);
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -104,8 +128,16 @@ const server = http.createServer(async (req, res) => {
     }
     if (!['GET', 'HEAD'].includes(req.method)) return reply(res, 405, { error: 'method_not_allowed' });
     let relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!path.extname(relative)) relative += '.html';
-    if (!files.has(relative) && !(relative.startsWith('assets/') && relative.split('/').every(p => p && !p.startsWith('.')) && types[path.extname(relative)])) return reply(res, 404, { error: 'not_found' });
+    const mounted = pathname === '/lab' || pathname.startsWith('/lab/');
+    if (mounted) {
+      // 個人サイト（/lab/）。ビルド済みの静的ファイルを、Cloudflare Pages と同じ挙動（/lab → 308 /lab/）で配る。
+      const hit = await resolveMounted(pathname);
+      if (hit?.redirect) { res.writeHead(308, { Location: hit.redirect }); return res.end(); }
+      // 見つからないとき（manifest・隠しファイルなど配らないものを含む）は、Cloudflare Pages と同じく、いちばん近い 404.html（lab/404.html）を 404 で返す。
+      if (!hit || !(await stat(path.resolve(root, hit.relative)).then(info => info.isFile(), () => false))) return replyMountedNotFound(req, res);
+      relative = hit.relative;
+    } else if (!path.extname(relative)) relative += '.html';
+    if (!mounted && !files.has(relative) && !(relative.startsWith('assets/') && relative.split('/').every(p => p && !p.startsWith('.')) && types[path.extname(relative)])) return reply(res, 404, { error: 'not_found' });
     const target = path.resolve(root, relative);
     if (!target.startsWith(root + path.sep)) return reply(res, 404, { error: 'not_found' });
     let info;

@@ -11,7 +11,7 @@
 // 「この中身だけ許可」にする。ビルドのたびに計算するので、HTMLを直してもハッシュを手で
 // 更新する必要がなく、更新漏れでページが壊れることもない。
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -93,8 +93,18 @@ export function parseRules(text) {
   return rules;
 }
 
-export function render(htmlDir, templatePath) {
-  const htmls = readdirSync(htmlDir).filter(name => name.endsWith('.html')).sort().map(name => readFileSync(path.join(htmlDir, name), 'utf8'));
+// トップ階層のHTMLに加えて、サブフォルダ（既定は個人サイトの lab/）の下のHTMLも、インラインスクリプトの拾い先にする。
+// 全フォルダを再帰しないのは、テストが htmlDir にリポジトリ直下を渡すため（node_modules まで読んでしまう）。
+export const NESTED = ['lab'];
+function htmlFilesUnder(dir) {
+  return readdirSync(dir, { withFileTypes: true })
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .flatMap(entry => entry.isDirectory() ? htmlFilesUnder(path.join(dir, entry.name)) : entry.name.endsWith('.html') ? [path.join(dir, entry.name)] : []);
+}
+export function render(htmlDir, templatePath, nested = NESTED) {
+  const top = readdirSync(htmlDir).filter(name => name.endsWith('.html')).sort().map(name => path.join(htmlDir, name));
+  const below = nested.flatMap(name => existsSync(path.join(htmlDir, name)) ? htmlFilesUnder(path.join(htmlDir, name)) : []);
+  const htmls = [...top, ...below].map(file => readFileSync(file, 'utf8'));
   return renderHeaders(readFileSync(templatePath, 'utf8'), hashesFor(htmls));
 }
 
