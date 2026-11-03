@@ -102,7 +102,7 @@ test('analytics.js を、公開物・ローカルサーバーの一覧に入れ�
   assert.match(csp, /script-src [^;]*https:\/\/www\.googletagmanager\.com/);
   assert.doesNotMatch(csp, /'unsafe-inline'[^;]*;\s*style/, 'script-src に unsafe-inline を入れない');
   const policy = read('privacy.html');
-  for (const phrase of ['Google アナリティクス 4', 'Do Not Track', 'Global Privacy Control', '14か月', 'Google シグナル', 'オプトアウト', 'モザイカー・そのままコード']) assert.ok(policy.includes(phrase), `privacy.html §5 に「${phrase}」`);
+  for (const phrase of ['Google アナリティクス 4', 'Do Not Track', 'Global Privacy Control', '14か月', 'Google シグナル', 'オプトアウト', 'モザイカー・そのままコード', '個人サイト（rairakku.com/lab/）も、当サイトの一部として、上に書いた Google アナリティクスを同じ条件で使います']) assert.ok(policy.includes(phrase), `privacy.html §5 に「${phrase}」`);
   assert.doesNotMatch(policy, /外部アクセス解析サービスへの送信は行いません/, '古い約束が残っていない');
   assert.ok(read('analytics.js').includes('G-8HNY6JM9BG'));
 });
