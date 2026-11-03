@@ -1,0 +1,136 @@
+{
+  "source": "ikki-nishihara-portfolio",
+  "version": "1.0.0",
+  "files": [
+    {
+      "path": "404.html",
+      "bytes": 5907,
+      "sha256": "a4607f6bbf9a86e02d525d2dbb507a052c8dd58ad713aa261b9fcdac4e4991f1"
+    },
+    {
+      "path": "_astro/BaseLayout.DukuozKr.css",
+      "bytes": 48658,
+      "sha256": "819fe79e9c7a24894e28a3d9da3a155a044df8ad181e11bc2a53cb7e8a9f2c26"
+    },
+    {
+      "path": "_astro/BaseLayout.astro_astro_type_script_index_0_lang.KfCDfBOm.js",
+      "bytes": 430,
+      "sha256": "ebd95a06b5397e5377c421af8994dbe2def6225875daca315f53ed358daa4c25"
+    },
+    {
+      "path": "_astro/Header.astro_astro_type_script_index_0_lang.9yArxB8F.js",
+      "bytes": 626,
+      "sha256": "3a97c6b442f8c74ef73f782b08f2b1feafbadbf990efda83b3b9a15ad22dd216"
+    },
+    {
+      "path": "_astro/ShareTools.astro_astro_type_script_index_0_lang.7abGnzJK.js",
+      "bytes": 777,
+      "sha256": "ab75bffa7d55b585c12b391de5f0fa12f5451e3d7dd19d79384ec92e5227307c"
+    },
+    {
+      "path": "_astro/about.D6x4qqr_.css",
+      "bytes": 5541,
+      "sha256": "8320ac90c82cdda597536e84a51c2d2f0b5456d233d27d0bbb3a8f15c513a986"
+    },
+    {
+      "path": "_astro/about.astro_astro_type_script_index_0_lang.j-_IHBBM.js",
+      "bytes": 1199,
+      "sha256": "ce894336efc23c2ca60e862cca3a9ed3f6da4e967ab878f91b65dae63704594b"
+    },
+    {
+      "path": "_astro/index.astro_astro_type_script_index_0_lang.C4K8LXfk.js",
+      "bytes": 8513,
+      "sha256": "45c3227e7a8cda98bfadbfc05f2ecee268d8fcc4f5f47476517b934e6a312d26"
+    },
+    {
+      "path": "_astro/index.astro_astro_type_script_index_0_lang.CxuiylTM.js",
+      "bytes": 499,
+      "sha256": "f159a18173bb7a9d1ccfe80724f328856b25e0c353628deb624743b6c763572a"
+    },
+    {
+      "path": "_astro/manrope-cyrillic-ext-wght-normal.C8S-KRRz.woff2",
+      "bytes": 2552,
+      "sha256": "de37de877dc17e4577341fa68bb5cb526b53d54cb29721e674208546a3c7849d"
+    },
+    {
+      "path": "_astro/manrope-cyrillic-wght-normal.Dvxsihut.woff2",
+      "bytes": 14500,
+      "sha256": "c268b459a9329e59fecf39a17618efd44c71735532048d60b12aab76a8c14914"
+    },
+    {
+      "path": "_astro/manrope-greek-wght-normal.DL7QRZyv.woff2",
+      "bytes": 9444,
+      "sha256": "2fb2e8cbfd52ae46179a8b6024eb162f1f9c6de3d22d6e3a30d8f395de7220be"
+    },
+    {
+      "path": "_astro/manrope-latin-ext-wght-normal.Ch3YOpNY.woff2",
+      "bytes": 15120,
+      "sha256": "3911b66d9f2e005a4b989223405d0e5032619c668597ba467cc76a23c8fffcfb"
+    },
+    {
+      "path": "_astro/manrope-latin-wght-normal.DHIcAJRg.woff2",
+      "bytes": 24836,
+      "sha256": "a30ddcd349703aff7464c34bef3fffdff405ee50c113440d7c8693c02d210972"
+    },
+    {
+      "path": "_astro/manrope-vietnamese-wght-normal.usUDDRr7.woff2",
+      "bytes": 8520,
+      "sha256": "6bbb044ab420e07edb0a3042d2eb314b85e83a0182e945a15ab3b9092668dfd5"
+    },
+    {
+      "path": "about/index.html",
+      "bytes": 22940,
+      "sha256": "5fa506bbb5bf7cf8caee4e29f499a31543e503bd4c19b24628d9b9bb2127d8f1"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 258,
+      "sha256": "4e7057d6dd5e35eeef2bbab9424ab651c665b382d42718b119ac9769e13c801b"
+    },
+    {
+      "path": "fonts/Manrope-LICENSE.txt",
+      "bytes": 4383,
+      "sha256": "d826ab6583b12c26807d8716a545bdbbb672df04f48608a364ba9efdbe501c30"
+    },
+    {
+      "path": "images/hundred-days.webp",
+      "bytes": 31308,
+      "sha256": "18ad65194aad925d59e3d1d3e7784d891770b832c57505b7829a2b3232c7311e"
+    },
+    {
+      "path": "images/zaridasu.webp",
+      "bytes": 57666,
+      "sha256": "ce732dcd9b05edcba0c6fee123db345874cf1e0b5635db4a8fb1429cde37c6f0"
+    },
+    {
+      "path": "index.html",
+      "bytes": 29675,
+      "sha256": "46ed43e76da3b81df7e85ba762833ba1d388a90d704c9e0820e419b84fc68dfb"
+    },
+    {
+      "path": "links/index.html",
+      "bytes": 6267,
+      "sha256": "cc738f7146715dfc838a7d6a30e3f4d550dc4afa704b5fa40a3c3265aa6cfe36"
+    },
+    {
+      "path": "og-v3.png",
+      "bytes": 89066,
+      "sha256": "aff0bbb57f5c157988ffcbe4beb869220913b321af3457ebbf8f4c01370827e4"
+    },
+    {
+      "path": "projects/index.html",
+      "bytes": 10303,
+      "sha256": "0b804a4172ea72449de2b32e8c6a75c6ab086ff7cb9a9ce69bc560bd6b99464f"
+    },
+    {
+      "path": "projects/zaridasu/index.html",
+      "bytes": 13907,
+      "sha256": "c5f9c2b3dc1f7ffe25c8fc49998cd00cc495bf652c0a9a1605d3531e297e3d8e"
+    },
+    {
+      "path": "sitemap.xml",
+      "bytes": 381,
+      "sha256": "dd5aec3cca0dab3d8e87ce06acf5488f3a3bb643ef86df77b908197cfbfffe59"
+    }
+  ]
+}

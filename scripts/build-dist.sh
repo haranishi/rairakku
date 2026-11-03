@@ -9,6 +9,14 @@ rm -rf dist
 mkdir -p dist
 cp -R assets dist/assets
 cp ./*.html app.js motion.js hero-gl.js fonts.js styles.css motion.css contact-data.js contact.js contact-quick.js contact.css site-events.js analytics.js favicon.svg robots.txt sitemap.xml site.webmanifest dist/
+# 個人サイト（/lab/）は、別のプロジェクトでビルドした静的ファイルをそのまま置く（requirements/REQ-ikki-mount-2026-11*.md）。
+# 中身が MOUNT-MANIFEST.json と食い違っていたら止める。manifest 自体は公開しない。
+# _headers の CSP に /lab/ のインラインスクリプトのハッシュを入れるため、_headers を作る前に置く。
+if [ -d lab ]; then
+  node scripts/check-ikki-manifest.mjs lab
+  cp -R lab dist/lab
+  rm -f dist/lab/MOUNT-MANIFEST.json
+fi
 # _headers は雛形のコピーではなく、CSP にインラインスクリプトのハッシュを差し込んで作る。
 node scripts/build-headers.mjs dist
 cp cloudflare/_routes.json dist/_routes.json
