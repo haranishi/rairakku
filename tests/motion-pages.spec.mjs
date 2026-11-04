@@ -2,8 +2,9 @@
 import { test, expect } from '@playwright/test';
 import { measureScroll } from './motion-shared.mjs';
 
-const files = ['lp', 'index', 'about', 'services', 'works', 'news', 'blog', 'legal', 'privacy', 'privacy-mozaiker', 'privacy-sonomama-code', '404', 'mozaiker', 'sonomama-code'];
-const products = ['mozaiker', 'sonomama-code'];
+const files = ['start', 'lp', 'index', 'about', 'services', 'works', 'news', 'blog', 'legal', 'privacy', 'privacy-mozaiker', 'privacy-sonomama-code', '404', 'mozaiker', 'sonomama-code'];
+// /start deliberately has no motion engine or loader (advertising landing page).
+const products = ['start', 'mozaiker', 'sonomama-code'];
 test.beforeEach(async ({ page }) => { await page.route(/^https:\/\//, route => route.abort()); });
 async function open(page, query = '', file = 'index.html') {
   const errors = [];

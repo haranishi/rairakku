@@ -21,5 +21,6 @@ fi
 node scripts/build-headers.mjs dist
 cp cloudflare/_routes.json dist/_routes.json
 cp lp.css dist/
+cp start.css start.js dist/
 find dist -name '.DS_Store' -delete
 echo "dist/ に $(find dist -type f | wc -l | tr -d ' ') ファイル"

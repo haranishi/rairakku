@@ -112,7 +112,7 @@ test('U7: ビルド・ローカル配信・計測・サイトマップへの登�
   assert.match(server, /\['lp\.html', 'lp\.css'\]\.forEach\(f => files\.add\(f\)\);\nconst pages/);
   assert.match(read('sitemap.xml'), /<loc>https:\/\/rairakku\.com\/lp<\/loc>/);
   assert.match(read('site-events.js'), /var pages = \[[^\]]*'lp'/);
-  assert.match(read('scripts/phrase-wrap.mjs'), /DEFAULT_FILES = \['index.html', 'lp.html'\]/);
+  assert.match(read('scripts/phrase-wrap.mjs'), /DEFAULT_FILES = \['index.html', 'lp.html', 'start.html'\]/);
   assert.ok(statSync(path.join(root, 'lp.css')).size <= 24 * 1024);
 });
 // なぜ失敗したか: 最初の実装は、セクションのIDを #process・#works にしていた。ホームの styles.css・motion.css には、この2つのIDに掛かる規則

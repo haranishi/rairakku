@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '../..');
 const read = f => readFileSync(path.join(root, f), 'utf8');
-const MAIN_PAGES = ['index', 'lp', 'services', 'works', 'about', 'news', 'blog', 'legal', 'privacy', '404'];
+const MAIN_PAGES = ['start', 'index', 'lp', 'services', 'works', 'about', 'news', 'blog', 'legal', 'privacy', '404'];
 const EXCLUDED = ['privacy-mozaiker', 'privacy-sonomama-code', 'mozaiker', 'sonomama-code'];
 
 // ブラウザの代わりに、最小の window・location・navigator・document を渡して、スクリプトを実行する。
@@ -88,7 +88,7 @@ test('site-events.js: GA4が無い環境でも壊れず、ローカルの記録�
 test('analytics.js は、主なページだけが、site-events.js より前に読む（製品ページ・そのプライバシーページは読まない）', () => {
   for (const page of MAIN_PAGES) {
     const html = read(`${page}.html`);
-    const a = html.indexOf('<script defer src="analytics.js?v=1"></script>'), b = html.indexOf('<script defer src="site-events.js?v=1"></script>');
+    const a = html.indexOf('<script defer src="analytics.js?v=1"></script>'), b = html.indexOf('<script defer src="site-events.js?v=2"></script>');
     assert.ok(a > 0 && b > a, `${page}: analytics.js を site-events.js の前に読む`);
     assert.equal(html.split('analytics.js').length - 1, 1, `${page}: 1回だけ`);
   }
