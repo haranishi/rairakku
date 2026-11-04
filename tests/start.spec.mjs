@@ -109,7 +109,7 @@ test('受付停止時は代替連絡先と再確認を表示する', async ({ pa
   await page.goto('/start');
   await expect(page.locator('#quick-offline')).toBeVisible();
   await expect(page.locator('#quick-submit')).toBeDisabled();
-  for (const href of ['mailto:lilac.webstudio00@gmail.com', 'tel:000-0000-0000', 'https://instagram.com/haranishi.lk']) await expect(page.locator(`.start-contact-links a[href="${href}"]`)).toBeVisible();
+  for (const href of ['mailto:lilac.webstudio00@gmail.com', 'tel:08084777876', 'https://instagram.com/haranishi.lk']) await expect(page.locator(`.start-contact-links a[href="${href}"]`)).toBeVisible();
 });
 
 for (const width of [320, 360, 390, 768, 1440]) {

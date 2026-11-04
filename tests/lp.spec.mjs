@@ -61,7 +61,7 @@ test('E3: 相談メモを開始できる・停止中も連絡先がある', asyn
   const channels = page.locator('.lp-channels a'); await expect(channels).toHaveCount(3);
   for (const a of await channels.all()) await expect(a).toBeVisible();
   await expect(channels.nth(0)).toHaveAttribute('href', /^mailto:.*\?subject=/);
-  await expect(channels.nth(1)).toHaveAttribute('href', 'tel:000-0000-0000');
+  await expect(channels.nth(1)).toHaveAttribute('href', 'tel:08084777876');
   await expect(channels.nth(2)).toHaveAttribute('href', 'https://instagram.com/haranishi.lk');
   await expect(page.locator('#wizard-start')).toBeEnabled();
   await page.locator('#wizard-start').click();
