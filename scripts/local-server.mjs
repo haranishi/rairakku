@@ -20,8 +20,9 @@ const files = new Set(['index.html', 'works.html', 'services.html', 'about.html'
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const rates = new Map();
-const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error']);
+const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error', 'need_select']);
 const steps = new Set([...Object.keys(data.questions), 'theme', 'summary', 'contact']);
+['start.html', 'start.css', 'start.js'].forEach(f => files.add(f));
 ['lp.html', 'lp.css'].forEach(f => files.add(f));
 const pages = new Set([...files].filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)));
 const placements = new Set(['header', 'footer', 'floating', 'body', 'email', 'phone', 'instagram']);
@@ -96,7 +97,10 @@ const server = http.createServer(async (req, res) => {
       if (!['/api/contact', '/api/events'].includes(pathname)) return reply(res, 404, { error: 'not_found' });
       const body = await json(req);
       if (pathname === '/api/events') {
-        if (!body || !events.has(body.event) || !pages.has(body.page) || (body.step !== undefined && !steps.has(body.step)) || (body.placement !== undefined && !placements.has(body.placement)) || Object.keys(body).some(k => !['event', 'page', 'step', 'placement'].includes(k))) return reply(res, 422, { error: 'invalid_event' });
+        const kinds = { n01: 'latent', n02: 'latent', n03: 'explicit', n04: 'latent', n05: 'explicit' };
+        if (body?.event === 'need_select' && (!Object.hasOwn(kinds, body.need_id) || kinds[body.need_id] !== body.need_kind)) return reply(res, 422, { error: 'invalid_event' });
+        if (body?.event !== 'need_select' && (body?.need_id !== undefined || body?.need_kind !== undefined)) return reply(res, 422, { error: 'invalid_event' });
+        if (!body || !events.has(body.event) || !pages.has(body.page) || (body.step !== undefined && !steps.has(body.step)) || (body.placement !== undefined && !placements.has(body.placement)) || Object.keys(body).some(k => !['event', 'page', 'step', 'placement', 'need_id', 'need_kind'].includes(k))) return reply(res, 422, { error: 'invalid_event' });
         await mkdir(storage, { recursive: true, mode: 0o700 });
         await appendFile(path.join(storage, 'events.ndjson'), JSON.stringify({ at: new Date().toISOString(), ...body }) + '\n', { mode: 0o600 });
         return reply(res, 200, { recorded: true, mode: 'local' });

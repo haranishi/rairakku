@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // スマホ対応（2026-10）。iPhone 17（iOS 27 の Safari 実機相当）と Pixel 7 相当の点検で見つけた問題の、再発防止。
 // 点検の記録: requirements/REQ-mobile-2026-10.md
-const pages = ['lp', 'index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'mozaiker', 'sonomama-code', 'privacy-mozaiker', 'privacy-sonomama-code'];
+const pages = ['start', 'lp', 'index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'mozaiker', 'sonomama-code', 'privacy-mozaiker', 'privacy-sonomama-code'];
 const FONT_HOSTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 
 test.beforeEach(async ({ page }) => {

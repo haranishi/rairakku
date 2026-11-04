@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  *  the copy check by the requirement (their wording is the owner's call). */
 const NAV_PAGES = ['index.html', 'works.html', 'services.html', 'about.html'];
 /** Everything that ships, including the pages we unpublished but kept on disk. */
-const ALL_PAGES = [...NAV_PAGES, 'lp.html', 'legal.html', 'privacy.html',
+const ALL_PAGES = [...NAV_PAGES, 'start.html', 'lp.html', 'legal.html', 'privacy.html',
   // 拡張機能ごとの個別ポリシー。Chrome Web Store の提出欄に直接URLを渡すので、
   // ナビからは辿れないが落ちていないことを保証する必要がある。
   'privacy-sonomama-code.html', 'privacy-mozaiker.html',
