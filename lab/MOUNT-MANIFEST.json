@@ -4,8 +4,8 @@
   "files": [
     {
       "path": "404.html",
-      "bytes": 5907,
-      "sha256": "a4607f6bbf9a86e02d525d2dbb507a052c8dd58ad713aa261b9fcdac4e4991f1"
+      "bytes": 6644,
+      "sha256": "155ddac6930a052ff48dc9baf6147435e1afdd0ed4f108e5352ee5421e3e5125"
     },
     {
       "path": "_astro/BaseLayout.DukuozKr.css",
@@ -79,8 +79,8 @@
     },
     {
       "path": "about/index.html",
-      "bytes": 22940,
-      "sha256": "5fa506bbb5bf7cf8caee4e29f499a31543e503bd4c19b24628d9b9bb2127d8f1"
+      "bytes": 24939,
+      "sha256": "55de1e744d7db32da9c5e14e2c847f2d4a446b7f087b2180b0443fc4a06852ed"
     },
     {
       "path": "favicon.svg",
@@ -104,13 +104,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 29675,
-      "sha256": "46ed43e76da3b81df7e85ba762833ba1d388a90d704c9e0820e419b84fc68dfb"
+      "bytes": 31674,
+      "sha256": "5025bf43a9cf9e9d18a9c5625affa0da503c80db3c992abec5b60958832e9484"
     },
     {
       "path": "links/index.html",
-      "bytes": 6267,
-      "sha256": "cc738f7146715dfc838a7d6a30e3f4d550dc4afa704b5fa40a3c3265aa6cfe36"
+      "bytes": 7739,
+      "sha256": "37b9f7f70dd5fd4ebb50d4e7898da292e3121b50fab85771061fcb4dcfba230b"
     },
     {
       "path": "og-v3.png",
@@ -119,13 +119,13 @@
     },
     {
       "path": "projects/index.html",
-      "bytes": 10303,
-      "sha256": "0b804a4172ea72449de2b32e8c6a75c6ab086ff7cb9a9ce69bc560bd6b99464f"
+      "bytes": 11040,
+      "sha256": "aa630403f4b3e5059406185b107d81b229ed3af6832f0deb2d97ce2e51fcb7aa"
     },
     {
       "path": "projects/zaridasu/index.html",
-      "bytes": 13907,
-      "sha256": "c5f9c2b3dc1f7ffe25c8fc49998cd00cc495bf652c0a9a1605d3531e297e3d8e"
+      "bytes": 14644,
+      "sha256": "58e3d41a9898066dd73e8da3232ad4805e2c7786b87fe469324c2417d3a1f91f"
     },
     {
       "path": "sitemap.xml",
