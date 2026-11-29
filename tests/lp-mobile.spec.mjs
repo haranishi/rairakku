@@ -24,7 +24,8 @@ for (const width of [375, 768, 1280]) test(`E1: ${width}px 横はみ出しなし
       expect(box.y, selector).toBeGreaterThanOrEqual(0);
       expect(box.y + box.height, selector).toBeLessThanOrEqual(812);
     }
-    const h1 = await page.locator('#top h1').evaluate(el => ({ h: el.getBoundingClientRect().height, line: parseFloat(getComputedStyle(el).lineHeight) }));
+    // 3行以内を守るのは本見出し。地域の小見出し（H1内の上段）は別の段なので数えない（2026-11-29）。
+    const h1 = await page.locator('#top h1 .lp-title__main').evaluate(el => ({ h: el.getBoundingClientRect().height, line: parseFloat(getComputedStyle(el).lineHeight) }));
     expect(h1.h / h1.line).toBeLessThanOrEqual(3.05);
   }
 });
@@ -104,7 +105,12 @@ test('E15: メニューと固定の相談ボタンのフォーカス枠は、紙
     return { visible: el.matches(':focus-visible'), width: parseFloat(style.outlineWidth), ratio: (hi + .05) / (lo + .05) };
   });
   // キーボードで動かして :focus-visible にする（FAQの E4 と同じ手順）。
-  const viaKeyboard = async (first, second) => { await first.focus(); await page.keyboard.press('Tab'); await expect(second).toBeFocused(); await page.keyboard.press('Shift+Tab'); await expect(first).toBeFocused(); };
+  // 固定の相談ボタンは 0.35 秒の切り替え（visibility を含む）で現れる。クラスが外れた直後は、まだ見えない扱いで focus() が空振りし、
+  // 続く Tab がページの先頭から始まって不定期に落ちていた（2026-11-29・修正前後とも20回中5回）。起点に焦点が乗るまで置き直す。
+  const viaKeyboard = async (first, second) => {
+    await expect(async () => { await first.focus(); await expect(first).toBeFocused({ timeout: 100 }); }).toPass();
+    await page.keyboard.press('Tab'); await expect(second).toBeFocused(); await page.keyboard.press('Shift+Tab'); await expect(first).toBeFocused();
+  };
   await page.evaluate(() => window.scrollTo({ top: 1500, behavior: 'instant' }));
   const fab = page.locator('.floating-cta a');
   await expect(page.locator('.floating-cta')).not.toHaveClass(/is-hidden/);
