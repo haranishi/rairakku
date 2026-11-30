@@ -48,3 +48,6 @@ scripts/raw/
 
 # 作業引き継ぎ用の一時メモ。内容は requirements/CONTACT-PRODUCTION.md へ反映済み。
 requirements/HANDOFF-DEPLOY.md
+
+# 要件と作業記録は公開しない場所（Obsidian）に書く（2026-11-30）
+requirements/
