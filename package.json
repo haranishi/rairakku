@@ -21,7 +21,7 @@
     "type": "git",
     "url": "git+https://github.com/haranishi/rairakku.git"
   },
-  "license": "ISC",
+  "license": "UNLICENSED",
   "type": "commonjs",
   "engines": {
     "node": ">=22.0.0"
