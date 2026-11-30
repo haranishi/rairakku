@@ -7,7 +7,7 @@
 //
 // 送るのは新規保存のときだけ。同じ受付IDの再送で二重に届かないようにする。
 
-import { SEND_ALL } from './mail-guard.mjs';
+import { NOTIFY_ONLY } from './mail-guard.mjs';
 
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
@@ -62,6 +62,15 @@ function notification(config, submission) {
   };
 }
 
+function summaryNotification(config, counts) {
+  return {
+    sender: { name: 'Lilac お問い合わせ', email: config.from },
+    to: [{ email: config.to }],
+    subject: '【相談】問い合わせの個別通知が上限に達しました',
+    textContent: `直近24時間の受付は${counts.received}件です。うち${counts.suppressed}件の個別通知を省略しました。\n保存済みの問い合わせをご確認ください。\n`,
+  };
+}
+
 function autoReply(config, submission) {
   return {
     sender: { name: 'Lilac（ライラック）', email: config.from },
@@ -99,11 +108,12 @@ async function send(config, message, fetcher) {
 // 通知と自動返信は独立して送る。片方が落ちても、もう片方は届かせる。
 // plan（mail-guard.mjs）で止めた分は送らない。止めたことだけをログに残す。
 // 例外は外へ投げない（受付は成立済みのため）。返り値は検証用。
-export async function notifySubmission(config, submission, fetcher = fetch, plan = SEND_ALL) {
+export async function notifySubmission(config, submission, fetcher = fetch, plan = NOTIFY_ONLY) {
   const parts = [
     ['notify', plan.notify, () => notification(config, submission)],
     ['auto_reply', plan.autoReply, () => autoReply(config, submission)],
   ];
+  if (plan.summary) parts.push(['summary', true, () => summaryNotification(config, plan.summary)]);
   const active = parts.filter(([, enabled]) => enabled);
   const skipped = parts.filter(([, enabled]) => !enabled).map(([name]) => name);
   // 宛先・本文は出さない。何を、なぜ止めたかだけ残す。

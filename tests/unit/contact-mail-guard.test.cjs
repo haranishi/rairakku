@@ -1,4 +1,4 @@
-// 迷惑な大量送信への備え（server/mail-guard.mjs）。受付は止めず、メールだけを抑える。
+// 受付とメールの上限をメモリ上のSQLiteと送信記録で確かめる。
 const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
@@ -24,7 +24,7 @@ const payload = (email = 'test@example.invalid') => ({
   answers: { intent: 0, industry: 0, role: 0, deliverable: 1, goal: 0, timing: 3, budget: 4 },
   contact: { name: ' Test ', email: ` ${email} `, company: '', url: 'https://example.invalid/?discard=yes#private', phone: '', notes: '', area: '県外・オンラインを希望', referral: '' },
 });
-const request = (body) => new Request(origin + '/api/contact', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const request = (body, headers = {}) => new Request(origin + '/api/contact', { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
 const challenge = async () => Response.json({ success: true, hostname: 'contact.example.invalid', action: 'contact' });
 async function database(t) {
   const client = createClient({ url: ':memory:' });
@@ -48,10 +48,12 @@ const count = async (client) => Number((await client.execute('SELECT count(*) AS
 // 直接入れる。ふだんの受付と同じ形（payload_json に contact.email がある）。
 async function seed(client, total, { email = (i) => `seed${i}@example.invalid`, hoursAgo = 1 } = {}) {
   const at = new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
-  await client.batch(Array.from({ length: total }, (_, i) => ({
+  const inserts = Array.from({ length: total }, (_, i) => ({
     sql: 'INSERT INTO contact_submissions (id, received_at, payload_hash, policy_version, payload_json) VALUES (?, ?, ?, ?, ?)',
     args: [randomUUID(), at, 'seed', '2026-09-17-cloud', JSON.stringify({ contact: { email: email(i) } })],
-  })), 'write');
+  }));
+  await client.batch(inserts, 'write');
+  return { id: inserts.at(-1).args[0] };
 }
 const names = (sent) => sent.map(message => (message.to[0].email === 'owner@example.invalid' ? 'notify' : 'auto_reply'));
 
@@ -97,19 +99,19 @@ test('24時間より前の受付は、件数に入れない', () => {
 test('直近24時間の行だけを、新しい順に、メールを小文字にして返す', async t => {
   const client = await database(t);
   await seed(client, 1, { email: () => 'Old@Example.invalid', hoursAgo: 30 });
-  await seed(client, 2, { email: (i) => `New${i}@Example.invalid`, hoursAgo: 2 });
-  const rows = await guard.recentRows(client);
+  const last = await seed(client, 2, { email: (i) => `New${i}@Example.invalid`, hoursAgo: 2 });
+  const rows = await guard.recentRows(client, last);
   assert.equal(rows.length, 2);
   assert.deepEqual(rows.map(item => item.email).sort(), ['new0@example.invalid', 'new1@example.invalid']);
 });
 test('読む行数は121件で頭打ちになる（荒らされても読む量が増えない）', async t => {
   const client = await database(t);
-  await seed(client, 150);
-  assert.equal((await guard.recentRows(client)).length, 121);
+  const last = await seed(client, 150);
+  assert.equal((await guard.recentRows(client, last)).length, 121);
 });
 test('受付時刻の索引で引く。全件の走査も、並べ替えの一時領域も使わない', async t => {
   const client = await database(t);
-  const { rows } = await client.execute({ sql: `EXPLAIN QUERY PLAN ${guard.RECENT_SQL}`, args: [ago(24), 121] });
+  const { rows } = await client.execute({ sql: `EXPLAIN QUERY PLAN ${guard.RECENT_SQL}`, args: [ago(24), me.id, 121] });
   const plan = rows.map(item => String(item.detail)).join(' / ');
   assert.match(plan, /USING INDEX contact_submissions_received_at/, plan);
   assert.doesNotMatch(plan, /TEMP B-TREE/, plan);
@@ -160,7 +162,7 @@ test('1日の受付が多いときは自動返信を止め、通知は送る。�
   assert.equal(await count(client), 41);
   assert.ok(logs.join('').includes('mail_limited') && logs.join('').includes('daily_limit'), '止めたことは残す');
 });
-test('さらに多いときは通知も止める。それでも受付と保存は成立する', async t => {
+test('個別通知の上限に達したら運営に集計を送る。受付と保存は成立する', async t => {
   t.mock.method(console, 'warn', () => {});
   const client = await database(t);
   await seed(client, 120);
@@ -169,7 +171,11 @@ test('さらに多いときは通知も止める。それでも受付と保存�
   const response = await api.handleContact({ request: request(body), env: env() }, deps);
   assert.equal(response.status, 201);
   assert.deepEqual(await response.json(), { received: true, mode: 'cloud', id: body.id });
-  assert.equal(sent.length, 0);
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].to, [{ email: env().CONTACT_NOTIFY_TO }]);
+  assert.match(sent[0].textContent, /受付は121件.*うち1件/);
+  assert.ok(!JSON.stringify(sent[0]).includes(body.contact.email.trim()));
+  assert.ok(!JSON.stringify(sent[0]).includes(body.id));
   assert.equal(await count(client), 121, '行は残る（運営者はDBで見られる）');
 });
 test('止めたことはログに残るが、宛先も本文も出さない', async t => {
@@ -182,23 +188,23 @@ test('止めたことはログに残るが、宛先も本文も出さない', as
   assert.ok(logged.includes('same_address'));
   for (const leak of ['test@example.invalid', 'owner@example.invalid', 'fixture-not-a-key']) assert.ok(!logged.includes(leak), `ログに ${leak} を出さない`);
 });
-test('判断に失敗したら、これまでどおり両方送り、失敗は残す（詳細は出さない）', async t => {
+test('宛先の読み取りに失敗したら運営だけに送り、失敗は残す（詳細は出さない）', async t => {
   const logs = []; t.mock.method(console, 'error', message => logs.push(message));
   const client = await database(t);
   const { deps, sent } = mailDependencies(client, (handle) => ({
-    batch: (statements, mode) => { if (JSON.stringify(statements).includes('json_extract')) throw new Error('private upstream detail'); return handle.batch(statements, mode); },
+    batch: (statements, mode) => { if (statements[0].sql === guard.RECENT_SQL) throw new Error('private upstream detail'); return handle.batch(statements, mode); },
     close() {},
   }));
   const response = await api.handleContact({ request: request(payload()), env: env() }, deps);
   assert.equal(response.status, 201);
-  assert.deepEqual(names(sent), ['notify', 'auto_reply']);
+  assert.deepEqual(names(sent), ['notify']);
   assert.ok(logs.join('').includes('mail_guard_failed'));
   assert.ok(!logs.join('').includes('private upstream detail'));
 });
 test('設定が欠けていてメールを送らないときは、判断のための読み取りもしない', async t => {
   const client = await database(t);
   let reads = 0;
-  const { deps } = mailDependencies(client, (handle) => ({ batch: (statements, mode) => { if (mode === 'read') reads += 1; return handle.batch(statements, mode); }, close() {} }));
+  const { deps } = mailDependencies(client, (handle) => ({ batch: (statements, mode) => { if (statements[0].sql === guard.RECENT_SQL) reads += 1; return handle.batch(statements, mode); }, close() {} }));
   const broken = env(); delete broken.BREVO_API_KEY;
   assert.equal((await api.handleContact({ request: request(payload()), env: broken }, deps)).status, 201);
   assert.equal(reads, 0);
@@ -212,10 +218,10 @@ async function run(plan) {
   const result = await notify.notifySubmission(config, submission(), async (url, init) => { sent.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); }, plan);
   return { sent, result };
 }
-test('notifySubmission は、plan を省けばこれまでどおり2通送る', async () => {
+test('notifySubmission は送り分けを指定し忘れても自動返信を送らない', async () => {
   const { sent, result } = await run(undefined);
-  assert.equal(sent.length, 2);
-  assert.deepEqual(result, { sent: ['notify', 'auto_reply'], failed: [], skipped: [] });
+  assert.deepEqual(names(sent), ['notify']);
+  assert.deepEqual(result, { sent: ['notify'], failed: [], skipped: ['auto_reply'] });
 });
 test('notifySubmission は、止めた分を送らず、止めた分を返す', async t => {
   t.mock.method(console, 'warn', () => {});
@@ -225,4 +231,189 @@ test('notifySubmission は、止めた分を送らず、止めた分を返す', 
   const none = await run({ notify: false, autoReply: false, reasons: ['daily_limit'] });
   assert.equal(none.sent.length, 0);
   assert.deepEqual(none.result, { sent: [], failed: [], skipped: ['notify', 'auto_reply'] });
+});
+
+test('Gmail系の別名は同時受付でも自動返信1通。実際の宛先と返信先は入力どおり', async t => {
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client);
+  const addresses = ['Fi.Rst+shop@Gmail.com', 'first+work@googlemail.com'];
+  const responses = await Promise.all(addresses.map(email =>
+    api.handleContact({ request: request(payload(email)), env: env() }, deps)));
+  assert.deepEqual(responses.map(r => r.status), [201, 201]);
+  const owner = sent.filter(m => m.to[0].email === env().CONTACT_NOTIFY_TO);
+  assert.deepEqual(owner.map(m => m.replyTo.email).sort(), [...addresses].sort());
+  const replies = sent.filter(m => m.to[0].email !== env().CONTACT_NOTIFY_TO);
+  assert.equal(replies.length, 1);
+  assert.ok(addresses.includes(replies[0].to[0].email));
+});
+
+test('旧形式の行でも一般ドメインの+タグをまとめ、ドットの有無は区別する', async t => {
+  const client = await database(t);
+  await seed(client, 1, { email: () => 'A.B+old@example.invalid' });
+  const { deps, sent } = mailDependencies(client);
+  for (const email of ['a.b+new@example.invalid', 'ab@example.invalid']) {
+    assert.equal((await api.handleContact({ request: request(payload(email)), env: env() }, deps)).status, 201);
+  }
+  assert.deepEqual(names(sent), ['notify', 'notify', 'auto_reply']);
+});
+
+test('送信元の上限は並列受付とフォームをまたぎ、再送200・衝突409を保つ', async t => {
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client);
+  const settings = { ...env(), CONTACT_SOURCE_PER_HOUR: '1' };
+  const ip = '192.0.2.17', headers = { 'CF-Connecting-IP': ip };
+  const bodies = [payload(), { ...payload(), form: 'quick', answers: { industry: 0, deliverable: 1 },
+    contact: { name: 'Quick', email: 'quick@example.invalid', company: '', notes: '' } }];
+  const post = (body, h = headers) => api.handleContact({ request: request(body, h), env: settings }, deps);
+  const responses = await Promise.all(bodies.map(body => post(body)));
+  assert.deepEqual(responses.map(r => r.status).sort(), [201, 429]);
+  const accepted = bodies[responses.findIndex(r => r.status === 201)];
+  const blocked = responses.find(r => r.status === 429);
+  assert.equal(blocked.headers.get('retry-after'), '3600');
+  assert.match((await blocked.json()).message, /1時間/);
+  assert.equal((await post(accepted)).status, 200);
+  assert.equal((await post({ ...accepted, contact: { ...accepted.contact, name: 'Changed' } })).status, 409);
+  assert.equal((await post(payload(), { ...headers, 'X-Forwarded-For': '192.0.2.18' })).status, 429);
+  assert.equal(await count(client), 1);
+  assert.deepEqual(names(sent), ['notify', 'auto_reply']);
+  assert.equal((await post(payload(), { 'CF-Connecting-IP': '192.0.2.18' })).status, 201);
+  const { rows } = await client.execute('SELECT * FROM contact_submissions');
+  const keys = rows.map(row => JSON.parse(row.payload_json)._source);
+  for (const key of keys) assert.match(key, /^[0-9a-f]{64}$/);
+  assert.notEqual(keys[0], keys[1]);
+  assert.doesNotMatch(JSON.stringify(rows), /192\.0\.2\.|fixture-not-a-secret/);
+});
+
+test('正時をまたいでも直近1時間を数え、時間が過ぎたら別の識別子で受け付ける', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW.getTime() - 60_000 });
+  const client = await database(t);
+  const { deps } = mailDependencies(client);
+  const settings = { ...env(), CONTACT_SOURCE_PER_HOUR: '1' };
+  const post = () => api.handleContact({ request: request(payload(), { 'CF-Connecting-IP': '2001:db8::5' }), env: settings }, deps);
+  assert.equal((await post()).status, 201);
+  t.mock.timers.tick(2 * 60_000);
+  assert.equal((await post()).status, 429);
+  t.mock.timers.tick(58 * 60_000);
+  assert.equal((await post()).status, 201);
+  const { rows } = await client.execute('SELECT payload_json FROM contact_submissions');
+  assert.notEqual(JSON.parse(rows[0].payload_json)._source, JSON.parse(rows[1].payload_json)._source);
+});
+
+test('正時直前の受付が直後の受付より遅れて保存に進んでも同じ枠を使う', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW.getTime() - 1000 });
+  const client = await database(t);
+  const waiting = Promise.withResolvers(), resume = Promise.withResolvers();
+  const delayed = mailDependencies(client, handle => ({
+    ...handle, async batch(statements, mode) {
+      waiting.resolve();
+      await resume.promise;
+      return handle.batch(statements, mode);
+    },
+  }));
+  const settings = { ...env(), CONTACT_SOURCE_PER_HOUR: '1' };
+  const post = deps => api.handleContact({ request: request(payload(), { 'CF-Connecting-IP': '192.0.2.19' }), env: settings }, deps);
+  const before = post(delayed.deps);
+  await waiting.promise;
+  t.mock.timers.tick(2000);
+  const after = await post(mailDependencies(client).deps);
+  resume.resolve();
+  assert.equal(after.status, 201);
+  assert.equal((await before).status, 429);
+  assert.equal(await count(client), 1);
+});
+
+test('信頼できるヘッダーがない受付は同じ枠を使う', async t => {
+  const client = await database(t);
+  const { deps } = mailDependencies(client);
+  const settings = { ...env(), CONTACT_SOURCE_PER_HOUR: '1' };
+  const post = value => api.handleContact({ request: request(payload(), { 'X-Forwarded-For': value }), env: settings }, deps);
+  assert.equal((await post('192.0.2.11')).status, 201);
+  assert.equal((await post('192.0.2.12')).status, 429);
+});
+
+test('送信元の照合だけが故障しても保存し、運営だけに通知する', async t => {
+  const logs = []; t.mock.method(console, 'error', m => logs.push(m));
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client, handle => ({
+    ...handle, batch(statements, mode) {
+      if (statements[0].sql.includes("'$._source'")) throw new Error('private fixture detail');
+      return handle.batch(statements, mode);
+    },
+  }));
+  const body = payload();
+  const post = () => api.handleContact({ request: request(body), env: env() }, deps);
+  assert.equal((await post()).status, 201);
+  assert.equal((await post()).status, 200);
+  assert.equal(await count(client), 1);
+  assert.deepEqual(names(sent), ['notify']);
+  assert.match(logs.join(''), /source_guard_failed/);
+  assert.doesNotMatch(logs.join(''), /private fixture detail/);
+});
+
+test('保存後にDBの応答を失っても、同じ受付の運営通知は1通だけ届く', async t => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.timers.enable({ apis: ['Date'], now: NOW.getTime() });
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client, handle => ({
+    ...handle, async batch(statements, mode) {
+      const result = await handle.batch(statements, mode);
+      if (statements[0].sql.includes("'$._source'")) throw new Error('fixture lost response');
+      return result;
+    },
+  }));
+  const body = payload();
+  const post = () => api.handleContact({ request: request(body), env: env() }, deps);
+  const responses = await Promise.all([post(), post()]);
+  assert.deepEqual(responses.map(r => r.status).sort(), [200, 201]);
+  assert.equal((await post()).status, 200);
+  assert.equal(await count(client), 1);
+  assert.deepEqual(names(sent), ['notify']);
+});
+
+test('集計の照合に失敗した受付は運営だけに個別通知する', async t => {
+  t.mock.method(console, 'error', () => {});
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client, handle => ({
+    ...handle, batch(statements, mode) {
+      if (statements[0].sql.includes("'$._notice'")) throw new Error('fixture unavailable');
+      return handle.batch(statements, mode);
+    },
+  }));
+  const body = payload();
+  const response = await api.handleContact({ request: request(body), env: { ...env(), CONTACT_NOTIFY_PER_DAY: '0' } }, deps);
+  assert.equal(response.status, 201);
+  assert.deepEqual(names(sent), ['notify']);
+  assert.equal(sent[0].replyTo.email, body.contact.email.trim());
+  assert.equal(await count(client), 1);
+});
+
+test('集計は並列受付でも時間内に1通。次の集計では抑えた全件を数える', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW.getTime() });
+  const client = await database(t);
+  const settings = { ...env(), CONTACT_NOTIFY_PER_DAY: '1', CONTACT_SUMMARY_INTERVAL_HOURS: '2', CONTACT_SOURCE_PER_HOUR: '10' };
+  const { deps, sent } = mailDependencies(client);
+  const post = () => api.handleContact({ request: request(payload()), env: settings }, deps);
+  assert.equal((await post()).status, 201);
+  sent.length = 0;
+  const responses = await Promise.all([post(), post(), post()]);
+  assert.ok(responses.every(response => response.status === 201));
+  assert.equal(sent.length, 1);
+  assert.deepEqual(sent[0].to, [{ email: settings.CONTACT_NOTIFY_TO }]);
+  t.mock.timers.tick(2 * 3_600_000 + 1);
+  assert.equal((await post()).status, 201);
+  assert.equal(sent.length, 2);
+  assert.match(sent[1].textContent, /受付は5件.*うち4件/);
+  assert.ok(!JSON.stringify(sent).includes('test@example.invalid'));
+});
+
+test('宛先別・全体の自動返信上限を上書きでき、不正な設定は既定値に戻る', async t => {
+  assert.deepEqual(guard.guardLimits({ CONTACT_SOURCE_PER_HOUR: '0', CONTACT_AUTO_REPLY_PER_DAY: 'invalid',
+    CONTACT_NOTIFY_PER_DAY: '2.5', CONTACT_AUTO_REPLY_PER_ADDRESS: '-1', CONTACT_SUMMARY_INTERVAL_HOURS: '999999' }), guard.LIMITS);
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client);
+  const settings = { ...env(), CONTACT_AUTO_REPLY_PER_ADDRESS: '2', CONTACT_AUTO_REPLY_PER_DAY: '2' };
+  for (const email of ['a+x@example.invalid', 'a+y@example.invalid', 'b@example.invalid']) {
+    assert.equal((await api.handleContact({ request: request(payload(email)), env: settings }, deps)).status, 201);
+  }
+  assert.deepEqual(names(sent), ['notify', 'auto_reply', 'notify', 'auto_reply', 'notify']);
 });

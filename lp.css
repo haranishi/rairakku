@@ -237,9 +237,8 @@
   padding: 0;
 }
 .lp-card {
-  width: min(100%, 300px);
+  width: 100%;
   height: auto;
-  margin-inline: auto;
   border-radius: var(--radius);
   box-shadow: var(--shadow-md);
 }
@@ -495,13 +494,15 @@
 .lp-scope { align-items: start; }
 
 /* わたしについて: 見出し → 名刺 → 本文の順（スマホで名刺が見出しより先に出ていた）。PCは左に名刺、右に見出しと本文。名刺の左端を列の左端にそろえる。 */
-.lp-about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0 clamp(30px, 5vw, 72px); align-items: start; grid-template-areas: "card head" "card body"; }
-.lp-about .lp-card { grid-area: card; margin-inline: 0; }
+.lp-about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(30px, 5vw, 72px); align-items: start; grid-template-areas: "card head" "card body"; }
+.lp-card-figure { grid-area: card; width: min(100%, 760px); }
+.lp-card-link { display: block; cursor: zoom-in; }
+.lp-card-figure figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; margin-top: .5rem; }
 .lp-about__head { grid-area: head; }
 .lp-about__body { grid-area: body; }
 @media (max-width: 980px) {
   .lp-about { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "card" "body"; }
-  .lp-about .lp-card { margin-inline: auto; }
+  .lp-card-figure { justify-self: center; }
 }
 
 /* リンク: ライラックは「1画面に1つの強調」。LPのリンクは墨＋金の下線にして、見出しの強調語だけがライラックになるようにする。 */

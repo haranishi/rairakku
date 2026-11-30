@@ -91,7 +91,7 @@
     form.append(badge);
     if (finished) {
       if (localReady) form.append(title('ご相談メモを、ローカルで受け付けました。'), el('p', 'メールは送信していません。予約も行われません。このPC内の確認用データとして保存しています。'), note('確認後は .local/inbox 内のデータを削除できます。'));
-      else form.append(title('ご相談を受け付けました。'), el('p', cloudConfig.mail === true ? 'ご相談内容を保存し、確認のメールをお送りしました。数分たっても届かない場合は迷惑メールフォルダをご確認ください。この時点では予約・契約は確定しません。' : 'ご相談内容を保存しました。自動返信メールは送信していません。この時点では予約・契約は確定しません。'), note('受付番号：' + requestId));
+      else form.append(title('ご相談を受け付けました。'), el('p', cloudConfig.mail === true ? 'ご相談内容を保存しました。確認メールが見当たらない場合は、迷惑メールフォルダもご確認ください。再送は不要です。この時点では予約・契約は確定しません。' : 'ご相談内容を保存しました。自動返信メールは送信していません。この時点では予約・契約は確定しません。'), note('受付番号：' + requestId));
       form.append(button('もう一度確認する', 'restart', 'btn btn--primary'));
     } else if (!started) {
       form.append(title('話す前に、少しだけ整理。'), el('p', '何を頼めばいいか分からなくても大丈夫。選ぶだけで、あなたの「相談メモ」ができあがります。'), note('目安 2〜3分 ／ 途中で戻って変更できます'));
@@ -222,7 +222,7 @@
     if (summary.textContent.indexOf('入力内容を確認してください') === 0) summary.textContent = count ? '入力内容を確認してください（' + count + '項目）。' : '';
   }
   function renderContact() {
-    form.append(title('最後に、ご連絡先を。'), note(localReady ? 'このフォームはローカル確認用です。保存しても相手には届きません。テストには架空の連絡先をご利用ください。' : cloudReady ? '送信した内容は、相談への回答・見積もりのためにお預かりします。' + (cloudConfig.mail === true ? 'ご入力のメールアドレスへ受付の確認メールをお送りします。' : '') + '送信前の入力はブラウザの保存領域には記録しません。' : '現在、送信は停止中です。再読み込みすると入力内容は失われます。'));
+    form.append(title('最後に、ご連絡先を。'), note(localReady ? 'このフォームはローカル確認用です。保存しても相手には届きません。テストには架空の連絡先をご利用ください。' : cloudReady ? '送信した内容は、相談への回答・見積もりのためにお預かりします。' + (cloudConfig.mail === true ? '通常は、ご入力のアドレスに受付の確認メールをお送りします。' : '') + '送信前の入力はブラウザの保存領域には記録しません。' : '現在、送信は停止中です。再読み込みすると入力内容は失われます。'));
     field('name', 'お名前', 'text', true);
     field('email', 'メールアドレス', 'email', true);
     select('area', 'ご相談の地域', data.contactFields.area.options, true);
@@ -311,7 +311,11 @@
       finished = true; track('wizard_success'); status.textContent = localReady ? 'このPCへの保存が完了しました。メールは送信していません。' : 'ご相談を受け付けました。'; render(true);
     } catch (e) {
       error.textContent = localReady ? '保存を確認できませんでした。入力内容は残っています。ローカルサーバーの起動を確認して、もう一度お試しください。' : '受付を確認できませんでした。入力内容は残っています。安全確認の後、同じ内容でもう一度お試しください。';
-      if (e.status === 429) error.textContent = '保存が続いているため、1分ほど待ってからお試しください。入力内容は残っています。';
+      if (e.status === 429) {
+        var limit = await response.json().catch(function () { return null; });
+        var guidance = limit && typeof limit.message === 'string' ? limit.message : '保存が続いているため、1分ほど待ってからお試しください。';
+        error.textContent = guidance + '入力内容は残っています。';
+      }
       if (e.status === 422) error.textContent = '入力内容を受け付けられませんでした。各項目を確認してください。入力内容は残っています。';
       if (e.status === 409) error.textContent = '同じ受付番号で異なる内容が保存されています。重複を避けるため、受付番号 ' + requestId + ' を添えてメールでお問い合わせください。';
       if (e.status === 403 && cloudReady) error.textContent = '安全確認ができませんでした。確認をやり直してから送信してください。入力内容は残っています。';

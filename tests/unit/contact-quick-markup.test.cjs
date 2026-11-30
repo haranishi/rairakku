@@ -63,7 +63,8 @@ test('必須・自動入力・文字数・種類は設計の表と一致する',
 test('新しいスクリプトを公開一覧とページに含める', async () => {
   const { nodes } = await markup();
   const scripts = nodes.filter(node => node.tagName === 'script').map(node => attr(node, 'src'));
-  assert.ok(scripts.indexOf('contact-quick.js?v=1') > scripts.indexOf('contact.js?v=3'));
+  const wizard = scripts.indexOf('contact.js?v=4');
+  assert.ok(wizard >= 0 && scripts.indexOf('contact-quick.js?v=2') > wizard);
   assert.ok(scripts.includes('contact-data.js?v=3'));
   assert.match(readFileSync(path.join(root, 'scripts/build-dist.sh'), 'utf8'), /\bcontact-quick\.js\b/);
   assert.match(readFileSync(path.join(root, 'scripts/local-server.mjs'), 'utf8'), /'contact-quick\.js'/);

@@ -20,6 +20,8 @@ html.loading,body.loading{overflow:hidden}
 </style>
 <link rel="stylesheet" href="styles.css?v=22" />
 <link rel="stylesheet" href="motion.css?v=3" />
+<!-- 名刺は横長なので、1枚が読める幅（450px以上）を確保できる画面だけ2列にする。 -->
+<style>.works-grid.card-grid{max-width:1010px;margin-inline:auto}@media (max-width:1040px){.works-grid.card-grid{grid-template-columns:minmax(0,1fr);max-width:760px}}</style>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -130,14 +132,18 @@ html.loading,body.loading{overflow:hidden}
         <h2 class="display">名刺と、<em>ひとつの世界観</em>で。</h2>
         <p class="lead">サイトのデザインは、Lilacの名刺と同じブランドシステム（白×ゴールド×ライラック×黒、エンブレム、Playfairの "Lilac" ロゴ）でつくっています。どこで出会っても、同じ「らしさ」が伝わるように。</p>
       </header>
-      <div class="works-grid" style="max-width:900px;margin-inline:auto">
-        <figure class="reveal" data-d="1" style="background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-md)">
-          <img src="assets/card-front.png" alt="Lilac 名刺 表面" width="650" height="1075" loading="lazy" style="width:100%;height:auto;border-radius:8px" />
-          <figcaption style="text-align:center;font-family:var(--f-caps);letter-spacing:.18em;font-size:.7rem;color:var(--gold-ink);margin-top:14px">FRONT</figcaption>
+      <div class="works-grid card-grid">
+        <figure class="reveal" data-d="1" style="background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:clamp(4px,1vw,14px);box-shadow:var(--shadow-md)">
+          <a href="assets/card-front.png?v=2" style="display:block;cursor:zoom-in"><img src="assets/card-front.png?v=2" alt="名刺の表面。Lilac代表・西原一輝の連絡先、公式サイトとSNSリンク集の二次元コード" width="1300" height="785" loading="lazy" style="width:100%;height:auto;border-radius:8px" /></a>
+          <figcaption class="card-contacts" style="text-align:center;margin-top:8px">
+            <span style="display:block;font-family:var(--f-caps);letter-spacing:.18em;font-size:.7rem;color:var(--gold-ink)">表面 · 連絡先</span>
+            <a class="textlink" href="mailto:lilac.webstudio00@gmail.com">lilac.webstudio00@gmail.com</a>
+            <a class="textlink" href="tel:08084777876">080-8477-7876</a>
+          </figcaption>
         </figure>
-        <figure class="reveal" data-d="2" style="background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:18px;box-shadow:var(--shadow-md)">
-          <img src="assets/card-back.png" alt="Lilac 名刺 裏面" width="650" height="1075" loading="lazy" style="width:100%;height:auto;border-radius:8px" />
-          <figcaption style="text-align:center;font-family:var(--f-caps);letter-spacing:.18em;font-size:.7rem;color:var(--gold-ink);margin-top:14px">BACK</figcaption>
+        <figure class="reveal" data-d="2" style="background:#fff;border:1px solid var(--line);border-radius:var(--radius-lg);padding:clamp(4px,1vw,14px);box-shadow:var(--shadow-md)">
+          <a href="assets/card-back.png?v=2" style="display:block;cursor:zoom-in"><img src="assets/card-back.png?v=2" alt="名刺の裏面。Lilacのロゴ" width="1300" height="785" loading="lazy" style="width:100%;height:auto;border-radius:8px" /></a>
+          <figcaption style="text-align:center;font-family:var(--f-caps);letter-spacing:.18em;font-size:.7rem;color:var(--gold-ink);margin-top:8px">裏面 · ロゴ</figcaption>
         </figure>
       </div>
 

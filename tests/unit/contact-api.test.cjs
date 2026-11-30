@@ -47,7 +47,10 @@ test('quickの正規化と保存は固定した期待値に一致する', async 
   assert.equal((await api.handleContact({ request: request({ ...body, contact: { ...body.contact, notes: '違う内容' } }), env: env() }, deps)).status, 409);
   const { rows } = await client.execute('SELECT * FROM contact_submissions');
   assert.equal(rows.length, 1);
-  assert.deepEqual(JSON.parse(rows[0].payload_json), normalized);
+  const { _source, _attempt, ...saved } = JSON.parse(rows[0].payload_json);
+  assert.match(_source, /^[0-9a-f]{64}$/);
+  assert.match(_attempt, /^[0-9a-f-]{36}$/);
+  assert.deepEqual(saved, normalized);
   const canonical = { answers: quickExpected.answers, contact: quickExpected.contact, consent: true, policyVersion: body.policyVersion };
   const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
   assert.equal(rows[0].payload_hash, hash({ ...canonical, form: 'quick' }));
@@ -253,7 +256,8 @@ test('quickの通知に入口と見出しがあり、自動返信に自由記述
   const submission = api.normalizeSubmission(body);
   await notifySubmission({ from: 'owner@example.invalid', to: 'owner@example.invalid', key: 'fixture-not-a-key' }, {
     ...submission, contact: { ...submission.contact, url: 'https://example.invalid/URL-MARKER', phone: '0123-45-6789' },
-  }, async (url, init) => { messages.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); });
+  }, async (url, init) => { messages.push(JSON.parse(init.body)); return new Response('{}', { status: 201 }); },
+  { notify: true, autoReply: true, reasons: [] });
   for (const marker of ['https://example.invalid/URL-MARKER', '0123-45-6789']) {
     assert.ok(messages[0].textContent.includes(marker));
     assert.ok(!messages[1].textContent.includes(marker));
@@ -349,7 +353,7 @@ test('設定が欠けていればメールは送らず、runtime も送らない
     assert.equal(sent.length, 0, `${missing} が無いのに送信した`);
   }
   // 宛先が壊れている場合も送らない（本番の宛先へ誤爆させない）。
-  const badTo = { ...mailEnv(), CONTACT_NOTIFY_TO: 'not-an-email' };
+  const badTo = { ...mailEnv(), CONTACT_NOTIFY_TO: 'not-an-email', CONTACT_SOURCE_PER_HOUR: '4' };
   const { deps, sent } = mailDependencies(client);
   assert.equal((await api.handleContact({ request: request(), env: badTo }, deps)).status, 201);
   assert.equal(sent.length, 0);

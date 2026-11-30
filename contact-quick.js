@@ -159,7 +159,11 @@
       node('done-title').focus();
     } catch (e) {
       error.textContent = localReady ? '保存を確認できませんでした。入力内容は残っています。ローカルサーバーの起動を確認して、もう一度お試しください。' : '受付を確認できませんでした。入力内容は残っています。安全確認の後、同じ内容でもう一度お試しください。';
-      if (e.status === 429) error.textContent = '保存が続いているため、1分ほど待ってからお試しください。入力内容は残っています。';
+      if (e.status === 429) {
+        var limit = await response.json().catch(function () { return null; });
+        var guidance = limit && typeof limit.message === 'string' ? limit.message : '保存が続いているため、1分ほど待ってからお試しください。';
+        error.textContent = guidance + '入力内容は残っています。';
+      }
       if (e.status === 422) error.textContent = '入力内容を受け付けられませんでした。各項目を確認してください。入力内容は残っています。';
       if (e.status === 409) error.textContent = '同じ受付番号で異なる内容が保存されています。重複を避けるため、受付番号 ' + requestId + ' を添えてメールでお問い合わせください。';
       if (e.status === 403 && cloudReady) error.textContent = '安全確認ができませんでした。確認をやり直してから送信してください。入力内容は残っています。';

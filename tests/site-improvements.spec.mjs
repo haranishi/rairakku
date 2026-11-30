@@ -7,6 +7,30 @@ test.beforeEach(async ({ page }) => {
   // Local verification must never click a live contact channel or call analytics.
   await page.route(/^https:\/\//, route => route.abort());
 });
+
+for (const width of [375, 768, 1280]) test(`名刺の画像と連絡先が${width}px幅に収まる`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [file, count] of [['about.html', 2], ['lp.html', 1]]) {
+    await page.goto('/' + file + '?skip-loader&mo=off');
+    const images = page.locator('figure img[src^="assets/card-"]');
+    await expect(images).toHaveCount(count);
+    for (const img of await images.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toHaveJSProperty('naturalWidth', 1300);
+      const box = await img.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+      expect(box.width).toBeGreaterThanOrEqual(Math.min(width * .8, 450));
+      expect(Math.abs(box.height - box.width * 785 / 1300)).toBeLessThan(1);
+    }
+    const contacts = page.locator('figure .card-contacts');
+    await expect(contacts).toBeVisible();
+    expect(await contacts.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await contacts.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+  }
+});
+
 // 2026-10-29 かんたん相談の追加で、ページにフォームが2つになった。相談メモの欄は #contact-form の中に絞って探す。
 async function open(page) {
   await page.goto('/index.html?skip-loader#contact');
@@ -74,21 +98,20 @@ test('本番モード: 安全確認後に送信し、クラウドの受付番号
   expect(await page.evaluate(() => Object.keys(localStorage).some(key => /contact|wizard|email/.test(key)))).toBe(false);
 });
 
-test('本番モード: 確認メールを送る設定なら、完了画面と入力前の案内がそう伝える', async ({ page }) => {
+test('本番モード: 確認メールが届かない場合も再送が不要と分かる', async ({ page }) => {
   await cloudRuntime(page, true, true);
   await page.route('**/api/contact', async route => {
     const body = route.request().postDataJSON();
     await route.fulfill({ status: 201, json: { received: true, mode: 'cloud', id: body.id } });
   });
   await summary(page); await fillContact(page);
-  // 入力前に「メールが届く」と分かること。
   await expect(page.locator('#contact-form')).toContainText('確認メールをお送りします');
   await page.evaluate(() => window.testChallenge.callback('fixture-challenge'));
   await page.locator('#wizard-next').click();
   await expect(page.locator('#wizard-title')).toHaveText('ご相談を受け付けました。');
-  await expect(page.locator('#contact-form')).toContainText('確認のメールをお送りしました');
+  await expect(page.locator('#contact-form')).toContainText('再送は不要です');
+  await expect(page.locator('#contact-form')).not.toContainText('お送りしました');
   await expect(page.locator('#contact-form')).toContainText('迷惑メールフォルダ');
-  // 送っているのに「送信していません」と書いてはいけない。
   await expect(page.locator('#contact-form')).not.toContainText('自動返信メールは送信していません');
 });
 

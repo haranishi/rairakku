@@ -1,7 +1,7 @@
 import data from '../contact-data.js';
 import { createClient } from '@libsql/client/web';
 import { mailConfiguration, notifySubmission } from './notify.mjs';
-import { planMailFor } from './mail-guard.mjs';
+import { guardLimits, NOTIFY_ONLY, planMailFor } from './mail-guard.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const POLICY = '2026-09-17-cloud';
@@ -99,19 +99,50 @@ export async function verifyChallenge(token, config, secret, fetcher = fetch) {
   if (result?.success !== true || result.hostname !== config.hostname || result.action !== ACTION) reject(403, 'challenge_failed');
 }
 
-export async function saveSubmission(client, submission, now = new Date()) {
+const HOUR = 3_600_000;
+const hex = buffer => Array.from(new Uint8Array(buffer), byte => byte.toString(16).padStart(2, '0')).join('');
+
+async function sourceKeys(request, secret, now) {
+  // Pages が付ける送信元だけを使う。ヘッダーが無い受付には共通の枠を適用する。
+  const address = request.headers.get('CF-Connecting-IP')?.trim().toLowerCase() || 'unknown';
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const hour = Math.floor(now.getTime() / HOUR);
+  // 毎時識別子を変える。正時をまたいで保存順が前後しても、隣り合う時間帯は同じ枠に数える。
+  return Promise.all([hour, hour - 1, hour + 1].map(async period =>
+    hex(await crypto.subtle.sign('HMAC', key, encoder.encode(`contact/source/${period}/${address}`)))));
+}
+
+export async function saveSubmission(client, submission, now = new Date(), { keys = [], sourceLimit, attemptId } = {}) {
   const canonical = JSON.stringify({ answers: submission.answers, contact: submission.contact, consent: true, policyVersion: submission.policyVersion, ...(submission.form === 'quick' ? { form: 'quick' } : {}) });
-  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))), byte => byte.toString(16).padStart(2, '0')).join('');
-  // Both statements run in one write transaction on the primary. A concurrent
-  // retry cannot overwrite the first submission or create a duplicate row.
+  const hash = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical)));
+  const stored = { ...submission };
+  if (keys.length) stored._source = keys[0];
+  if (attemptId) stored._attempt = attemptId;
+  const args = [submission.id, now.toISOString(), hash, submission.policyVersion, JSON.stringify(stored)];
+  let allowed = '1';
+  if (sourceLimit !== undefined) {
+    allowed = `NOT EXISTS (SELECT 1 FROM contact_submissions WHERE received_at > ?
+      AND json_extract(payload_json, '$._source') IN (?, ?, ?) LIMIT 1 OFFSET ?)`;
+    args.push(new Date(now.getTime() - HOUR).toISOString(), ...keys, sourceLimit - 1);
+  }
+  // 同じ主DBの書き込みで枠を検査して保存する。再送と内容の衝突は満枠でも従来どおり判別する。
+  const recovering = attemptId !== undefined && sourceLimit === undefined;
+  const receiptColumns = recovering ? 'payload_hash, payload_json' : 'payload_hash';
   const results = await client.batch([
     { sql: `INSERT INTO contact_submissions (id, received_at, payload_hash, policy_version, payload_json)
-        VALUES (?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING`,
-      args: [submission.id, now.toISOString(), hash, submission.policyVersion, JSON.stringify(submission)] },
-    { sql: 'SELECT payload_hash FROM contact_submissions WHERE id = ?', args: [submission.id] },
+        SELECT ?, ?, ?, ?, ? WHERE ${allowed} ON CONFLICT(id) DO NOTHING`, args },
+    { sql: `SELECT ${receiptColumns} FROM contact_submissions WHERE id = ?`, args: [submission.id] },
   ], 'write');
-  if (results[1].rows[0]?.payload_hash !== hash) reject(409, 'id_conflict');
-  return results[0].rowsAffected === 1 ? 201 : 200;
+  const saved = results[1].rows[0];
+  if (!saved) {
+    if (sourceLimit !== undefined && results[0].rowsAffected === 0) return 429;
+    throw new Error('missing_receipt');
+  }
+  if (saved.payload_hash !== hash) reject(409, 'id_conflict');
+  // 書き込み済みで応答だけが失われた場合、自分が保存した行だけを新規受付として引き継ぐ。
+  if (results[0].rowsAffected === 1 || (recovering && JSON.parse(saved.payload_json)?._attempt === attemptId)) return 201;
+  return 200;
 }
 
 export async function handleContact({ request, env, waitUntil }, dependencies = {}) {
@@ -132,13 +163,27 @@ export async function handleContact({ request, env, waitUntil }, dependencies = 
       url: config.url, authToken: env.TURSO_AUTH_TOKEN,
       fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(5000) }),
     });
-    const status = await saveSubmission(client, submission);
+    const now = new Date(), limits = guardLimits(env);
+    const attemptId = crypto.randomUUID();
+    let keys, status, guardFailed = false;
+    try {
+      keys = await sourceKeys(request, env.TURNSTILE_SECRET_KEY, now);
+      status = await saveSubmission(client, submission, now, { keys, sourceLimit: limits.sourcePerHour, attemptId });
+    } catch (error) {
+      if (error instanceof ContactError) throw error;
+      // 件数の照合ができなくても、保存が確認できた新規受付は運営へ届ける。
+      guardFailed = true;
+      console.error(JSON.stringify({ event: 'source_guard_failed' }));
+      status = await saveSubmission(client, submission, now, { keys, attemptId });
+    }
+    if (status === 429) return reply(429, {
+      error: 'source_rate_limited', message: '同じネットワークからの受付が続いています。1時間ほど待ってからもう一度お試しください。',
+    }, { 'Retry-After': String(HOUR / 1000) });
     // 201 は新規保存。200 は同じ内容の再送で、行は増えていない。再送のたびに
     // 相談者へ自動返信が届くのを避けるため、新規のときだけ送る。
     const mail = status === 201 ? mailConfiguration(env) : null;
     if (mail) {
-      // 迷惑な大量送信のときは、メールだけを抑える。受付（保存）は止めない。
-      const plan = await planMailFor(client, submission);
+      const plan = guardFailed ? NOTIFY_ONLY : await planMailFor(client, submission, now, limits);
       const sending = notifySubmission(mail, submission, dependencies.fetch || fetch, plan);
       // 送信の完了を待たずに受付番号を返す。メールの成否は受付を左右しない。
       if (waitUntil) waitUntil(sending); else await sending;
