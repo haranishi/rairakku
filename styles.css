@@ -380,8 +380,7 @@ img { height: auto; }
 .about-portrait .frame { aspect-ratio: 4/5; border-radius: var(--radius-lg); background: linear-gradient(160deg, var(--paper-2), var(--lilac-soft)); display: grid; place-items: center; box-shadow: var(--shadow-md); border: 1px solid var(--line); overflow: hidden; }
 .about-portrait .frame .ph { font-family: var(--f-caps); letter-spacing: .2em; color: var(--lilac-d); opacity: .5; font-size: .8rem; }
 .about-portrait .frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-/* 「秋田から、ひとりで全部。」が375/1280以上で「全/部。」に泣き別れるのを防ぐ
-   （320〜1920の全幅でemがはみ出さないことは採点役が実測済み） */
+/* 「秋田から、一気通貫で。」の強調部分を途中で折り返さない。 */
 #about-title em { white-space: nowrap; }
 /* 金の細枠: 似顔絵のスーツ(ほぼ同じ黒)に輪郭が溶けないように（採点🟡） */
 .about-portrait .badge { position: absolute; right: -14px; bottom: 24px; background: var(--ink); color: var(--paper); padding: 14px 20px; border-radius: var(--radius); box-shadow: var(--shadow-md); border: 1px solid var(--line-gold); }
@@ -1216,7 +1215,7 @@ body.is-loaded .loader--bloom :is(.loader__caption, .loader__progress, .loader__
      以前は全ページの body に付けていたため、固定ボタンの無いページで、フッターの下に色の違う空白の帯ができていた。 */
   .has-floating-cta .site-footer { padding-bottom: 114px; }
 
-  /* 見出しの折り返し。1〜2文字だけが次の行に残る（「全/部。」「基づ/く表記」）のを減らす。
+  /* 見出しの折り返し。1〜2文字だけが次の行に残る（「基づ/く表記」）のを減らす。
      行の長さをそろえ（balance）、Chrome系は日本語の文節で折り返す（auto-phrase）。非対応のブラウザでは何も変わらない。
      行頭に「ー」や小さい「っ」が来ないようにする（strict）。WebKitの balance は「プライバシ/ーポリシー」のように、「ー」の前でも折っていた。 */
   h1, h2, h3, .display { text-wrap: balance; word-break: auto-phrase; line-break: strict; }
