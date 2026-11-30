@@ -16,6 +16,28 @@ const norm = n => (typeof n === 'string' ? n : text(n)).replace(/\s+/g, '');
 const findText = (n, cls) => norm(one(n, x => has(x, cls)));
 before(async () => { const { parse } = await import('parse5'); lp = parse(read('lp.html')); home = parse(read('index.html')); });
 
+test('名刺は実画像と同じ寸法を予約し、表裏の説明と原寸へのリンクを持つ', async () => {
+  const { parse } = await import('parse5');
+  const about = parse(read('about.html'));
+  for (const [page, sides] of [[about, ['front', 'back']], [lp, ['front']]]) {
+    const cards = all(page, n => n.tagName === 'img' && /^assets\/card-/.test(attr(n, 'src')));
+    assert.equal(cards.length, sides.length);
+    cards.forEach((card, index) => {
+      const side = sides[index], file = `assets/card-${side}.png`;
+      const png = readFileSync(path.join(root, file));
+      assert.deepEqual([Number(attr(card, 'width')), Number(attr(card, 'height'))], [png.readUInt32BE(16), png.readUInt32BE(20)]);
+      assert.equal(attr(card, 'src'), file + '?v=2');
+      assert.equal(attr(card.parentNode, 'href'), attr(card, 'src'));
+      assert.match(attr(card, 'alt'), side === 'front' ? /連絡先.*二次元コード/ : /ロゴ/);
+      if (side === 'front') {
+        const contacts = one(card.parentNode.parentNode, n => has(n, 'card-contacts'));
+        assert.deepEqual(all(contacts, n => n.tagName === 'a').map(a => attr(a, 'href')),
+          ['mailto:lilac.webstudio00@gmail.com', 'tel:08084777876']);
+      }
+    });
+  }
+});
+
 test('U1: 料金・保守注記・期間・範囲・総額がホームと一致', () => {
   const prices = doc => byClass(doc, 'price-card').map(card => [findText(card, 'plan-en'), findText(card, 'amount')]);
   assert.equal(prices(lp).length, 3); assert.deepEqual(prices(lp), prices(home));

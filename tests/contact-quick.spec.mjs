@@ -3,10 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 
-for (const [code, message] of [[429, '1分ほど待って'], [422, '各項目を確認'], [409, '同じ受付番号'], [403, '安全確認ができませんでした']]) {
+for (const [code, message] of [[429, '1時間ほど待って'], [422, '各項目を確認'], [409, '同じ受付番号'], [403, '安全確認ができませんでした']]) {
   test('クラウドの' + code + 'で入力を残し安全確認をやり直す', async ({ page }) => {
     await cloud(page);
-    await page.route('**/api/contact', route => route.fulfill({ status: code, json: {} }));
+    const json = code === 429 ? { error: 'source_rate_limited', message: '1時間ほど待ってからもう一度お試しください。' } : {};
+    await page.route('**/api/contact', route => route.fulfill({ status: code, json }));
     await page.goto('/index.html?skip-loader#contact'); await fill(page);
     await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
     await page.evaluate(() => window.quickChallenge.callback('fixture-challenge'));
@@ -269,7 +270,7 @@ for (const mail of [false, true]) {
     // 3つの文言を静的に置き、見えるのは1つだけ。隠れた文言も textContent には入るので、見えるものを数えて確かめる。
     const shown = page.locator('#quick-done-message p:not([hidden])');
     await expect(shown).toHaveCount(1);
-    await expect(shown).toContainText(mail ? '確認のメールをお送りしました' : '自動返信メールは送信していません');
+    await expect(shown).toContainText(mail ? '再送は不要です' : '自動返信メールは送信していません');
     await expect(shown).toContainText('2営業日以内にご返信します');
   });
 }
