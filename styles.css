@@ -343,7 +343,6 @@ img { height: auto; }
 .price-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 34px 30px; position: relative; box-shadow: var(--shadow-sm); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
 .price-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
 .price-card.is-featured { border-color: var(--line-gold); box-shadow: var(--shadow-md), inset 0 0 0 1px rgba(200,169,106,.25); }
-.price-card.is-featured::before { content: "人気"; position: absolute; top: -12px; left: 50%; translate: -50% 0; background: linear-gradient(135deg, var(--gold-l), var(--gold)); color: #2b2412; font-size: .72rem; font-weight: 700; letter-spacing: .1em; padding: 5px 16px; border-radius: 999px; }
 .price-card .plan-en { font-family: var(--f-caps); letter-spacing: .22em; text-transform: uppercase; color: var(--gold-ink); font-size: .72rem; }
 .price-card .plan { font-family: var(--f-serif-jp); font-size: 1.3rem; font-weight: 600; margin-top: 4px; }
 .price-card .amount { font-family: var(--f-serif-en); font-size: 2.5rem; color: var(--ink); margin: 14px 0 4px; }
@@ -454,7 +453,6 @@ img { height: auto; }
 .chapter-band { display: flex; align-items: center; height: 120px; overflow: hidden; background: var(--paper); color: var(--gold-ink); }
 .chapter-band .mo-marquee__track { display: flex; flex: none; align-items: center; gap: .7em; padding-right: .7em; white-space: nowrap;
   font: clamp(40px, 6vw, 80px)/1.2 var(--f-serif-jp); -webkit-text-stroke: 1px currentColor; -webkit-text-fill-color: transparent; }
-#pricing .price-card.is-featured::before { content: none; }
 .price-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); overflow: hidden; background: linear-gradient(135deg, var(--gold-l), var(--gold)); color: #2b2412;
   font-size: .72rem; font-weight: 700; letter-spacing: .1em; padding: 5px 16px; border-radius: 999px; }
 .price-badge i { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.75), transparent 80%); opacity: 0; }

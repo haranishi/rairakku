@@ -10,7 +10,7 @@ const quickExpected = {
   contact: { name: 'Quick Name', email: 'quick@example.invalid', company: 'Quick Shop', url: '', phone: '', notes: 'Quick Notes https://example.invalid/notes', area: '', referral: '', links: '' },
   memo: { 業種: '美容・サロン・治療院', 作りたいもの: 'その他・相談して決めたい' },
   theme: 'かんたん相談：その他・相談して決めたい',
-  recommendation: { kind: 'consult', name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '制作の範囲・期間はご相談後に確認', notes: [] },
+  recommendation: { kind: 'consult', name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '内容と素材の状況でご案内', notes: [] },
 };
 const quickPayload = () => ({
   ...payload(), id: '12345678-1234-4234-8234-123456789abc', form: 'quick',
@@ -277,6 +277,8 @@ function mailDependencies(client, brevo = async () => new Response('{}', { statu
 }
 test('新規保存のときだけ、通知と自動返信を送る', async t => {
   const client = await database(t), body = payload();
+  body.answers.budget = 1;
+  body.answers.deliverable = 2;
   const { deps, sent } = mailDependencies(client);
   assert.equal((await api.handleContact({ request: request(body), env: mailEnv() }, deps)).status, 201);
   assert.equal(sent.length, 2, '通知と自動返信の2通');
@@ -288,6 +290,8 @@ test('新規保存のときだけ、通知と自動返信を送る', async t => 
   assert.ok(reply.message.subject.includes(body.id), '受付番号が件名に入る');
   for (const { message } of sent) {
     assert.ok(message.textContent.includes(body.id));
+    assert.ok(message.textContent.includes('プラン: ホームページ＋予約（月8,000円）'));
+    assert.ok(message.textContent.includes('ホームページ＋予約 / 月8,000円（税込） / 内容と素材の状況でご案内'));
     assert.ok(!('headers' in message), 'Brevoは空のheadersを400で拒むのでキーごと省く');
   }
   // 同じ内容の再送では行が増えず、自動返信も重ねて届かない。

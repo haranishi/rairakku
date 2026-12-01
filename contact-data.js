@@ -10,7 +10,7 @@
     deliverable: { title: '作りたいものを教えてください。', label: '作りたいもの', options: ['ホームページ（複数ページ）', '1ページのLP', '予約・問い合わせの仕組み', 'Webアプリ・業務システム', '自動化・データ集計', '今あるサイトのリニューアル', 'その他・相談して決めたい'] },
     goal: { title: '3か月後、こうなっていたら嬉しいのは？', label: '目指したいこと', options: ['新しいお客さんが増える', '予約・問い合わせを自動で受け付けられる', '手作業が減って、本業に集中できる', 'お店・会社の魅力がきちんと伝わる', '数字を見て、次にやることが分かる', '気軽に相談できる相手がいる'] },
     timing: { title: 'いつごろ始めたいですか？', label: '希望の時期', options: ['できるだけ早く（1か月以内）', '3か月以内', '半年以内', 'まだ決めていない'] },
-    budget: { title: 'ご予算のイメージはありますか？', label: 'ご予算', options: ['〜10万円', '10〜30万円', '30〜100万円', '100万円〜', '相場を知りたい・未定'] }
+    budget: { title: '気になるプランはありますか？', label: 'プラン', options: ['ホームページ（月6,000円）', 'ホームページ＋予約（月8,000円）', '記事サポート（月19,800円）', 'Webアプリ・システム（お見積もり）', '相談して決めたい'] }
   };
   var descriptions = {
     intent: '答えに合わせて、質問を減らします。',
@@ -21,7 +21,7 @@
     deliverable: '規模と進め方の目安を出します。',
     goal: 'いちばん近いものを1つ。これが、ご相談の目的になります。',
     timing: '急ぎの場合は、小さく始める方法も考えます。',
-    budget: '「未定」で大丈夫です。相場も一緒にお伝えします。'
+    budget: '月額は税込です。ご相談のときに決めていただけます。'
   };
   Object.keys(questions).forEach(function (key) { questions[key].description = descriptions[key]; });
   function route(answers) {
@@ -31,7 +31,8 @@
     var kind = 'consult';
     if (answers.intent === 0) {
       if ([0, 5].includes(answers.deliverable)) kind = 'standard';
-      if ([1, 2].includes(answers.deliverable)) kind = 'simple';
+      if (answers.deliverable === 1) kind = 'simple';
+      if (answers.deliverable === 2) kind = 'booking-starter';
       if (answers.deliverable === 3) kind = 'custom';
       if (answers.deliverable === 4) kind = 'automation';
     } else {
@@ -42,27 +43,35 @@
       }
       if (answers.goal === 1) {
         if (existing) kind = 'booking-existing';
-        else if (answers.current === 0) kind = 'booking-starter';
-        else if (answers.current === 4) kind = 'simple';
+        else if ([0, 4].includes(answers.current)) kind = 'booking-starter';
       }
       if (answers.goal === 2) kind = 'discovery';
       if (answers.goal === 4) kind = 'analytics';
     }
     var plans = {
-      simple: { name: '小さく始める、サイト・導線づくり', description: 'まずは1ページのサイトを入口に。SNSや予約・問い合わせにつながる導線を整えます。', plan: 'Simple', price: '5万円〜', minPrice: 50000, period: '2〜4週間が目安' },
-      standard: { name: '魅力が伝わり、相談につながるサイトへ', description: '複数ページの構成・デザインから、検索されやすさや表示速度まで見直します。', plan: 'Standard', price: '30万円〜', minPrice: 300000, period: '2〜3か月が目安' },
-      'booking-starter': { name: '予約・問い合わせの入口をつくる', description: '予約ページを用意し、GoogleマップやLINEからつながる導線を整理します。', plan: 'Simple〜Standard', price: '5万円〜・連携する範囲でお見積もり', minPrice: 50000, period: '1〜2か月が目安' },
-      'booking-existing': { name: '今のサイトに、予約・問い合わせの仕組みを', description: '既存サイトを活かして予約・問い合わせ導線を追加し、Googleマップなどとの連携を考えます。', plan: '既存サイトの改善', price: '10〜30万円が目安', minPrice: 100000, period: '1〜2か月が目安' },
-      analytics: { name: '数字から、次の改善が分かる状態へ', description: 'GA4の計測設計と週次レポートの自動化をご提案します。サイト全体の作り直しを前提にしません。', plan: 'Simple〜', price: '5万円〜', minPrice: 50000, period: '2〜4週間が目安' },
-      custom: { name: '業務に合ったWebアプリ・システムを', description: '必要な機能と使う人を整理し、要件定義から設計・開発を進めます。', plan: 'Custom', price: '50万円〜', minPrice: 500000, period: '要件を整理した後にご提案' },
-      automation: { name: '自動化したい作業から、範囲を整理', description: 'まず対象の作業とデータを確認。小さな自動化はSimpleから、独自システムの開発はCustomを目安に考えます。', plan: 'Simple〜Custom', price: '5万円〜・規模に応じてお見積もり', minPrice: 50000, period: '要件を整理した後にご提案' },
-      discovery: { name: '手作業を減らす方法を、一緒に整理', description: 'まずは30分の無料相談で、業務のどこを自動化するか整理します。必要な範囲を決めてからご提案します。', plan: 'Custom・要件整理から', price: '制作費は要件を整理してお見積もり', minPrice: null, period: '制作範囲を決めてからご案内' },
-      consult: { name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '制作の範囲・期間はご相談後に確認' }
+      simple: { name: '小さく始める、サイト・導線づくり', description: '5ページまでのホームページを制作し、SNSからサイトや問い合わせフォームにつながる導線を整えます。', plan: 'ホームページ', price: '月6,000円（税込）', minPrice: 6000 },
+      articles: { name: '記事と数字で、育てていくサイトへ', description: '予約の受付に加えて、お知らせ・ブログの下書き月2本と、毎月の短いアクセス報告をお届けします。', plan: '記事サポート', price: '月19,800円（税込）', minPrice: 19800 },
+      standard: { name: '魅力が伝わり、相談につながるサイトへ', description: '複数ページの構成・デザインから、検索されやすさや表示速度まで見直します。', plan: 'ホームページ', price: '月6,000円（税込）', minPrice: 6000 },
+      'booking-starter': { name: '予約・問い合わせの入口をつくる', description: '予約ページを用意し、GoogleマップやLINEからつながる導線を整理します。', plan: 'ホームページ＋予約', price: '月8,000円（税込）', minPrice: 8000 },
+      'booking-existing': { name: '今のサイトに、予約・問い合わせの仕組みを', description: '既存サイトを活かして予約・問い合わせ導線を追加し、Googleマップなどとの連携を考えます。', plan: '既存サイトの改善', price: 'お見積もり', minPrice: null },
+      analytics: { name: '数字から、次の改善が分かる状態へ', description: 'GA4の計測設計と週次レポートの自動化をご提案します。サイト全体の作り直しを前提にしません。', plan: 'アクセス解析', price: 'お見積もり', minPrice: null },
+      custom: { name: '業務に合ったWebアプリ・システムを', description: '必要な機能と使う人を整理し、要件定義から設計・開発を進めます。', plan: 'Webアプリ・システム', price: 'お見積もり', minPrice: null },
+      automation: { name: '自動化したい作業から、範囲を整理', description: '対象の作業とデータを確認し、自動化する範囲を決めてお見積もりします。', plan: '業務の自動化', price: 'お見積もり', minPrice: null },
+      discovery: { name: '手作業を減らす方法を、一緒に整理', description: 'まずは30分の無料相談で、業務のどこを自動化するか整理します。必要な範囲を決めてからご提案します。', plan: '業務のご相談', price: 'お見積もり', minPrice: null },
+      consult: { name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null }
     };
-    var recommendation = Object.assign({ kind: kind }, plans[kind]);
-    var upperBudget = [100000, 300000, 1000000, null, null][answers.budget];
-    recommendation.notes = [];
-    if (upperBudget && recommendation.minPrice > upperBudget) recommendation.notes.push('ご予算に合わせて、優先する範囲を絞るところからご相談できます。');
+    // 希望プランを選んでいれば、提案が食い違わないようにそのプランに寄せる。
+    // 月額プランの外の仕事（Webアプリ・自動化・解析・今のサイトへの追加）は提案を変えず、注記を添える。
+    var monthly = ['simple', 'standard', 'booking-starter', 'consult'].includes(kind);
+    var chosen = ['simple', 'booking-starter', 'articles'][answers.budget];
+    var planNote = '';
+    if (chosen) {
+      if (!monthly) planNote = 'お選びの月額プランでできる範囲は、ご相談のときに確かめます。';
+      else if (answers.budget === 0 && kind === 'booking-starter') planNote = '予約の受付は、ホームページ＋予約（月8,000円）に含まれます。';
+      else if (!(answers.budget === 0 && kind === 'standard')) kind = chosen;
+    } else if (answers.budget === 3 && monthly) kind = 'custom';
+    var recommendation = Object.assign({ kind: kind, period: '内容と素材の状況でご案内' }, plans[kind]);
+    recommendation.notes = planNote ? [planNote] : [];
     if (answers.timing === 0 && !['simple', 'analytics', 'consult'].includes(kind)) recommendation.notes.push('1か月以内をご希望の場合は、先に公開する範囲を絞れるかご相談します。ご希望日までの完成を保証するものではありません。');
     return recommendation;
   }

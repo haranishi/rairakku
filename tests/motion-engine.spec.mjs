@@ -502,8 +502,8 @@ for (const tier of ['full', 'lite', 'reduced', 'off']) {
     await open(page, `&mo=${tier}`);
     await expect(page.locator('[data-mo-count]'), '金額の途中表示: 数え上げ属性を残さない').toHaveCount(0);
     const read = () => page.locator('#pricing .amount').evaluateAll(els => els.map(el => ({ text: el.textContent, small: el.querySelector('small')?.textContent })));
-    const expected = ['¥50,000 〜', '¥300,000 〜', '¥500,000 〜'].map(text => ({ text, small: ' 〜' }));
-    expect(await read(), '金額の途中表示: 進入前から最終値と波線の子要素を保つ').toEqual(expected);
+    const expected = ['¥6,000 / 月・税込', '¥8,000 / 月・税込', '¥19,800 / 月・税込'].map(text => ({ text, small: ' / 月・税込' }));
+    expect(await read(), '金額の途中表示: 進入前から最終値と月額単位の子要素を保つ').toEqual(expected);
     const immediate = await page.locator('#pricing .amount').evaluateAll(els => els.map(el => {
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
       return { text: el.textContent, small: el.querySelector('small')?.textContent };

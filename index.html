@@ -33,7 +33,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 </style>
 <!-- エンジンより先の描画で、ヒーローの文字がちらつかない印（mo-pre。motion.css・motion.js） -->
 <script>(function(){try{if(localStorage.getItem('lilac-motion')==='stopped')return}catch(e){}if(!/static|mo=(reduced|off)/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo-pre')})()</script>
-<link rel="stylesheet" href="styles.css?v=22" />
+<link rel="stylesheet" href="styles.css?v=23" />
 <link rel="stylesheet" href="motion.css?v=3" />
 <link rel="stylesheet" href="contact.css?v=4" />
 <!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
@@ -59,7 +59,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <meta name="twitter:description" content="秋田・由利本荘のWeb制作 Lilac（ライラック）。Webサイト・LP・Webアプリ・業務システム・自動化まで、企画から実装・運用まで一気通貫。" />
   <meta name="twitter:image" content="https://rairakku.com/assets/og.png" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lilac（ライラック）","alternateName":"ライラック","url":"https://rairakku.com/","logo":"https://rairakku.com/assets/emblem.png","founder":{"@type":"Person","name":"西原 一輝"},"areaServed":"秋田県","sameAs":["https://instagram.com/haranishi.lk"]}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Lilac（ライラック）","image":"https://rairakku.com/assets/og.png","url":"https://rairakku.com/","telephone":"+81-80-8477-7876","email":"lilac.webstudio00@gmail.com","address":{"@type":"PostalAddress","addressRegion":"秋田県","addressLocality":"由利本荘市","addressCountry":"JP"},"areaServed":"秋田県","priceRange":"¥¥","founder":{"@type":"Person","name":"西原 一輝"},"sameAs":["https://instagram.com/haranishi.lk"]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"Lilac（ライラック）","image":"https://rairakku.com/assets/og.png","url":"https://rairakku.com/","telephone":"+81-80-8477-7876","email":"lilac.webstudio00@gmail.com","address":{"@type":"PostalAddress","addressRegion":"秋田県","addressLocality":"由利本荘市","addressCountry":"JP"},"areaServed":"秋田県","priceRange":"月額プランは税込6,000円〜19,800円。このほかの制作・開発はお見積もり。","founder":{"@type":"Person","name":"西原 一輝"},"sameAs":["https://instagram.com/haranishi.lk"]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Lilac（ライラック）","url":"https://rairakku.com/"}</script>
 </head>
 <body class="has-floating-cta">
@@ -309,7 +309,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
           <p class="bx">アクセス解析・表示速度・改善まで<wbr>含め、<wbr>「問い合わせが<wbr>増える」状態を<wbr>目指します。</p></article>
         <article class="why-card" data-mo-reveal="rise" data-mo-delay="5" data-mo-spot><div class="why-card__no">05</div>
           <h3 class="bx">できること・できないことを、<wbr>正直に。</h3>
-          <p class="bx">実績も<wbr>数字も<wbr>盛りません。<wbr>最初に<wbr>範囲を<wbr>はっきり<wbr>お伝えし、<wbr><span class="nb">ソース・ドメイン・サーバー</span>も<wbr>お渡しします。</p></article>
+          <p class="bx">実績も<wbr>数字も<wbr>盛りません。<wbr>最初に<wbr>範囲と<wbr>解約の<wbr>条件を<wbr>はっきり<wbr>お伝えします。</p></article>
         <article class="why-card" data-mo-reveal="rise" data-mo-delay="6" data-mo-spot style="background:var(--ink);color:var(--paper);border-color:transparent">
           <div class="why-card__no" style="color:var(--gold-l)">＋</div>
           <h3 style="color:var(--paper)" class="bx"><span class="nb">秋田・由利本荘</span>から、<wbr>伴走します。</h3>
@@ -324,33 +324,33 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
       <header class="section__head section__head--center">
         <p class="eyebrow eyebrow--center" data-mo-reveal="rise">Pricing &middot; 04</p>
         <h2 class="display bx" data-mo-split="phrases" id="pricing-title">料金は、<em>正直に</em>。</h2>
-        <p class="lead bx" data-mo-reveal="rise">目安レンジを<wbr>最初に<wbr>提示します。<wbr>完全非公開にはしません。<wbr>まずは<wbr>無料の<wbr>お見積もりから。</p>
+        <p class="lead bx" data-mo-reveal="rise">料金は<wbr>月額の3プランです。<wbr>制作費は0円。<wbr>まずは<wbr>無料の<wbr>ご相談から。</p>
       </header>
 
       <div class="pricing">
         <article class="price-card" data-mo-reveal="rise" data-mo-delay="1" data-mo-tilt>
-          <p class="plan-en">Simple</p><p class="plan bx">シンプル</p>
-          <p class="amount">¥50,000<small> 〜</small></p>
-          <ul><li class="bx">1ページLP / 小規模サイト</li><li class="bx">スマホ最適化</li><li class="bx">お問い合わせ導線</li><li class="bx">公開・初期設定</li></ul>
+          <p class="plan-en">Website</p><p class="plan bx">ホームページ</p>
+          <p class="amount bx">¥6,000<small class="bx"> / 月・税込</small></p>
+          <ul><li class="bx">5ページまでの<wbr>制作</li><li class="bx">文章・写真の<wbr>直しは<wbr>回数無制限</li><li class="bx">問い合わせフォーム・スマホ対応</li><li class="bx">ドメインと<wbr>サーバー代込み</li></ul>
         </article>
         <article class="price-card is-featured" data-mo-reveal="rise" data-mo-delay="2" data-mo-tilt>
-          <span class="price-badge">人気<i aria-hidden="true"></i></span>
-          <p class="plan-en">Standard</p><p class="plan bx">スタンダード</p>
-          <p class="amount">¥300,000<small> 〜</small></p>
-          <ul><li class="bx">複数ページ・本格<wbr>デザイン</li><li class="bx">SEO・表示速度の<wbr>作り込み</li><li class="bx">Googleマップ・予約連携</li><li class="bx">GA4 計測設計</li></ul>
+          <p class="plan-en">Booking</p><p class="plan bx">ホームページ＋予約</p>
+          <p class="amount bx">¥8,000<small class="bx"> / 月・税込</small></p>
+          <ul><li class="bx">ホームページプランの<wbr>内容すべて</li><li class="bx">予約の<wbr>受付と<wbr>管理・確認メール</li><li class="bx">カードの<wbr>事前決済と<wbr>返金</li><li class="bx">Googleカレンダー・英語対応</li></ul>
         </article>
         <article class="price-card" data-mo-reveal="rise" data-mo-delay="3" data-mo-tilt>
-          <p class="plan-en">Custom</p><p class="plan bx">カスタム</p>
-          <p class="amount">¥500,000<small> 〜</small></p>
-          <ul><li class="bx">Webアプリ・予約・決済</li><li class="bx">システム / <wbr>自動化</li><li class="bx">多言語・<wbr>大規模</li><li class="bx">要件定義から</li></ul>
+          <p class="plan-en">Articles</p><p class="plan bx">記事サポート</p>
+          <p class="amount bx">¥19,800<small class="bx"> / 月・税込</small></p>
+          <ul><li class="bx">予約つきプランの<wbr>内容すべて</li><li class="bx">お知らせ・<wbr>ブログの<wbr>下書き月2本</li><li class="bx">公開は<wbr>お店で<wbr>（noteも<wbr>可）</li><li class="bx">毎月の<wbr>短い<wbr>アクセス報告</li></ul>
         </article>
       </div>
-      <p class="pricing-note reveal bx"><span class="pricing-note__seg">月額保守 <b>¥3,000</b><i aria-hidden="true">／</i></span><span class="pricing-note__seg"><span class="nb">ソース・ドメイン・サーバー</span>は<wbr> <b><span class="nb">お渡し＝資産が残る・縛りなし</span></b><i aria-hidden="true">／</i></span><span class="pricing-note__seg"><span class="nb">ドメイン・サーバー</span>費用は<wbr>別途</span></p>
+      <p class="pricing-note reveal bx"><span class="pricing-note__seg">制作費 <b>0円</b><i aria-hidden="true">／</i></span><span class="pricing-note__seg">最低利用期間なし<i aria-hidden="true">／</i></span><span class="pricing-note__seg">解約後は<wbr>サイトを<wbr>停止<wbr>（データは<wbr>税込5万円で<wbr>買い取り可）</span></p>
       <dl class="pricing-details">
-        <div><dt class="bx">制作期間の<wbr>目安</dt><dd class="bx">Simpleは2〜4週間、Standardは2〜3か月。Customは<wbr>要件整理後に<wbr>ご提案します。<wbr>素材と<wbr>要件が<wbr>確定してからの<wbr>目安で、<wbr>ご希望の<wbr>公開日と<wbr>合わせて<wbr>調整します。</dd></div>
-        <div><dt class="bx">修正回数・対象範囲</dt><dd class="bx">ページ数、<wbr>機能、<wbr>素材の<wbr>ご用意、<wbr>修正回数は<wbr>お見積もりで<wbr>確認します。<wbr>合意した<wbr>範囲を<wbr>超える<wbr>追加対応は、<wbr>事前に<wbr>料金を<wbr>ご案内します。</dd></div>
-        <div><dt class="bx">月額保守について</dt><dd class="bx"><span class="nb">月額3,000円</span>を<wbr>目安に、<wbr>対象とする<wbr><span class="nb">作業・頻度</span>を<wbr>ご契約前に<wbr>確認します。<wbr>更新や<wbr>機能追加を<wbr>無制限に<wbr>含むプランではありません。</dd></div>
-        <div><dt class="bx">お支払い前に、<wbr>総額を<wbr>確認</dt><dd class="bx">表示額は<wbr>参考価格です。<wbr>税の<wbr>扱い、<wbr><span class="nb">ドメイン・サーバー</span>代、<wbr>外部サービスの<wbr>利用料を<wbr>含め、<wbr>発生する<wbr>費用を<wbr>お見積もりで<wbr>明示します。</dd></div>
+        <div><dt class="bx">月額に<wbr>含まれるもの</dt><dd class="bx">日常の<wbr>直し<wbr>（文章・写真の<wbr>差し替え、<wbr>情報の<wbr>追加と<wbr>修正<span class="nb">）は</span><wbr>回数の<wbr>制限が<wbr>ありません。<wbr>受け付けた<wbr>順に<wbr>対応します。<wbr>独自ドメイン1件の<wbr>通常の<wbr>更新料と<wbr>サーバー代も<wbr>含みます。</dd></div>
+        <div><dt class="bx">別料金<wbr>（事前に<wbr>お見積もり）</dt><dd class="bx">会員機能、<wbr>ネットショップ、6ページ目以降の<wbr>追加、<wbr>デザインの<wbr>全面的な<wbr>作り直し、<wbr>撮影、<wbr>ロゴや<wbr>チラシの<wbr>制作、<wbr>有料の<wbr>外部サービス<wbr>（カード決済の<wbr>手数料など）。Webアプリや<wbr>業務システム、<wbr>自動化も<wbr>内容を<wbr>うかがってお見積もりします。<wbr>予約の<wbr>カード決済は、<wbr>お店の<wbr>名義で<wbr>決済会社への<wbr>お申し込みと<wbr>審査が<wbr>必要です。</dd></div>
+        <div><dt class="bx">お支払いと<wbr>解約</dt><dd class="bx">ご契約の月から<wbr>毎月<wbr>お支払いいただきます。<wbr>クレジットカードの<wbr>自動決済が<wbr>基本です<wbr>（銀行振込は<wbr>ご相談ください）。<wbr>解約は<wbr>いつでも<wbr>申し込め、<wbr>次の<wbr>支払日の<wbr>前日に<wbr>終了します。<wbr>お客様の<wbr>ご都合の<wbr>解約では、<wbr>公開前でも<wbr>支払い<wbr>済みの<wbr>月額は<wbr>返金しません。</dd></div>
+        <div><dt class="bx">解約後と<wbr>データ</dt><dd class="bx">サイトと<wbr>予約の<wbr>受付を<wbr>停止します。<wbr>ホームページの<wbr>データ<wbr>（ファイル一式<span class="nb">）は</span><wbr>税込5万円で<wbr>買い取れます。<wbr>引き継ぎは<wbr>ご相談の<wbr>うえ<wbr>お手伝いします。<wbr>ドメインを<wbr>移すときの<wbr>実費は<wbr>お客様の<wbr>ご負担です。<wbr>お預かりした<wbr>素材と<wbr>予約された<wbr>お客様の<wbr>情報は<wbr>ご契約者のものです。</dd></div>
+        <div><dt class="bx">記事サポートについて</dt><dd class="bx">検索の<wbr>順位や<wbr>問い合わせの<wbr>数を<wbr>保証するものではありません。</dd></div>
       </dl>
       <p class="pricing-cta reveal bx"><a class="btn btn--primary" data-mo-magnet href="#contact">この<wbr>内容で<wbr>無料相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a></p>
     </div>
@@ -374,7 +374,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
         <ol class="process" role="list">
           <li class="process-step bx"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">企画<span class="en">Plan</span></h3><p class="process-step__word bx">聞く。</p><p class="bx">目的・ターゲット・<wbr>ご予算を<wbr>お伺いし、<wbr><span class="nb">「何を達成したいか」を</span><wbr>一緒に<wbr>言葉にします。<wbr>できること／できないことと、<wbr><span class="nb">範囲・お見積もり</span>を<wbr>最初に<wbr>正直に<wbr>お伝えします。<wbr>無理な営業はしません。</p></div></li>
           <li class="process-step bx"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">制作<span class="en">Build</span></h3><p class="process-step__word bx">描く。</p><p class="bx">情報設計から<wbr>デザイン、<wbr>実装まで。<wbr>途中で<wbr>実際の<wbr>画面を<wbr>見ていただきながら、<wbr>認識の<wbr>ズレを<wbr>早めに<wbr>潰します。</p></div></li>
-          <li class="process-step bx"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">運用<span class="en">Operate</span></h3><p class="process-step__word bx">届ける。</p><p class="bx">表示速度・SEO・計測タグを<wbr>整えて<wbr>公開します。<wbr><span class="nb">ソース・ドメイン・サーバー</span>は<wbr>お客様の<wbr>資産としてお渡しします。<wbr>公開後の<wbr>保守<wbr><span class="nb">（月額3,000円が目安）も</span><wbr>ご相談ください。</p></div></li>
+          <li class="process-step bx"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">運用<span class="en">Operate</span></h3><p class="process-step__word bx">届ける。</p><p class="bx">表示速度・SEO・計測タグを<wbr>整えて<wbr>公開します。<wbr>公開後の<wbr>日常の<wbr>直しは<wbr>月額に<wbr>含みます。<wbr>解約の<wbr>条件と<wbr>データの<wbr>扱いは、<wbr>ご契約の<wbr>前に<wbr>お伝えします。</p></div></li>
           <li class="process-step bx"><div class="process-step__no"></div><svg class="process-step__bloom" viewBox="0 0 640 640" fill="none" aria-hidden="true"><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /><ellipse cx="320" cy="320" rx="126" ry="282" /></svg><div class="process-step__body"><h3 class="bx">改善<span class="en">Grow</span></h3><p class="process-step__word bx">咲かせる。</p><p class="bx">公開してからが<wbr>本番です。<wbr>アクセス解析を<wbr>見ながら、<wbr>問い合わせが<wbr><span class="nb">「増える」状態へ</span><wbr>伴走します。</p></div></li>
         </ol>
         <div class="scene__dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -528,8 +528,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 
 <script src="app.js?v=17"></script>
 <script src="motion.js?v=3"></script>
-<script src="contact-data.js?v=3"></script>
-<script src="contact.js?v=4"></script>
+<script src="contact-data.js?v=5"></script>
+<script src="contact.js?v=6"></script>
 <script src="contact-quick.js?v=2"></script>
 </body>
 </html>

@@ -57,7 +57,7 @@ const expected = [
   ['standard', 'booking-existing', 'discovery', 'standard', 'analytics', 'consult'],
   ['standard', 'booking-existing', 'discovery', 'standard', 'analytics', 'consult'],
   ['standard', 'booking-existing', 'discovery', 'standard', 'analytics', 'consult'],
-  ['simple', 'simple', 'discovery', 'simple', 'analytics', 'consult'],
+  ['simple', 'booking-starter', 'discovery', 'simple', 'analytics', 'consult'],
   ['consult', 'consult', 'discovery', 'consult', 'analytics', 'consult'],
 ];
 for (const intent of [1, 2]) {
@@ -72,16 +72,48 @@ for (const intent of [1, 2]) {
   }
 }
 test('作りたいもの7種類に合う提案', () => {
-  ['standard', 'simple', 'simple', 'custom', 'automation', 'standard', 'consult'].forEach((kind, deliverable) => {
+  ['standard', 'simple', 'booking-starter', 'custom', 'automation', 'standard', 'consult'].forEach((kind, deliverable) => {
     assert.equal(data.recommendation({ intent: 0, deliverable }).kind, kind);
   });
 });
-test('予算・時期の注記は必要なときだけ付く', () => {
+test('月額と個別見積もりを区別し、希望プランは5択で受け付ける', () => {
+  assert.deepEqual(data.questions.budget.options, [
+    'ホームページ（月6,000円）', 'ホームページ＋予約（月8,000円）', '記事サポート（月19,800円）',
+    'Webアプリ・システム（お見積もり）', '相談して決めたい',
+  ]);
+  for (const deliverable of [0, 1, 5]) {
+    const rec = data.quickRecommendation({ deliverable });
+    assert.deepEqual([rec.plan, rec.price, rec.minPrice], ['ホームページ', '月6,000円（税込）', 6000]);
+  }
+  const booking = data.quickRecommendation({ deliverable: 2 });
+  assert.deepEqual([booking.plan, booking.price, booking.minPrice], ['ホームページ＋予約', '月8,000円（税込）', 8000]);
+  for (const answers of [{ intent: 0, deliverable: 3 }, { intent: 0, deliverable: 4 },
+    { current: 1, goal: 1 }, { current: 1, goal: 4 }, { goal: 2 }]) {
+    const rec = data.recommendation(answers);
+    assert.deepEqual([rec.price, rec.minPrice, rec.period], ['お見積もり', null, '内容と素材の状況でご案内']);
+  }
+});
+test('プランの希望を一括予算として扱わず、時期の注記だけ付ける', () => {
   const low = data.recommendation({ intent: 0, deliverable: 3, budget: 1, timing: 0 });
   assert.equal(low.notes.length, 2);
+  assert.match(low.notes[0], /ご相談のときに確かめます/);
+  assert.match(low.notes[1], /1か月以内/);
   const enough = data.recommendation({ intent: 0, deliverable: 3, budget: 2, timing: 2 });
-  assert.deepEqual(enough.notes, []);
+  assert.deepEqual(enough.notes, ['お選びの月額プランでできる範囲は、ご相談のときに確かめます。']);
+  assert.equal(enough.price, 'お見積もり');
   assert.equal(data.recommendation({ intent: 0, deliverable: 6, budget: 0, timing: 0 }).notes.length, 0);
+});
+test('選んだ希望プランと提案の金額が食い違わない', () => {
+  const price = answers => data.recommendation({ intent: 0, ...answers }).price;
+  assert.equal(price({ deliverable: 0, budget: 0 }), '月6,000円（税込）');
+  assert.equal(price({ deliverable: 0, budget: 1 }), '月8,000円（税込）');
+  assert.equal(price({ deliverable: 0, budget: 2 }), '月19,800円（税込）');
+  assert.equal(price({ deliverable: 2, budget: 2 }), '月19,800円（税込）');
+  assert.equal(price({ deliverable: 0, budget: 3 }), 'お見積もり');
+  assert.equal(price({ deliverable: 0, budget: 4 }), '月6,000円（税込）');
+  const needsBooking = data.recommendation({ intent: 0, deliverable: 2, budget: 0 });
+  assert.equal(needsBooking.price, '月8,000円（税込）');
+  assert.match(needsBooking.notes[0], /予約の受付は/);
 });
 test('サーバーとブラウザ共通: 前後の空白を正規化、URLクエリ等を除外', () => {
   const result = data.validateContactFields({ ...contact(), url: 'https://example.invalid/site?discard=yes#part' }, true);

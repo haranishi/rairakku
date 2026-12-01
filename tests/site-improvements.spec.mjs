@@ -304,8 +304,8 @@ test('未公開記事noindex・仮文言の除去・料金条件', async ({ page
     await expect(page.locator('main')).not.toContainText('プレースホルダー');
   }
   await page.goto('/services.html?skip-loader');
-  await expect(page.locator('.pricing-details')).toContainText('修正回数');
-  await expect(page.locator('.pricing-details')).toContainText('税の扱い');
+  await expect(page.locator('.pricing-details')).toContainText('回数の制限がありません');
+  await expect(page.locator('.pricing-details')).toContainText('税込5万円');
 });
 
 test('計測は同一PCのみ・自由記入とURLクエリは記録しない', async ({ page, request, baseURL }) => {
@@ -451,7 +451,7 @@ test('テーマ変更は他の回答を残し、相談の目的に合った提�
   await expect(page.locator('.wizard-theme')).toContainText('数字');
   await page.locator('#wizard-next').click(); await select(page, 'timing', 3); await select(page, 'budget', 4);
   await expect(page.locator('.wizard-recommendation')).toContainText('GA4');
-  await expect(page.locator('.wizard-recommendation')).toContainText('5万円〜');
+  await expect(page.locator('.wizard-recommendation')).toContainText('お見積もり ／ 内容と素材の状況でご案内');
   await expect(page.locator('.wizard-summary')).toContainText('ある。でも古い・スマホで見づらい');
   await expect(page.locator('.wizard-summary')).toContainText('予約・問い合わせの対応に追われる');
 });

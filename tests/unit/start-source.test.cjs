@@ -13,7 +13,7 @@ let tree;
 before(async () => { tree = (await import('parse5')).parse(html); });
 const byId = id => all(tree, n => attr(n, 'id') === id)[0];
 
-test('v3 §4-3: 確定コピー、順序、価格と別途注記を保つ', () => {
+test('v3 §4-3: 確定コピー、順序、月額と注記を保つ', () => {
   const visible = text(tree).replace(/\s/g, '');
   const copies = [
     'WEBSITE PRODUCTION · AKITA', 'Website', 'ホームページ制作', 'お店のことを、ちゃんと届ける。',
@@ -22,13 +22,13 @@ test('v3 §4-3: 確定コピー、順序、価格と別途注記を保つ', () =
     'SNSだけでは、お店のことが伝わらない', '何を頼めばいいか、費用が分からない',
     '当てはまるものを選ぶと、相談にそのまま引き継がれます。',
     'One Window', '窓口ひとつ', '企画から公開後まで、西原ひとりが担当します。',
-    'Honest Price', '料金は先に', '料金の目安を先にお伝えします。無料は見積もりまで。',
-    'Yours', 'お渡し・縛りなし', 'ソース・ドメイン・サーバーは、お客様の資産としてお渡しします。',
-    'ご相談から公開まで', 'STEP 01', 'ご希望と予算をお聞きします。', 'STEP 02', '金額と範囲をお伝えします。',
+    'Honest Price', '料金は先に', 'ご相談・お見積もり・簡単なご提案は無料です。制作費は0円です。',
+    'Terms', '縛りなし', '最低利用期間はありません。解約すると公開を停止し、データは税込5万円で買い取れます。',
+    'ご相談から公開まで', 'STEP 01', 'ご希望と状況をお聞きします。', 'STEP 02', 'プランと範囲、別料金の有無をお伝えします。',
     'STEP 03', '途中で実際の画面をお見せします。', 'STEP 04', '公開・運用', '公開後も、改善に伴走します。', 'ご契約後',
     'GT-R体験ドライブ「GTR TOKYO」', '訪日ゲスト向けの多言語サイト。表示の高速化からGA4計測まで、運用を支援。',
-    'サイトを見る ↗', '料金（目安）', 'Simple', 'Standard', 'Custom', '1ページ', '複数ページ', '多言語・大規模',
-    'ドメイン代・サーバー代は、別にかかります。', '保守は月3,000円が目安。総額は、見積もりで先にお伝えします。',
+    'サイトを見る ↗', '月額プラン', 'ホームページ', 'ホームページ＋予約', '記事サポート',
+    '独自ドメイン1件の通常の更新料とサーバー代は月額に含みます。', 'ご契約の月から月額が始まります。別料金の作業は事前にお見積もりします。',
     '窓口は、西原ひとり。', '秋田・由利本荘から、全国オンラインで対応します。',
     'まずは、気軽にご相談ください。メール・電話・Instagramでも受け付けています。',
     '選んだ内容', '選び直す', 'お仕事は？（必須）', '＋ 希望の時期・ひとことを足す（任意）',
@@ -39,8 +39,8 @@ test('v3 §4-3: 確定コピー、順序、価格と別途注記を保つ', () =
   const sections = all(tree, n => n.tagName === 'section');
   assert.deepEqual(sections.map(n => text(all(n, x => x.tagName === 'h2')[0] || {})), ['', 'Problem', 'Strength', 'Flow', 'Works', 'Price', 'Contact']);
   const lp = read('lp.html').replace(/<[^>]+>/g, '').replace(/\s/g, '');
-  for (const amount of ['¥50,000〜', '¥300,000〜', '¥500,000〜']) { assert.ok(visible.includes(amount)); assert.ok(lp.includes(amount)); }
-  assert.ok(lp.includes('3,000円'));
+  for (const amount of ['¥6,000', '¥8,000', '¥19,800']) { assert.ok(visible.includes(amount + '月額（税込）')); assert.ok(lp.includes(amount)); }
+  assert.ok(lp.includes('制作費0円'));
   for (const banned of ['買い切り', '月額なし', '無料試作']) assert.ok(!visible.includes(banned), banned);
 });
 
@@ -129,7 +129,7 @@ test('Problemの注記・グループ名・相談導線と保護句', () => {
   assert.equal(text(byId(attr(card, 'aria-labelledby'))), 'こんなお悩みはありませんか？');
   const cta = all(card, n => n.tagName === 'a')[0];
   assert.equal(attr(cta, 'href'), '#contact'); assert.equal(text(cta), '無料で相談する');
-  for (const phrase of ['無料は見積もりまで。', '表示の高速化', '運用を支援。']) assert.equal(all(tree, n => hasClass(n, 'nb') && text(n) === phrase).length, 1);
+  for (const phrase of ['制作費は0円です。', '表示の高速化', '運用を支援。']) assert.equal(all(tree, n => hasClass(n, 'nb') && text(n) === phrase).length, 1);
   assert.equal(attr(all(tree, n => hasClass(n, 'start-header'))[0], 'id'), 'header');
 });
 
