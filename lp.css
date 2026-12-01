@@ -486,9 +486,17 @@
 .lp-process { max-width: 760px; }
 .lp-note { max-width: 46em; color: var(--ink-2); }
 
-/* 料金: 5項目めが片側だけに入り、右下に穴ができていた。「〜」は最低価格の意味を持つので、小さく薄くせず読める大きさにする。 */
-@media (min-width: 761px) { .lp-page .pricing-details > div:nth-child(5) { grid-column: 1 / -1; } }
+/* 料金の単位（/ 月・税込）は読める大きさにする。詳細は6項目なので2列のまま3段に並ぶ。 */
 .lp-page .price-card .amount small { font-size: 1.3rem; color: var(--ink-2); }
+/* 320px では「¥19,800 / 月・税込」が1行に入らないことがあるので、単位だけ次の行へ送れるようにする（2026-12-01）。 */
+@media (max-width: 420px) {
+  .lp-page .price-card .amount { white-space: normal; line-height: 1.3; }
+  .lp-page .price-card .amount small { display: inline-block; margin-left: .25em; font-size: 1rem; }
+}
+@media (max-width: 359px) {
+  .lp-page .price-card .amount { font-size: 2.15rem; }
+  .lp-page .price-card .amount small { font-size: .9rem; }
+}
 
 /* できること: 左の見出しを、右の一覧の上端にそろえる。 */
 .lp-scope { align-items: start; }

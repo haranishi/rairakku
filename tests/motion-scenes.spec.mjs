@@ -8,7 +8,7 @@ import { measureScroll } from './motion-shared.mjs';
 const chromiumOnly = (browserName, why) => test.skip(browserName !== 'chromium', why);
 const chapters = '#works, #services, #why, #pricing, #about, #contact';
 const headings = '#works-title, #services-title, #why-title, #pricing-title, #about-title, #contact-title';
-const amounts = ['¥50,000 〜', '¥300,000 〜', '¥500,000 〜'];
+const amounts = ['¥6,000 / 月・税込', '¥8,000 / 月・税込', '¥19,800 / 月・税込'];
 const files = ['index', 'works', 'services', 'about', 'blog', 'news', '404', 'legal', 'privacy', 'privacy-mozaiker', 'privacy-sonomama-code'];
 
 test.beforeEach(async ({ page }) => {

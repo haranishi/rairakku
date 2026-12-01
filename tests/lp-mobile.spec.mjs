@@ -51,7 +51,7 @@ test('E8: 375pxで保護語を行の途中で割らない（全ての出現）',
   await open(page, '&mo=off');
   await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); // 閉じたFAQの答えも描いて測る
   const lines = await lineTexts(page, 'main p, main li, main dd, main dt, main h1, main h2, main h3, main summary, main figcaption, main .btn, main .textlink');
-  for (const term of ['ソース・ドメイン・サーバー', '月額保守', 'お見積もり', '月額3,000円', '2営業日以内', 'ご契約後']) {
+  for (const term of ['独自ドメイン1件', '税込5万円', 'お見積もり', '19,800円', '2営業日以内', 'ご契約の月から']) {
     const count = s => s.split(term).length - 1;
     let seen = 0;
     for (const item of lines) {

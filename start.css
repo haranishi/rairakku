@@ -79,6 +79,7 @@ html:has(.start-page) { scroll-padding-top:0; }
 .start-amount,.start-number { font-variant-numeric:lining-nums; }
 .start-step .start-caption { font-family:var(--f-serif-en); font-weight:500; font-variant-numeric:lining-nums; letter-spacing:.12em; }
 .start-price-grid article>p:last-child { color:var(--ink-3); font-size:15px; }
+.start-price-grid .start-plan-desc { grid-column:1/-1; font-size:14px; color:var(--ink-2); }
 .start-cost-note { display:flex; align-items:center; gap:20px; padding:20px 24px; margin-top:48px; border-color:var(--line-soft); }
 .start-cost-note .start-phase { flex-shrink:0; margin:0; }
 .start-cost-note p { color:var(--ink-2); font-size:15px; }

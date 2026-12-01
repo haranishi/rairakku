@@ -375,7 +375,7 @@ test('直接POSTはハニーポットを拒否し、固定した期待値で保�
     contact: { name: 'Quick Name', email: 'quick@example.invalid', company: 'Quick Shop', url: '', phone: '', notes: 'Quick Notes https://example.invalid/notes', area: '', referral: '', links: '' },
     memo: { 業種: '美容・サロン・治療院', 作りたいもの: 'その他・相談して決めたい' },
     theme: 'かんたん相談：その他・相談して決めたい',
-    recommendation: { kind: 'consult', name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '制作の範囲・期間はご相談後に確認', notes: [] },
+    recommendation: { kind: 'consult', name: 'まずは、やりたいことを一緒に整理', description: '30分の無料相談で、今の状況と優先したいことを整理します。作るものが決まっていなくても大丈夫です。', plan: '無料相談', price: '相談・お見積もり無料', minPrice: null, period: '内容と素材の状況でご案内', notes: [] },
   });
 });
 

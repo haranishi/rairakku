@@ -1,6 +1,6 @@
 const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
-const { readFileSync, existsSync, statSync } = require('node:fs');
+const { readFileSync, readdirSync, existsSync, statSync } = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const read = f => readFileSync(path.join(root, f), 'utf8');
@@ -38,12 +38,49 @@ test('名刺は実画像と同じ寸法を予約し、表裏の説明と原寸�
   }
 });
 
-test('U1: 料金・保守注記・期間・範囲・総額がホームと一致', () => {
-  const prices = doc => byClass(doc, 'price-card').map(card => [findText(card, 'plan-en'), findText(card, 'amount')]);
-  assert.equal(prices(lp).length, 3); assert.deepEqual(prices(lp), prices(home));
-  assert.equal(findText(lp, 'pricing-note'), findText(home, 'pricing-note'));
-  const rows = doc => one(doc, x => has(x, 'pricing-details')).childNodes.filter(x => x.tagName === 'div').map(norm);
-  assert.equal(rows(lp).length, 5); assert.deepEqual(rows(lp).slice(0, 4), rows(home));
+const monthlyPlans = [
+  ['Website', 'ホームページ', '6,000'],
+  ['Booking', 'ホームページ＋予約', '8,000'],
+  ['Articles', '記事サポート', '19,800'],
+];
+test('U1: 月額3プラン・詳細・FAQ・特商法で金額と条件が一致する', async () => {
+  const { parse } = await import('parse5');
+  const rows = doc => byClass(doc, 'pricing-details')[0].childNodes.filter(n => n.tagName === 'div').map(norm);
+  const homeRows = rows(home);
+  assert.equal(homeRows.length, 5);
+  assert.deepEqual(rows(lp).slice(0, -1), homeRows);
+  assert.ok(rows(lp).at(-1).startsWith('無料の範囲'));
+  const services = parse(read('services.html'));
+  assert.deepEqual(rows(services), homeRows);
+  const features = doc => byClass(doc, 'price-card').map(card => all(card, n => n.tagName === 'li').map(text));
+  for (const doc of [lp, home, services]) {
+    const cards = byClass(doc, 'price-card');
+    assert.deepEqual(cards.map(c => [findText(c, 'plan-en'), findText(c, 'plan'), findText(c, 'amount')]),
+      monthlyPlans.map(([en, name, price]) => [en, name, '¥' + price + '/月・税込']));
+    assert.deepEqual(cards.map(c => has(c, 'is-featured')), [false, true, false]);
+    for (const c of cards) assert.doesNotMatch(text(c), /人気/);
+    assert.deepEqual(features(doc).map(items => items.length), [4, 4, 4]);
+    assert.deepEqual(features(doc), features(home));
+    const note = byClass(doc, 'pricing-note')[0];
+    assert.equal(norm(note).replaceAll('／', ''), '制作費0円最低利用期間なし解約後はサイトを停止（データは税込5万円で買い取り可）');
+  }
+  const question = data().find(s => s['@type'] === 'FAQPage').mainEntity.find(q => q.name === '費用の総額は、どう決まりますか？');
+  assert.ok(question.acceptedAnswer.text.includes('月額（' + monthlyPlans.map(p => p[2] + '円').join('・') + '、税込）'));
+  const legal = parse(read('legal.html'));
+  const row = one(legal, n => n.tagName === 'th' && text(n) === '販売価格').parentNode;
+  assert.ok(text(row).includes('月額プラン（税込・制作費0円）：' + monthlyPlans.map(([, name, price]) => name + ' ' + price + '円').join('、') + '。'));
+});
+
+test('公開ページの本文・メタ情報・構造化データ・フォームに旧料金や人気の札を載せない', () => {
+  const oldTerms = /¥(?:50,000|300,000|500,000|3,000)|(?:5万円|50,000円)[〜～]|50,000円から|30万円|50万円|月額?3,000|お渡し・縛りなし|お渡し＝|「人気」の札|class="price-badge/;
+  const files = [...readdirSync(root).filter(f => f.endsWith('.html')),
+    ...readdirSync(path.join(root, 'lab'), { recursive: true }).filter(f => f.endsWith('.html')).map(f => path.join('lab', f)),
+    'contact-data.js', 'contact.js'];
+  for (const f of files) {
+    const source = read(f);
+    assert.doesNotMatch(source, oldTerms, f);
+    assert.doesNotMatch(source.replace(/<[^>]*>/g, ''), oldTerms, f);
+  }
 });
 // 禁止表現は、可視テキストだけでなく、検索結果・共有画面・読み上げに出る所（title・meta・alt・title属性・aria-label・構造化データ）にも持ち込まない。
 // 独立レビュー（2026-10-29）で、似顔絵の alt を「補助金で完全無料」に変えても旧検査が通ることが分かり、対象を広げた。
@@ -59,7 +96,10 @@ function publicStrings() {
   return out;
 }
 test('U2: 公開される文字列（本文・title・meta・alt・aria-label・構造化データ）に禁止表現を持ち込まない', () => {
-  for (const s of publicStrings()) assert.doesNotMatch(s, FORBIDDEN, s.slice(0, 40));
+  for (const s of publicStrings()) {
+    const checked = s.replace(/制作費(?:は)?0円/g, '').replaceAll('Webアプリや業務システム、自動化も内容をうかがってお見積もりします。', '');
+    assert.doesNotMatch(checked, FORBIDDEN, s.slice(0, 40));
+  }
 });
 test('U3: 無料は相談・見積もり・提案の範囲に限る', () => {
   const body = one(lp, n => n.tagName === 'body');
@@ -70,28 +110,28 @@ test('U3: 無料は相談・見積もり・提案の範囲に限る', () => {
     assert.ok(scope, `無料の範囲がない: ${node.value}`);
     assert.match(norm(scope), /相談|見積もり|ご提案/);
   }
-  // 「無料はここまで・制作は有料でご契約後に始まる」を、4つの節それぞれで、文ごと確かめる。
-  // 独立レビュー（2026-10-29）で、ヒーローの「ご契約後」を「ご契約前」に変えても旧検査（各節に「有料」か「ご契約後」のどちらかがあればよい）が通ることが分かり、
-  // 契約の前後を取り違える改変を検知できるよう、文そのものの一致に変えた。
+  // 制作費と毎月の支払い開始時期を、各節の文として検査する。
   const sentences = {
-    top: ['ご相談・お見積もり・簡単なご提案までは、費用がかかりません。', '制作は、内容と金額にご納得いただき、ご契約後に始まります。'],
-    flow: ['制作は、ご契約後に始まります。'],
-    pricing: ['ご相談・お見積もり・簡単なご提案までは無料です。制作は有料で、ご契約後に始まります。'],
-    faq: ['ご相談・お見積もり・簡単なご提案までは無料です。制作は有料で、内容と金額にご納得いただき、ご契約後に始まります。'],
+    top: ['ご相談・お見積もり・簡単なご提案までは、費用がかかりません。', '制作費は0円です。ご契約の月から月額が始まります。'],
+    flow: ['制作費は0円です。ご契約の月から月額が始まります。'],
+    pricing: ['ご相談・お見積もり・簡単なご提案までは無料です。制作費は0円で、ご契約の月から月額が始まります。'],
+    faq: ['ご相談・お見積もり・簡単なご提案までは無料です。制作費は0円で、ご契約の月から月額が始まります。'],
   };
   for (const [id, list] of Object.entries(sentences)) for (const s of list) assert.ok(norm(byId(id)).includes(norm(s)), `${id}: ${s}`);
-  // 進め方は、切り取り線の上の段に「ここまで無料」、下の段に「ここから有料」の札を持つ。独立レビュー第2回（2026-10-30）で、
+  // 進め方は、切り取り線の上の段に「ここまで無料」、下の段に「ここから月額」の札を持つ。独立レビュー第2回（2026-10-30）で、
   // この札を消しても旧U3が通ると指摘されたため、札そのものを検査する（契約の前後の一文だけでは、無料の範囲の脱落を見逃す）。
-  assert.deepEqual(byClass(byId('flow'), 'lp-step__tag').slice(0, 2).map(norm), ['ここまで無料', 'ここから有料']);
+  assert.deepEqual(byClass(byId('flow'), 'lp-step__tag').slice(0, 2).map(norm), ['ここまで無料', 'ここから月額']);
 });
 function data() { return all(lp, n => n.tagName === 'script' && attr(n, 'type') === 'application/ld+json').map(n => JSON.parse(n.childNodes.map(c => c.value || '').join(''))); }
 test('U4: FAQ・価格・パンくずが構造化データと一致', () => {
   const schemas = data(); assert.equal(schemas.length, 4);
   const faq = schemas.find(s => s['@type'] === 'FAQPage'); assert.equal(faq.mainEntity.length, 9);
-  const screen = byClass(lp, 'lp-faq__item').map(n => [norm(one(n, x => x.tagName === 'summary')), findText(n, 'lp-faq__a')]);
-  assert.deepEqual(faq.mainEntity.map(q => [norm(q.name), norm(q.acceptedAnswer.text)]), screen);
+  const screen = byClass(lp, 'lp-faq__item').map(n => [text(one(n, x => x.tagName === 'summary')), text(byClass(n, 'lp-faq__a')[0])]);
+  assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), screen);
   const service = schemas.find(s => s['@type'] === 'Service');
-  assert.deepEqual(service.offers.map(o => o.priceSpecification.minPrice), byClass(lp, 'amount').map(n => Number(norm(n).replace(/\D/g, ''))));
+  assert.deepEqual(service.offers.map(o => o.priceSpecification.price), byClass(lp, 'amount').map(n => Number(norm(n).replace(/\D/g, ''))));
+  assert.deepEqual(service.offers.map(o => [o.name, o.priceSpecification.priceCurrency, o.priceSpecification.unitCode, o.priceSpecification.valueAddedTaxIncluded]),
+    monthlyPlans.map(([, name]) => [name, 'JPY', 'MON', true]));
   assert.equal(schemas.find(s => s['@type'] === 'BreadcrumbList').itemListElement.at(-1).item, 'https://rairakku.com/lp');
 });
 test('U5: メタデータ・言語・見出し・画像寸法', () => {
@@ -99,7 +139,7 @@ test('U5: メタデータ・言語・見出し・画像寸法', () => {
   const title = 'ホームページ制作｜Lilac（ライラック）秋田・由利本荘';
   assert.equal(text(one(lp, n => n.tagName === 'title')), title);
   for (const key of ['og:title', 'twitter:title']) assert.equal(meta(key), title);
-  const description = '秋田・由利本荘のホームページ制作 Lilac（ライラック）。企画から公開後の改善まで窓口ひとつで担当します。ご相談・お見積もり・簡単なご提案は無料。ソース・ドメイン・サーバーはお渡しで、縛りはありません。';
+  const description = '秋田・由利本荘のホームページ制作 Lilac（ライラック）。制作費0円・月額6,000円（税込）から。ご相談・お見積もり・簡単なご提案は無料。最低利用期間はありません。';
   for (const key of ['description', 'og:description', 'twitter:description']) assert.equal(meta(key), description);
   assert.equal(attr(one(lp, n => attr(n, 'rel') === 'canonical'), 'href'), 'https://rairakku.com/lp');
   assert.equal(meta('og:url'), 'https://rairakku.com/lp');
@@ -148,7 +188,7 @@ test('U9: ホームのID付き規則と衝突するIDを使わない／LPのCSS�
 });
 test('U8: 必須の主張と特商法へのリンクが残る', () => {
   const copy = norm(one(lp, n => n.tagName === 'body'));
-  for (const term of ['お見積もり', 'ご契約後', 'ソース・ドメイン・サーバー', '縛りなし', '月額3,000円', '2営業日以内', '個人事業']) assert.ok(copy.includes(term), term);
+  for (const term of ['お見積もり', 'ご契約の月から', '独自ドメイン1件', '縛りなし', '税込5万円', '2営業日以内', '個人事業']) assert.ok(copy.includes(term), term);
   assert.ok(all(lp, n => n.tagName === 'a' && attr(n, 'href') === 'legal.html' && /特定商取引法/.test(text(n))).length);
 });
 // なぜ必要か: 「かんたん相談」のフォームは、ページを開いた時点（JS前）から画面にある静的なHTMLで、ホームとLPに同じものが2つある。

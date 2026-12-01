@@ -148,7 +148,7 @@
     form.append(title('相談メモができました。'), el('p', data.theme(answers), 'wizard-theme'));
     var rec = data.recommendation(answers);
     var box = el('div', undefined, 'wizard-recommendation');
-    box.append(el('p', rec.plan, 'wizard-badge'), el('h4', rec.name), el('p', rec.description), el('p', rec.price + ' ／ ' + rec.period), note('料金・期間は目安です。素材と要件の確定後に、税の扱い・修正回数・保守範囲を含む正式なお見積もりをご案内します。'));
+    box.append(el('p', rec.plan, 'wizard-badge'), el('h4', rec.name), el('p', rec.description), el('p', rec.price + ' ／ ' + rec.period), note(rec.minPrice === null ? '内容をうかがったうえで、範囲と金額を事前にお見積もりします。' : '月額プランの制作費は0円です。プランに含まれる範囲を確認し、別料金の作業は事前にお見積もりします。'));
     rec.notes.forEach(function (text) { box.append(note(text)); });
     form.append(box);
     var list = el('dl', undefined, 'wizard-summary');
