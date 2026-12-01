@@ -1,4 +1,14 @@
-/* LP layout uses the shared paper, ink, gold and lilac tokens. */
+/* 案内ページ（/lp）。色は墨・ライラック・金・白（生成り）の4色とその濃淡だけを使う。 */
+.lp-page {
+  --lp-ink: #231b29;
+  --lp-lilac: #6f4b82;
+  --lp-gold: #b8923f;
+  --lp-gold-ink: #7d5f1e;
+  --lp-gold-light: #f2d48a;
+  --lp-paper: #faf8f5;
+  --lp-tint: #f3eef6;
+  --lp-line: #e5dfe8;
+}
 
 /* ホームの [data-scene]（章の演出）には頼らず、日本語の折り返しと字形だけをLPに合わせる。
    これが無いと <wbr> の切れ目が効かず、「お見積もり」などがWebKitで行の途中で割れる。 */
@@ -6,516 +16,365 @@
 .lp-page .display { font-feature-settings: "palt"; }
 .lp-page main .bx, .lp-page .site-footer .bx { word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
 .lp-page .price-card li.bx { display: block; }
-.lp-page .price-card li.bx::before { margin-right: 10px; }
 .lp-page .pricing-details { max-width: none; }
 @media (max-width: 980px) { .lp-page .price-card { max-width: none; } }
 
+.lp-page .section { padding-block: clamp(56px, 5.6vw, 80px); }
+.lp-page main .section__head { margin-bottom: clamp(22px, 2.8vw, 36px); }
+.lp-page main h2.display { color: var(--lp-ink); font: 900 clamp(22px, 2.7vw, 34px)/1.45 var(--f-jp); letter-spacing: .01em; }
+.lp-page main h2.display em { color: var(--lp-lilac); font: inherit; font-style: normal; }
+.lp-page .nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; }
+.lp-page .textlink { min-height: 44px; }
+.lp-page .btn:focus-visible { outline-offset: 3px; }
+
+/* ---------- ヘッダー ---------- */
+.lp-page .site-header { height: 76px; padding: 8px clamp(20px, 3vw, 48px); background: white; border-bottom: 1px solid var(--lp-line); }
+.lp-page .header-cta {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;
+  border-radius: 8px; background: var(--lp-lilac); color: white; font-weight: 700; box-shadow: none;
+}
+.lp-page .header-cta:hover { background: var(--lp-ink); transform: none; box-shadow: none; }
+
+/* ---------- 最初の画面 ---------- */
+/* 写真は明るさだけを使い、色はライラックにそろえる。 */
 .lp-hero {
-  padding-block: clamp(112px, 12vw, 150px) 64px;
+  padding: 90px clamp(20px, 3vw, 48px) 24px;
+  background: linear-gradient(180deg, #231b291f, #231b298c),
+    var(--lp-lilac) url("assets/lp/hero-bg.webp") center / cover no-repeat;
+  background-blend-mode: normal, luminosity;
 }
-.lp-board {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 10px;
+.lp-hero__layout {
+  min-height: min(calc(100svh - 114px), 680px);
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(345px, 32vw, 400px);
+  grid-template-areas: "copy chips" "copy draft";
+  gap: 30px clamp(22px, 2.4vw, 40px); align-content: center;
 }
-.lp-tile {
-  min-width: 0;
+.lp-hero__main { grid-area: copy; min-width: 0; align-self: end; container-type: inline-size; }
+.lp-hero__chips { grid-area: chips; display: flex; justify-content: center; gap: clamp(8px, 1.1vw, 16px); }
+.lp-hero__chips li {
+  width: clamp(98px, 8.4vw, 108px); aspect-ratio: 1; display: grid; place-content: center; text-align: center;
+  background: white; border: 3px solid var(--lp-gold); border-radius: 50%; box-shadow: 0 4px 14px #231b2940;
+  color: var(--lp-ink); font-size: 13px; font-weight: 700; line-height: 1.5;
 }
-.lp-board > .lp-tile {
-  padding: clamp(20px, 2.6vw, 32px);
-  border-radius: var(--radius);
+.lp-hero__chips b { color: var(--lp-lilac); font-size: clamp(19px, 1.7vw, 23px); font-weight: 900; line-height: 1.25; white-space: nowrap; }
+.lp-hero__chips li:first-child b { font-size: clamp(32px, 3.1vw, 42px); }
+.lp-title { display: grid; justify-items: start; gap: 7px; padding-inline: 6px; font: 900 clamp(30px, 6.8cqw, 56px)/1.24 var(--f-jp); letter-spacing: -.02em; }
+.lp-title > span {
+  width: fit-content; max-width: 100%; padding: .06em .34em .1em; transform: skewX(-10deg);
+  background: var(--lp-ink); color: white; white-space: nowrap; box-shadow: 0 4px 12px #231b2940;
 }
-.lp-tile--lead {
-  grid-column: 1 / 8;
-  grid-row: 1;
-  background: var(--surface);
-  border: 1px solid var(--line);
+.lp-title > .lp-hero__area { margin: 0 0 2px 1.4em; padding: .24em .7em; background: white; color: var(--lp-ink); font-size: clamp(12px, 1.2vw, 16px); font-weight: 700; letter-spacing: .04em; }
+.lp-title > .lp-copy-main { margin-left: .3em; background: white; color: var(--lp-ink); font-size: 1.3em; }
+.lp-title > :nth-child(3) { margin-left: .2em; }
+.lp-title strong { color: var(--lp-gold-light); font-size: 1.2em; white-space: nowrap; }
+.lp-title small { font-size: .48em; }
+
+/* 無料のホームページ案の申し込み */
+.lp-draft-wrap { grid-area: draft; min-width: 0; }
+.lp-page .hero__cta.lp-draft-steps { display: block; width: auto; margin: 0; }
+.lp-draft { position: relative; padding: 26px clamp(15px, 1.7vw, 24px) 16px; border-radius: 14px; background: white; box-shadow: 0 10px 34px #231b2940; }
+.lp-draft__ribbon {
+  position: absolute; inset: 0 5% auto; transform: translateY(-62%);
+  padding: 8px 4px; border-radius: 6px; background: var(--lp-lilac); color: white; text-align: center; font-weight: 700; line-height: 1.35;
 }
-.lp-eyebrow {
-  font-size: 13px;
+.lp-draft__ribbon::after { content: ""; position: absolute; left: calc(50% - 8px); top: 100%; border: 8px solid transparent; border-top-color: var(--lp-lilac); }
+.lp-draft__ribbon strong { color: var(--lp-gold-light); font-size: 1.15em; }
+.lp-draft h2 { color: var(--lp-ink); font: 900 clamp(20px, 1.9vw, 24px)/1.4 var(--f-jp); text-align: center; }
+.lp-draft__mock { display: block; width: min(100%, 250px); height: auto; margin: 6px auto; }
+.lp-draft__note { color: var(--ink-2); font-size: 13px; line-height: 1.6; }
+.lp-draft fieldset { min-width: 0; border: 0; margin: 8px 0 0; padding: 0; }
+.lp-draft legend { width: 100%; padding: 0; margin-bottom: 6px; font-weight: 700; line-height: 1.45; }
+.lp-draft legend small { display: inline-block; color: var(--lp-lilac); font-size: 13px; }
+.lp-draft__choice {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; padding: 8px 12px;
+  border: 1px solid #8e8394; border-radius: 8px; background: white; cursor: pointer; font-size: 15px;
 }
-/* H1の折れ目は、句ごとの保護（nb）と空白で決めている。WebKit は text-wrap: balance で行数を増やす（375pxで3行が4行になる）ので、均さない。 */
-.lp-title {
-  text-wrap: wrap;
-  font-size: clamp(1.9rem, 3.6vw, 3rem);
-  line-height: 1.4;
-  margin-block: 0 18px;
-  letter-spacing: 0;
+.lp-draft__choice:is(:hover, :focus-within, :has(:checked)) { background: var(--lp-tint); border-color: var(--lp-lilac); }
+.lp-draft__choice input { width: 18px; height: 18px; accent-color: var(--lp-lilac); }
+.lp-draft label[for] { display: block; margin: 10px 0 3px; font-size: 14px; font-weight: 700; }
+.lp-draft :is(input:not([type=radio], [type=checkbox]), select) {
+  width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid #8e8394; border-radius: 6px; background: white; color: var(--ink); font: inherit; font-size: 16px;
 }
-/* H1は「地域と事業の小見出し」＋「本見出し」の2段（検索で地域名が見出しに入るように。2026-11-29）。小見出しは以前の欧文の眉の見た目を引き継ぐ。 */
-.lp-title .lp-eyebrow {
-  display: flex;
-  margin-bottom: 18px;
-  font-weight: 500;
-  line-height: 1.6;
-  letter-spacing: .12em;
+.lp-draft input + .lp-draft__note { margin-top: 8px; }
+.lp-draft__error { font-size: 14px; color: #972c43; }
+.lp-draft__error a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+.lp-draft__actions, .lp-center { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 18px; }
+.lp-draft__actions[hidden] { display: none; }
+.lp-draft__actions { justify-content: flex-start; margin-top: 8px; }
+.lp-draft__actions button { min-height: 44px; min-width: 44px; cursor: pointer; }
+.lp-draft__actions button.btn { padding-block: 6px; }
+.lp-draft__actions [data-back] { font: inherit; border: 0; background: transparent; text-decoration: underline; }
+.lp-draft-steps + .lp-draft__note { margin-top: 10px; }
+#quick-draft-note { padding: 14px 18px; margin-bottom: 12px; border-left: 4px solid var(--lp-lilac); background: var(--lp-tint); }
+
+/* ---------- 悩み ---------- */
+.lp-pain { background: var(--lp-paper); }
+.lp-pain__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 960px; margin-inline: auto; }
+.lp-pain__list li {
+  display: grid; align-content: center; justify-items: center; gap: 14px; padding: 26px 8px 22px;
+  border: 1px solid var(--lp-line); border-radius: 12px; background: white; color: var(--lp-ink);
+  text-align: center; font-size: 16px; font-weight: 700; line-height: 1.65;
 }
-.lp-title__main {
-  display: block;
+.lp-issue-icon { display: grid; place-items: center; width: 84px; aspect-ratio: 1; border-radius: 50%; background: var(--lp-lilac); color: white; }
+.lp-issue-icon svg { width: 46px; height: 46px; }
+
+/* ---------- 解決（1画面で読める長さにする） ---------- */
+.lp-answer { background: var(--lp-lilac); color: white; }
+.lp-page main .lp-answer h2.display, .lp-page main .lp-answer h2.display em { color: white; }
+.lp-page main .lp-answer h2.display em { color: var(--lp-gold-light); }
+.lp-solutions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 1080px; margin-inline: auto; list-style: none; }
+.lp-solution { display: flex; flex-direction: column; align-items: center; padding: 22px 16px 20px; border-radius: 12px; background: white; color: var(--lp-ink); text-align: center; }
+.lp-number { padding-bottom: 4px; border-bottom: 2px solid var(--lp-gold); color: var(--lp-gold-ink); font: 700 14px/1.3 var(--f-jp); letter-spacing: .12em; }
+.lp-page main .lp-solution h3 { margin-top: 14px; font: 700 15px/1.5 var(--f-jp); }
+.lp-solution h3 strong { display: block; margin-top: 2px; color: var(--lp-lilac); font: 900 clamp(24px, 2.7vw, 36px)/1.3 var(--f-jp); white-space: nowrap; }
+.lp-solution p { margin-top: 10px; font-size: 14px; line-height: 1.7; text-wrap: pretty; }
+.lp-answer__foot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 16px 40px; margin-top: 28px; }
+.lp-representative { display: flex; align-items: center; gap: 12px; }
+.lp-representative img { width: 56px; flex: none; border-radius: 8px; }
+.lp-representative p { font-size: 14px; }
+.lp-page .lp-answer .btn { background: white; color: var(--lp-lilac); font-weight: 700; }
+.lp-page .lp-answer .btn:hover { background: var(--lp-tint); }
+.lp-page .lp-answer :focus-visible, .lp-page .lp-closing :focus-visible { outline-color: var(--lp-gold-light); }
+
+/* ---------- 制作実績 ---------- */
+.lp-projects { background: white; }
+.lp-projects .lp-works { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 20px; max-width: 1080px; margin-inline: auto; }
+.lp-projects .lp-work { display: flex; flex-direction: column; min-width: 0; background: none; border: 0; border-radius: 0; overflow: visible; box-shadow: none; }
+.lp-work:focus-within { box-shadow: none; }
+.lp-projects .work-card__media { border: 1px solid var(--lp-line); border-radius: 10px; overflow: hidden; }
+.lp-projects .lp-work__body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 10px 2px 0; }
+.lp-projects .work-card__tags { margin-bottom: 6px; }
+.lp-projects .work-card__tags .tag:not(:first-child) { display: none; }
+.lp-projects .tag { border-color: var(--lp-gold); font-family: var(--f-jp); letter-spacing: .04em; }
+.lp-page main .lp-projects h3 { font: 700 16px/1.5 var(--f-jp); }
+.lp-page .lp-projects .lp-copy { margin-top: 4px; font-size: 14px; line-height: 1.65; }
+.lp-projects .work-card__result { flex-wrap: wrap; width: 100%; gap: 0 14px; margin-top: auto; padding-top: 2px; border: 0; font-size: 13px; }
+.lp-projects .lp-note { text-align: center; font-size: 13px; }
+.lp-works__more { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 28px; }
+
+/* ---------- 料金 ---------- */
+.lp-pricing { background: var(--lp-paper); }
+.lp-page .lp-pricing .lead { margin-top: 8px; font-size: 14px; }
+.lp-pricing .pricing { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; max-width: 960px; margin-inline: auto; }
+.lp-page .lp-pricing .price-card { padding: 24px 18px; border: 1px solid var(--lp-line); border-radius: 12px; background: white; box-shadow: none; text-align: center; }
+.lp-page .lp-pricing .price-card.is-featured { border: 2px solid var(--lp-lilac); }
+.lp-pricing .price-card .plan-en { display: none; }
+.lp-page .lp-pricing .price-card .plan { margin: 0; font: 700 16px/1.5 var(--f-jp); }
+.lp-page .lp-pricing .price-card .amount { margin-top: 6px; color: var(--lp-lilac); font: 900 clamp(26px, 3vw, 36px)/1.25 var(--f-jp); white-space: normal; }
+.lp-page .lp-pricing .price-card .amount small { display: block; margin-top: 4px; color: var(--ink-2); font-size: 12px; font-weight: 500; }
+.lp-pricing .price-card ul { gap: 7px; margin-top: 14px; }
+.lp-pricing .price-card li { justify-content: center; padding-top: 7px; border-top: 1px solid var(--lp-line); }
+.lp-pricing .price-card li::before, .lp-page .price-card li.bx::before { content: none; }
+.lp-page .lp-pricing .price-card li.lp-copy { font-size: 14px; line-height: 1.55; }
+.lp-br { display: none; }
+/* 狭い画面の改行位置（表と注は、成り行きで折ると語の切れ目が不自然になる） */
+.sp-br, .xs-br { display: none; }
+.lp-keep { white-space: nowrap; }
+.lp-keep wbr { display: none; }
+@media (max-width: 980px) { .lp-compare .sp-br { display: inline; } }
+@media (max-width: 639px) { .sp-br { display: inline; } }
+@media (max-width: 359px) { .xs-br { display: inline; } }
+.lp-price-mark { max-width: 960px; margin: 12px auto 0; color: var(--ink-3); font-size: 12px; text-align: center; }
+.lp-page .lp-pricing .pricing-note { margin-top: 10px; font-size: 14px; }
+.lp-price-more { max-width: 960px; margin: 14px auto 0; border: 1px solid var(--lp-line); border-radius: 10px; background: white; }
+.lp-price-more summary { min-height: 48px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; font-weight: 700; }
+.lp-price-more .pricing-details { margin-top: 0; padding: 18px; }
+.lp-page .lp-pricing .pricing-cta { margin-top: 20px; }
+.lp-page .lp-pricing .pricing-cta .btn--primary { justify-content: center; width: auto; min-height: 48px; background: var(--lp-lilac); font-size: 14px; }
+.lp-page .lp-pricing .pricing-cta .btn--primary:hover { background: var(--lp-ink); }
+
+/* ---------- 比較（自社の列を目立たせる） ---------- */
+.lp-versus { background: white; }
+.lp-compare { width: 100%; max-width: 960px; margin-inline: auto; table-layout: fixed; border-spacing: 0; font-size: 15px; line-height: 1.55; background: white; }
+.lp-compare th, .lp-compare td { padding: 15px 8px; border-bottom: 1px solid var(--lp-line); text-align: center; vertical-align: middle; word-break: keep-all; overflow-wrap: anywhere; line-break: strict; }
+.lp-compare th:first-child { width: 19%; }
+.lp-compare thead th { background: var(--lp-paper); font-size: 1em; }
+.lp-compare thead th:first-child { background: transparent; }
+.lp-compare th[scope="row"] { background: var(--lp-paper); color: var(--lp-ink); font-size: 1em; }
+.lp-compare tr > :nth-child(2) { width: 31%; border-inline: 3px solid var(--lp-lilac); background: var(--lp-tint); }
+.lp-compare thead th:nth-child(2) { border-top: 3px solid var(--lp-lilac); border-radius: 10px 10px 0 0; background: var(--lp-lilac); color: white; font-size: 1.12em; }
+.lp-compare td b { display: block; color: var(--lp-lilac); font-size: 1.18em; }
+.lp-compare .lp-sub { display: block; margin-top: 2px; color: var(--ink-2); font-size: .86em; }
+.lp-compare tbody tr:first-child td b { font-size: 2em; line-height: 1.15; }
+.lp-compare tbody tr:last-child td:nth-child(2) { border-bottom: 3px solid var(--lp-lilac); border-radius: 0 0 10px 10px; }
+.lp-compare-mark { max-width: 960px; margin: 10px auto 0; color: var(--ink-3); font-size: 12px; line-height: 1.7; }
+.lp-closing { max-width: 960px; margin: 36px auto 0; padding: 30px 20px; border-radius: 16px; background: var(--lp-lilac); color: white; text-align: center; }
+.lp-page main .lp-closing h3 { color: white; font: 900 clamp(20px, 2.3vw, 28px)/1.5 var(--f-jp); }
+.lp-closing > p:first-of-type { margin-top: 6px; font-size: 14px; }
+.lp-closing .lp-center { margin-top: 18px; gap: 12px 16px; }
+.lp-page .lp-closing .btn { justify-content: center; min-height: 52px; min-width: min(100%, 264px); font-weight: 700; box-shadow: none; }
+.lp-page .lp-closing .lp-btn-light { background: white; color: var(--lp-lilac); }
+.lp-page .lp-closing .lp-btn-light:hover { background: var(--lp-tint); }
+.lp-page .lp-closing .lp-btn-ghost { border: 1.5px solid white; background: transparent; color: white; }
+.lp-page .lp-closing .lp-btn-ghost:hover { background: #ffffff1f; }
+
+.lp-page #faq { background: var(--lp-paper); }
+.lp-page #contact { background: white; padding-bottom: clamp(88px, 9vw, 132px); }
+
+/* ---------- タブレットとスマホ ---------- */
+@media (max-width: 980px) {
+  .lp-page .site-header { height: 64px; padding-inline: clamp(8px, 3vw, 22px); gap: 8px; }
+  .lp-page .site-header .brand { gap: 5px; }
+  .lp-page .site-header .nav { display: none; }
+  .lp-page .hamburger { display: flex; flex: 0 0 44px; }
+  .lp-page .header-cta { margin: 0; padding: 6px 12px; font-size: 13px; }
+  .lp-hero {
+    --photo-height: clamp(430px, 112vw, 600px);
+    padding: 72px clamp(12px, 3.5vw, 28px) 28px;
+    background: linear-gradient(to bottom, #231b291a, #231b2973 calc(var(--photo-height) - 130px), var(--lp-ink) var(--photo-height)),
+      var(--lp-lilac) url("assets/lp/hero-bg.webp") center top / max(100%, calc(var(--photo-height) * 1.52)) auto no-repeat;
+    background-blend-mode: normal, luminosity;
+  }
+  .lp-hero__layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "chips" "copy" "draft"; min-height: 0; gap: 0; max-width: 600px; margin-inline: auto; }
+  .lp-hero__chips { gap: clamp(8px, 3vw, 16px); }
+  .lp-hero__chips li { width: clamp(78px, 21.5vw, 100px); border-width: 2px; font-size: clamp(10px, 2.9vw, 13px); }
+  .lp-hero__chips b { font-size: clamp(14px, 4.1vw, 20px); }
+  .lp-hero__chips li:first-child b { font-size: clamp(25px, 7.4vw, 36px); }
+  .lp-hero__main { margin: clamp(70px, 18.5vw, 86px) 0 34px; }
+  .lp-title { gap: 5px; font-size: clamp(19px, 6.5cqw, 38px); }
+  .lp-draft-wrap { width: min(100%, 420px); justify-self: center; }
+  .lp-draft__mock { width: min(100%, 230px); }
+  .lp-pain__list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; }
+  .lp-solutions { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 640px; }
+  .lp-projects .lp-works { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 720px; }
 }
-.lp-lead {
-  font-size: 16px;
+@media (max-width: 639px) {
+  .lp-page .section { padding-block: 40px; }
+  .lp-page main .section__head { margin-bottom: 18px; }
+  .lp-page main h2.display { font-size: 21px; }
+
+  .lp-pain__list { gap: 8px; }
+  .lp-pain__list li { gap: 9px; padding: 15px 2px 13px; border-radius: 10px; font-size: clamp(12px, 3.3vw, 14px); line-height: 1.6; }
+  .lp-issue-icon { width: 46px; }
+  .lp-issue-icon svg { width: 26px; height: 26px; }
+
+  .lp-page #solution { padding-block: 28px; }
+  .lp-solutions { gap: 8px; }
+  .lp-solution { padding: 12px 8px; border-radius: 10px; }
+  .lp-number { font-size: 11px; }
+  .lp-page main .lp-solution h3 { margin-top: 7px; font-size: 12px; }
+  .lp-solution h3 strong { font-size: clamp(19px, 5.6vw, 23px); }
+  .lp-solution p { margin-top: 5px; font-size: 12px; line-height: 1.6; }
+  .lp-answer__foot { flex-direction: column; gap: 10px; margin-top: 14px; }
+  .lp-representative img { width: 44px; }
+  .lp-representative p { font-size: 12px; line-height: 1.6; }
+  .lp-representative .textlink { font-size: 12px; min-height: 32px; }
+  .lp-answer__foot .lp-center { gap: 0 16px; }
+  .lp-page .lp-answer .btn { min-height: 46px; padding: 8px 20px; font-size: 13px; }
+  .lp-answer__foot .lp-center .textlink { font-size: 13px; }
+
+  /* 実績は、画像を左にした一覧にする */
+  .lp-projects .lp-works { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lp-projects .lp-work { display: grid; grid-template-columns: clamp(104px, 32vw, 136px) minmax(0, 1fr); align-items: center; gap: 12px; padding: 8px; border: 1px solid var(--lp-line); border-radius: 10px; }
+  .lp-projects .work-card__media { aspect-ratio: 16 / 11; border-radius: 6px; }
+  .lp-projects .work-card__media img { width: 100%; height: 100%; object-fit: cover; }
+  .lp-projects .lp-work__body { padding: 0; }
+  .lp-projects .work-card__tags { margin-bottom: 3px; }
+  .lp-page .lp-projects .tag { padding: 1px 8px; font-size: 10px; }
+  .lp-page main .lp-projects h3 { font-size: 13px; line-height: 1.5; }
+  .lp-projects .lp-work__body > .lp-copy { display: none; }
+  .lp-projects .work-card__result { font-size: 12px; }
+  .lp-projects .lp-status { display: none; }
+  .lp-projects .work-card__result .textlink { min-height: 36px; font-size: 12px; }
+  .lp-page .lp-note { margin-block: 14px 6px; font-size: 11px; }
+  .lp-works__more { font-size: 13px; }
+
+  /* 料金は、縦に3枚の小さい札にする */
+  .lp-pricing .pricing { grid-template-columns: minmax(0, 1fr); gap: 8px; max-width: 480px; }
+  .lp-page .lp-pricing .price-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 14px 14px 12px; text-align: left; }
+  .lp-page .lp-pricing .price-card .plan { font-size: 14px; }
+  .lp-page .lp-pricing .price-card .amount { margin: 0; font-size: 23px; text-align: right; }
+  .lp-page .lp-pricing .price-card .amount small { display: inline; font-size: 11px; }
+  .lp-pricing .price-card ul { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--lp-line); }
+  .lp-pricing .price-card li { justify-content: flex-start; padding: 0; border: 0; }
+  .lp-page .lp-pricing .price-card li.lp-copy { font-size: 12px; }
+  .lp-page .price-card li.bx::before { content: "✓"; content: "✓" / ""; margin-right: 5px; color: var(--lp-gold-ink); font-weight: 700; }
+  .lp-page .lp-pricing .price-card li.lp-copy br { display: none; }
+  .lp-price-mark { font-size: 11px; }
+  .lp-page .lp-pricing .pricing-note { font-size: 12px; }
+
+  /* 比較は3列にして、項目名はほかの2列の上に出す。ライラックの列は切れ目のない1本にする（表の役割は属性で保つ） */
+  .lp-compare, .lp-compare thead, .lp-compare tbody { display: block; }
+  .lp-compare { max-width: 480px; font-size: 13px; }
+  .lp-compare tr { position: relative; display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, .96fr) minmax(0, 1.04fr); }
+  .lp-compare th, .lp-compare td { padding: 9px 1px; white-space: nowrap; }
+  .lp-compare wbr { display: none; }
+  .lp-compare thead th { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .lp-compare td { display: block; align-content: center; }
+  .lp-compare th:first-child, .lp-compare tr > :nth-child(2) { width: auto; }
+  .lp-compare tr > :nth-child(2) { padding-inline: 4px; }
+  .lp-compare thead th:first-child { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .lp-compare th[scope="row"] { grid-area: 1 / 2 / 2 / 4; padding: 5px 8px; border-bottom: 0; font-size: 13px; color: var(--lp-gold-ink); }
+  .lp-compare tbody td:nth-child(2) { grid-area: 1 / 1 / 3 / 2; }
+  .lp-compare tbody td:nth-child(3) { grid-area: 2 / 2; }
+  .lp-compare tbody td:nth-child(4) { grid-area: 2 / 3; }
+  .lp-compare td b { font-size: 1.08em; }
+  .lp-compare .lp-sub { font-size: 13px; }
+  .lp-compare thead th:nth-child(2) { font-size: 14px; }
+  .lp-compare tbody tr:first-child td b { font-size: 1.7em; }
+  .lp-compare-mark { max-width: 480px; font-size: 11px; }
+  .lp-closing { max-width: 480px; margin-top: 24px; padding: 22px 14px; }
+  .lp-page main .lp-closing h3 { font-size: 19px; }
+  .lp-closing > p:first-of-type { font-size: 12px; }
+  .lp-closing .lp-center { flex-direction: column; margin-top: 14px; }
+  .lp-page .lp-closing .btn { width: 100%; min-height: 48px; font-size: 14px; }
+
+  .lp-page .lp-faq__item summary { min-height: 48px; padding: 14px 40px 14px 0; font-size: 14px; }
+  .lp-faq__item summary::after { top: 12px; }
+  .lp-page .lp-faq__a, .lp-page .lp-faq__a p { font-size: 14px; }
 }
-.lp-hero__cta {
-  justify-content: flex-start;
-  align-items: center;
-  margin: 24px 0 0;
-  width: 100%;
+@media (max-width: 359px) {
+  .lp-page main h2.display { font-size: 19px; }
+  .lp-page main #solution-title { font-size: 17.5px; }
+  .lp-projects .lp-work { grid-template-columns: 92px minmax(0, 1fr); gap: 8px; }
+  .lp-pricing .price-card ul { grid-template-columns: minmax(0, 1fr); }
 }
-.lp-tile--free {
-  grid-column: 1 / 6;
-  grid-row: 2;
-  color: var(--paper);
-  background: var(--ink);
-}
-.lp-label {
-  display: block;
-  font-size: 16px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  color: var(--gold-ink);
-}
-.lp-tile--free .lp-label {
-  color: var(--gold-l);
-}
-/* 切り取り線: 点線＋はさみ。「ここまで無料／ここから有料」は文字で別に書くので、線は飾り（aria-hidden）。 */
-.lp-cut {
-  position: relative;
-  border-top: 2px dotted var(--gold);
-  margin-block: 24px;
-  height: 1px;
-}
-.lp-cut::before {
-  content: "\2702\FE0E";
-  position: absolute;
-  left: 14px;
-  top: -.62em;
-  padding-inline: 6px;
-  background: var(--ink);
-  color: var(--gold-l);
-  font-size: 18px;
-  line-height: 1;
-}
-.lp-tile--shot {
-  grid-column: 8 / 13;
-  grid-row: 1;
-  background: var(--paper-2);
-  align-content: center;
-}
-.lp-browser {
-  border: 1px solid var(--line-gold);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: var(--surface);
-}
-.lp-browser__bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 12px;
-  color: var(--gold-ink);
-  background: var(--paper);
-  font-size: 13px;
-}
-.lp-browser img {
-  width: 100%;
-  height: auto;
-}
-.lp-tile figcaption {
-  font-size: 13px;
-  margin-top: 14px;
-}
-.lp-tile--own {
-  grid-column: 6 / 10;
-  grid-row: 2;
-  background: var(--lilac-soft);
-}
-.lp-tile--face {
-  grid-column: 10 / 13;
-  grid-row: 2;
-  background: var(--paper-3);
-}
-.lp-tile--face img {
-  width: 100%;
-  height: 170px;
-  object-fit: cover;
-  object-position: top;
-  border-radius: var(--radius);
-}
-.lp-face-name {
-  display: block;
-  margin-top: 4px;
-}
-.lp-voices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 20px;
-}
-.lp-voice {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 28px;
-}
-.lp-voice h3 {
-  font-family: var(--f-serif-jp);
-  font-size: 18px;
-  font-weight: 500;
-  line-height: 1.7;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--line-gold);
-}
-.lp-voice p {
-  margin-top: 20px;
-}
-.lp-page .lp-small {
-  font-size: 13px;
-}
-.lp-page .lp-copy {
-  font-size: 16px;
-}
-/* 進め方の1段 = 番号｜本文。styles.css の .process-step__body { grid-area: body } は、ホームの #process が grid-template-areas を
-   定義する前提の規則。LPには定義が無く、暗黙の列が増えて本文が右へ飛んでいた。LPで定義する（!important は使わない）。 */
-.lp-step {
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "no body";
-  align-items: start;
-}
-.lp-step .process-step__no {
-  grid-area: no;
-}
-.lp-step__en {
-  margin-left: 14px;
-  font-family: var(--f-caps);
-  font-size: 13px;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: var(--gold-ink);
-}
-.lp-step__tag {
-  margin-block: 8px;
-}
-.lp-cut--process {
-  grid-column: 1 / -1;
-  width: 100%;
-  margin-bottom: 0;
-}
-.lp-cut--process::before {
-  background: var(--paper);
-  color: var(--gold-ink);
-}
-.lp-note {
-  font-size: 16px;
-  margin-block: 28px 16px;
-}
-.lp-works {
-  display: grid;
-  gap: 48px;
-}
-/* 1件1帯: 画像は左（偶数番目でも左のまま）。ホームの #works の素地（枠なし）には頼らず、LPで直接書く。 */
-.lp-work {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  background: none;
-  border: 0;
-  border-radius: 0;
-  overflow: visible;
-  box-shadow: none;
-  transform: none;
-}
-.lp-work:hover, .lp-work:focus-within {
-  box-shadow: none;
-  transform: none;
-}
-.lp-work .work-card__media {
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-.lp-work__body {
-  padding: 0;
-}
-.lp-card {
-  width: 100%;
-  height: auto;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
-}
-.lp-about-copy {
-  margin-block: 20px;
-}
-.lp-profile {
-  margin-block: 28px;
-}
-.lp-profile > div {
-  display: grid;
-  grid-template-columns: 5em minmax(0, 1fr);
-  padding-block: 12px;
-  border-bottom: 1px solid var(--line);
-}
-.lp-profile dt {
-  color: var(--gold-ink);
-}
-.lp-faq__item {
-  border-top: 1px solid var(--line-gold);
-}
-.lp-faq__item:last-child {
-  border-bottom: 1px solid var(--line-gold);
-}
+
+/* ---------- 共通の小さな部品・FAQ・相談 ---------- */
+.lp-page .lp-small { font-size: 12px; }
+.lp-page .lp-copy { font-size: 16px; }
+.lp-note { margin: 24px auto 12px; max-width: 46em; color: var(--ink-2); font-size: 16px; }
+.lp-faq__item { border-top: 1px solid var(--lp-line); }
+.lp-faq__item:last-child { border-bottom: 1px solid var(--lp-line); }
 .lp-faq__item summary {
-  position: relative;
-  min-height: 56px;
-  padding: 20px 44px 20px 0;
-  cursor: pointer;
-  list-style: none;
-  font-weight: 500;
+  position: relative; min-height: 56px; padding: 20px 44px 20px 0; cursor: pointer; list-style: none; font-weight: 500;
+  text-wrap: balance; line-break: strict;
 }
-.lp-faq__item summary::-webkit-details-marker {
-  display: none;
-}
-.lp-faq__item summary::after {
-  content: "+";
-  position: absolute;
-  right: 12px;
-  top: 18px;
-  color: var(--gold-ink);
-  font-size: 22px;
-}
-.lp-faq__item[open] summary::after {
-  content: "−";
-}
-.lp-faq__item summary:focus-visible {
-  outline: 2px solid var(--gold-ink);
-  outline-offset: 3px;
-}
-.lp-faq__a {
-  padding: 0 24px 24px 0;
-  max-width: 72ch;
-}
+.lp-faq__item summary::-webkit-details-marker { display: none; }
+.lp-faq__item summary::after { content: "+"; content: "+" / ""; position: absolute; right: 12px; top: 18px; color: var(--lp-gold-ink); font-size: 22px; }
+.lp-faq__item[open] summary::after { content: "−"; content: "−" / ""; }
+.lp-faq__item summary:focus-visible { outline: 2px solid var(--lp-gold-ink); outline-offset: 3px; }
+.lp-faq__a { padding: 0 24px 24px 0; max-width: 72ch; }
 /* 相談: 左=見出しと連絡先、右=かんたん相談フォームと相談メモ（ホームと同じ並び。フォームと相談メモの部品は contact.css）。
    右の列がいちばん長いので、左の列は長いフォームの横で追従させる（画面の高さが足りないときは追従しない）。 */
-.lp-contact {
-  display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
-  grid-template-areas: "side memo";
-  gap: 32px clamp(32px, 5vw, 72px);
-  align-items: start;
-}
-.lp-contact__side {
-  grid-area: side;
-  min-width: 0;
-  display: grid;
-  gap: 28px;
-  align-content: start;
-}
-.lp-contact__intro {
-  min-width: 0;
-}
-.lp-contact__memo {
-  grid-area: memo;
-  min-width: 0;
-}
-.lp-contact .contact-wizard {
-  width: 100%;
-  margin: 0;
-}
-.lp-contact__hint {
-  margin-top: 20px;
-  max-width: 60ch;
-  color: var(--ink-2);
-}
-@media (min-width: 981px) and (min-height: 820px) {
-  .lp-contact__side { position: sticky; top: 104px; }
-}
-.lp-channels {
-  display: grid;
-  border-top: 1px solid var(--line-gold);
-  min-width: 0;
-}
-.lp-channel {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 88px;
-  padding-block: 16px;
-  border-bottom: 1px solid var(--line-gold);
-  transition: background-color .2s var(--ease);
-}
-.lp-channel:hover {
-  background: var(--paper-2);
-}
-.lp-channel__ico {
-  color: var(--gold-ink);
-  flex-shrink: 0;
-}
-.lp-channel small {
-  display: block;
-  font-size: 13px;
-}
-.lp-channel b {
-  font-size: 16px;
-  overflow-wrap: anywhere;
-}
+.lp-contact { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); grid-template-areas: "side memo"; gap: 32px clamp(32px, 5vw, 72px); align-items: start; }
+.lp-contact__side { grid-area: side; min-width: 0; display: grid; gap: 28px; align-content: start; }
+.lp-contact__intro { min-width: 0; }
+.lp-contact__memo { grid-area: memo; min-width: 0; }
+.lp-contact .contact-wizard { width: 100%; margin: 0; }
+.lp-contact__hint { margin-top: 20px; max-width: 60ch; color: var(--ink-2); }
+@media (min-width: 981px) and (min-height: 820px) { .lp-contact__side { position: sticky; top: 104px; } }
+.lp-channels { display: grid; border-top: 1px solid var(--lp-line); min-width: 0; }
+.lp-channel { display: flex; align-items: center; gap: 14px; min-height: 88px; padding-block: 16px; border-bottom: 1px solid var(--lp-line); transition: background-color .2s var(--ease); }
+.lp-channel:hover { background: var(--lp-paper); }
+.lp-channel__ico { color: var(--lp-gold-ink); flex-shrink: 0; }
+.lp-channel small { display: block; font-size: 13px; }
+.lp-channel b { font-size: 16px; overflow-wrap: anywhere; }
 @media (max-width: 980px) {
-  .lp-board {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lp-board > .lp-tile {
-    grid-column: auto;
-    grid-row: auto;
-  }
-  .lp-voices {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lp-work {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .lp-contact {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "intro" "memo" "channels";
-  }
+  .lp-contact { grid-template-columns: minmax(0, 1fr); grid-template-areas: "intro" "memo" "channels"; }
   .lp-contact__side { display: contents; }
   .lp-contact__intro { grid-area: intro; }
   .lp-channels { grid-area: channels; }
 }
-@media (max-width: 639px) {
-  .lp-title {
-    font-size: clamp(1.8rem, 7.4vw, 2.6rem);
-    line-height: 1.4;
-    margin-block: 0 12px;
-  }
-  .lp-title .lp-eyebrow {
-    margin-bottom: 12px;
-  }
-  .lp-hero__cta {
-    margin: 16px 0 0;
-    gap: 8px;
-  }
-  .lp-hero__cta .btn {
-    font-size: 15px;
-    padding-inline: 12px;
-  }
-  .lp-tile--lead .lp-eyebrow {
-    letter-spacing: .12em;
-  }
-}
-
-/* ---- 第1ラウンドの磨き（撮影で見つけた不具合） ---- */
-
-/* 章の上下の余白を、ホームの9vw（最大132px）から詰める。LPは長くなりやすい。 */
-.lp-page .section { padding-block: clamp(56px, 6.8vw, 96px); }
-
-/* 下段のタイルは、中身を上にそろえる（見出しの高さをそろえる。第1周の指摘: 中央置きで「ここまで無料」と「お渡し・縛りなし」の高さがずれた）。 */
-.lp-tile--own, .lp-tile--face { display: grid; align-content: start; }
-
-/* 「できること」: 見出しの1句（ホームページ制作で、）が列に収まらず語の途中で折れていた。
-   左の列を広げ、箇条は「印・見出し・説明」を縦に積む（見出し列が狭く「デザイン」が割れていた）。 */
-@media (min-width: 981px) { .lp-scope { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
-.lp-page .prose ul.check li { display: block; position: relative; padding-left: 1.6em; }
-.lp-page .prose ul.check li::before { position: absolute; left: 0; top: .15em; }
-.lp-page .prose ul.check li > b { display: block; }
-.lp-page .prose ul.check li > p { margin-top: 4px; font-size: 16px; color: var(--ink-3); }
-
-/* 「選ばれる理由」5枚: 盤面に空きを作らない（3枚＋2枚を6列で割る／タブレットは2列で最後の1枚を全幅）。 */
-@media (min-width: 981px) {
-  .lp-page .why-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .lp-page .why-card { grid-column: span 2; }
-  .lp-page .why-card:nth-child(n+4) { grid-column: span 3; }
-}
-@media (min-width: 641px) and (max-width: 980px) {
-  .lp-page .why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lp-page .why-card:last-child { grid-column: 1 / -1; }
-}
-
-/* FAQの質問: 末尾の「か？」だけが次の行に落ちないよう、行をそろえる。 */
-.lp-faq__item summary { text-wrap: balance; line-break: strict; }
-
-/* スマホ: 人物タイルは、似顔絵を小さく左に置く横長にして、縦に長くなりすぎないようにする。 */
-@media (max-width: 639px) {
-  .lp-tile--face { grid-template-columns: 88px minmax(0, 1fr); gap: 16px; align-items: center; }
-  .lp-tile--face img { height: 88px; }
-}
-
-/* 「選ばれる理由」は640px以下で必ず1列にする（既定の auto-fit だと560〜640pxで2列になり、カードの内側が句より狭くなって、
-   緊急の折りが「、」を行頭に出していた）。320px級では、カードの左右の余白も少し詰める。 */
-@media (max-width: 640px) { .lp-page .why-grid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 360px) { .lp-page .why-card, .lp-page .lp-voice { padding-inline: 20px; } }
-
-/* 画像のキャプションの括弧書きは、折らずに1かたまりで次の行へ送る（WebKit 320pxで「（」が行末に残っていた）。 */
-.lp-cap-note { display: inline-block; white-space: nowrap; }
-
-/* 対句の見出し「できること・できないことを、正直に。」: balance だと「できること・」だけの短い行ができて行末に「・」が残る。
-   先頭から詰める（幅が足りないときだけ「・」で折れる）。折らない箱にしないのは、ホームの360pxで「、」が行頭に来たため（phrase-rules.cjs のコメント）。 */
-.lp-page .why-card h3.lp-pair { text-wrap: wrap; }
-
-/* ---- 独立レビューの指摘（アクセシビリティ） ---- */
-
-/* 番号（01〜05）は金だとコントラスト約2:1。大きな文字でも3:1に足りないので、読める金（--gold-ink）にする。 */
-.lp-page .why-card__no, .lp-page .process-step__no { color: var(--gold-ink); opacity: 1; }
-
 /* キーボードのフォーカス枠: 全体の規則は --gold（紙色との比 約2.1:1）。明るい面（ヘッダー・本文・モバイルのメニュー・固定の相談ボタン）だけ、3:1以上の色にする。
    暗いフッターの上は、全体の規則の金のまま（暗い地との比が十分）。 */
 .lp-page .site-header :focus-visible, .lp-page main :focus-visible, .lp-page .menu-overlay :focus-visible, .lp-page .floating-cta :focus-visible { outline-color: var(--gold-ink); }
+.lp-page main .lp-answer :focus-visible, .lp-page main .lp-closing :focus-visible { outline-color: var(--lp-gold-light); }
 
-
-/* ---- 採点 第1周（16/20・合格）の指摘への対応 ----
-   採点役の指摘は、コードで裏を取った（H1 48px < 節見出し 49.6px／下段の継ぎ目 627・981 と上段の 804／FOR YOUの罫 1428 と 1398／FAQの質問に折り返しの区切りが無い）。 */
-
-/* 視覚階層: H1（3rem）が節見出し（最大3.1rem）より小さく、大小が逆転していた。H1を大きくし、LPの節見出しを一段小さくする。 */
-.lp-page main h2.display { font-size: clamp(1.55rem, 3.2vw, 2.55rem); }
-@media (min-width: 981px) { .lp-title { font-size: clamp(2.4rem, 3.6vw, 3.25rem); } }
-@media (min-width: 640px) and (max-width: 980px) { .lp-title { font-size: clamp(2rem, 4.4vw, 2.6rem); } }
-
-/* 盤面: PCの下段を左右反転（人物｜お渡し｜無料）。上段の継ぎ目（7|8）に下段の継ぎ目がそろい、暗いタイルが主CTAの真下から離れる。
-   作例の画面写真（黒地にマゼンタ）は、H1より先に目を引くので、少し小さくする。 */
-@media (min-width: 981px) {
-  .lp-tile--face { grid-column: 1 / 4; }
-  .lp-tile--own { grid-column: 4 / 8; }
-  .lp-tile--free { grid-column: 8 / 13; }
-  .lp-browser { max-width: 88%; margin-inline: auto; }
-}
-
-/* 「FOR YOU」: 引用の行数が違っても、金の罫と答えの高さがそろうよう、行を3枚で共有する（subgrid）。 */
-@media (min-width: 981px) {
-  .lp-voices { grid-template-rows: auto auto; }
-  .lp-voice { display: grid; grid-template-rows: subgrid; grid-row: span 2; row-gap: 0; }
-}
-
-/* 進め方: 罫と切り取り線が全幅に伸び、本文だけが左に寄って右が空いていた。本文の幅にそろえる。注も同じ幅・同じ灰色にする。 */
-.lp-process { max-width: 760px; }
-.lp-note { max-width: 46em; color: var(--ink-2); }
-
-/* 料金の単位（/ 月・税込）は読める大きさにする。詳細は6項目なので2列のまま3段に並ぶ。 */
-.lp-page .price-card .amount small { font-size: 1.3rem; color: var(--ink-2); }
-/* 320px では「¥19,800 / 月・税込」が1行に入らないことがあるので、単位だけ次の行へ送れるようにする（2026-12-01）。 */
-@media (max-width: 420px) {
-  .lp-page .price-card .amount { white-space: normal; line-height: 1.3; }
-  .lp-page .price-card .amount small { display: inline-block; margin-left: .25em; font-size: 1rem; }
-}
-@media (max-width: 359px) {
-  .lp-page .price-card .amount { font-size: 2.15rem; }
-  .lp-page .price-card .amount small { font-size: .9rem; }
-}
-
-/* できること: 左の見出しを、右の一覧の上端にそろえる。 */
-.lp-scope { align-items: start; }
-
-/* わたしについて: 見出し → 名刺 → 本文の順（スマホで名刺が見出しより先に出ていた）。PCは左に名刺、右に見出しと本文。名刺の左端を列の左端にそろえる。 */
-.lp-about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 0 clamp(30px, 5vw, 72px); align-items: start; grid-template-areas: "card head" "card body"; }
-.lp-card-figure { grid-area: card; width: min(100%, 760px); }
-.lp-card-link { display: block; cursor: zoom-in; }
-.lp-card-figure figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem 1rem; margin-top: .5rem; }
-.lp-about__head { grid-area: head; }
-.lp-about__body { grid-area: body; }
-@media (max-width: 980px) {
-  .lp-about { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "card" "body"; }
-  .lp-card-figure { justify-self: center; }
-}
-
-/* リンク: ライラックは「1画面に1つの強調」。LPのリンクは墨＋金の下線にして、見出しの強調語だけがライラックになるようにする。 */
-.lp-page main .textlink { color: var(--ink); border-bottom-color: var(--gold); }
-.lp-page main .textlink:hover { border-bottom-color: var(--ink); }
+/* リンク: 墨の文字に金の下線。下線は文字のすぐ下に引く（押せる高さ44pxを保っても線が離れない）。 */
+.lp-page main .textlink { padding-bottom: 0; border-bottom: 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--lp-gold); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.lp-page main .textlink:hover { text-decoration-color: var(--ink); }
+.lp-page main .lp-answer .textlink { color: white; text-decoration-color: var(--lp-gold-light); }
 
 /* フッター: ラベル（MENU・CONTACT）は金（ほかの節のラベルと同じ）。タグラインの年だけが次の行に落ちないようにする。 */
 .lp-page .site-footer .footer-col h4 { color: var(--gold-l); }
@@ -523,22 +382,9 @@
 
 /* 相談メモの説明文: 生成された文には文節の区切りが無く、語の途中で割れていた。対応するブラウザでは、文節で折る。 */
 .lp-contact .contact-wizard :is(p, h3) { word-break: auto-phrase; line-break: strict; }
-
-/* スマホ: 主ボタンは全幅（親指で押しやすく、いちばん目立たせる）。 */
-@media (max-width: 639px) { .lp-hero__cta .btn--primary { width: 100%; justify-content: center; } }
-
-/* ---- 採点 第2周（20/20・合格）の「余白と整列」の指摘のうち、コードで裏を取れた所 ----
-   測定（390px）: 「できること」のリード→一覧が80px（ほかの節は34px）。PC: ABOUTの見出し→本文が約95px（ほかの節の見出し→本文は約30px）。
-   進め方の01と02の間は、切り取り線のすぐ下に、01の下罫がもう1本出て二重になっていた。 */
-@media (max-width: 980px) { .lp-scope { row-gap: 0; } }
-@media (min-width: 981px) { .lp-about__head { margin-bottom: 0; } }
-.lp-step:has(> .lp-cut--process) { border-bottom: 0; }
-@media (max-width: 639px) { .pricing-cta .btn--primary { width: 100%; justify-content: center; } }
 .lp-contact__intro .section__head { margin-bottom: 0; }
-
-/* ---- 採点 第3周（19/20・合格）の指摘のうち、コードで裏を取れた2点 ----
-   かんたん相談の入力欄の例文（placeholder）が、語の途中で割れていた（SP: 「Googleマ／ップ」と、2行目が小さい「ッ」で始まる。PC: 「複数あれば1／行に」）。
-   文節で折る（対応するブラウザだけ。相談メモの説明文と同じ指定）。
-   相談欄の下には、フッターのぼかし（36px）が重なる。連絡先の最後の線とぼかしの間が約25pxしか無かったので、余白を足す。 */
 .lp-contact .quick-form :is(input, textarea) { word-break: auto-phrase; line-break: strict; }
-.lp-page #contact { padding-bottom: clamp(88px, 9vw, 132px); }
+.contact-main:has(#quick-done:not([hidden]), #contact-wizard[data-state="active"]) #quick-draft-note:not(.is-sent) { display: none; }
+/* 相談メモの受付控えを残したまま、別の申し込みを始められる。 */
+.lp-page .contact-main:has(#contact-wizard[data-state="done"]) #quick-draft-note:not([hidden]) + .quick-form,
+.lp-page .contact-main:has(#quick-notes:target) .quick-form { display: block; }

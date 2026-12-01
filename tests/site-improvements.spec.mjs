@@ -11,24 +11,22 @@ test.beforeEach(async ({ page }) => {
 for (const width of [375, 768, 1280]) test(`名刺の画像と連絡先が${width}px幅に収まる`, async ({ page }) => {
   await page.setViewportSize({ width, height: 812 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const [file, count] of [['about.html', 2], ['lp.html', 1]]) {
-    await page.goto('/' + file + '?skip-loader&mo=off');
-    const images = page.locator('figure img[src^="assets/card-"]');
-    await expect(images).toHaveCount(count);
-    for (const img of await images.all()) {
-      await img.scrollIntoViewIfNeeded();
-      await expect(img).toHaveJSProperty('naturalWidth', 1300);
-      const box = await img.boundingBox();
-      expect(box.x).toBeGreaterThanOrEqual(0);
-      expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
-      expect(box.width).toBeGreaterThanOrEqual(Math.min(width * .8, 450));
-      expect(Math.abs(box.height - box.width * 785 / 1300)).toBeLessThan(1);
-    }
-    const contacts = page.locator('figure .card-contacts');
-    await expect(contacts).toBeVisible();
-    expect(await contacts.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
-    expect(await contacts.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+  await page.goto('/about.html?skip-loader&mo=off');
+  const images = page.locator('figure img[src^="assets/card-"]');
+  await expect(images).toHaveCount(2);
+  for (const img of await images.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveJSProperty('naturalWidth', 1300);
+    const box = await img.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
+    expect(box.width).toBeGreaterThanOrEqual(Math.min(width * .8, 450));
+    expect(Math.abs(box.height - box.width * 785 / 1300)).toBeLessThan(1);
   }
+  const contacts = page.locator('figure .card-contacts');
+  await expect(contacts).toBeVisible();
+  expect(await contacts.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await contacts.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
 });
 
 // 2026-10-29 かんたん相談の追加で、ページにフォームが2つになった。相談メモの欄は #contact-form の中に絞って探す。
@@ -305,7 +303,7 @@ test('未公開記事noindex・仮文言の除去・料金条件', async ({ page
   }
   await page.goto('/services.html?skip-loader');
   await expect(page.locator('.pricing-details')).toContainText('回数の制限がありません');
-  await expect(page.locator('.pricing-details')).toContainText('税込5万円');
+  await expect(page.locator('.pricing-details')).toContainText('サイトのデータのお渡しはありません。');
 });
 
 test('計測は同一PCのみ・自由記入とURLクエリは記録しない', async ({ page, request, baseURL }) => {

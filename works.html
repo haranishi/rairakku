@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>制作事例 Works｜Lilac（ライラック）秋田のWeb制作</title>
-<meta name="description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・多言語サイト・業務自動化。実際に動くものを公開しています。" />
+<meta name="description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・施設サイト・多言語サイト・業務自動化。実際に動くものを公開しています。" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Marcellus&family=Noto+Serif+JP:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" data-async-css />
@@ -20,6 +20,7 @@ html.loading,body.loading{overflow:hidden}
 </style>
 <link rel="stylesheet" href="styles.css?v=23" />
 <link rel="stylesheet" href="motion.css?v=3" />
+<link rel="stylesheet" href="assets/works/portfolio.css?v=3" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
@@ -30,7 +31,7 @@ html.loading,body.loading{overflow:hidden}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lilac（ライラック）" />
   <meta property="og:title" content="制作事例 Works｜Lilac（ライラック）秋田のWeb制作" />
-  <meta property="og:description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・多言語サイト・業務自動化。実際に動くものを公開しています。" />
+  <meta property="og:description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・施設サイト・多言語サイト・業務自動化。実際に動くものを公開しています。" />
   <meta property="og:url" content="https://rairakku.com/works" />
   <meta property="og:image" content="https://rairakku.com/assets/og.png" />
   <meta property="og:image:width" content="1200" />
@@ -38,7 +39,7 @@ html.loading,body.loading{overflow:hidden}
   <meta property="og:locale" content="ja_JP" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="制作事例 Works｜Lilac（ライラック）秋田のWeb制作" />
-  <meta name="twitter:description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・多言語サイト・業務自動化。実際に動くものを公開しています。" />
+  <meta name="twitter:description" content="Lilac（ライラック）の制作事例。Webアプリ・予約システム・施設サイト・多言語サイト・業務自動化。実際に動くものを公開しています。" />
   <meta name="twitter:image" content="https://rairakku.com/assets/og.png" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Lilac（ライラック）","alternateName":"ライラック","url":"https://rairakku.com/","logo":"https://rairakku.com/assets/emblem.png","founder":{"@type":"Person","name":"西原 一輝"},"areaServed":"秋田県","sameAs":["https://instagram.com/haranishi.lk"]}</script>
 </head>
@@ -101,15 +102,35 @@ html.loading,body.loading{overflow:hidden}
 
   <section class="section" style="padding-top:10px">
     <div class="container">
-      <div class="works-grid">
-        <article class="work-card reveal" data-d="1"><div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">PWA / 多言語</span></div><h3>市民科学アプリ「ザリダス」</h3><p>多言語・PWA・AI画像判定。地域×環境テーマの市民参加型アプリを企画から開発・運用。</p><p class="work-card__result">公開運用中<a class="textlink" href="https://zaridasu.com" target="_blank" rel="noopener">zaridasu.com を開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p></div></article>
-        <article class="work-card reveal" data-d="2"><div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/shufuto-demo-poster.webp" width="1200" height="750" aria-label="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる様子のデモ映像"><source src="assets/works/shufuto-demo.mp4" type="video/mp4" /><img src="assets/works/shufuto-demo-poster.webp" alt="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる。" width="1200" height="750" loading="lazy" /></video></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div><h3>シフト管理アプリ「シュフト」</h3><p>週単位でシフトを管理できる、スタッフとマネージャー向けのWebアプリ。シフトの作成・共有から人件費の把握まで一元化。</p><p class="work-card__result">公開運用中<a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">シュフトを開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p></div></article>
-        <article class="work-card reveal" data-d="1"><div class="work-card__media"><img src="assets/works/gtrtokyo.webp" alt="GTR TOKYOのサイト。ピンクのロゴと『930HP GT-R プライベートガイド』の見出しが、夜の東京に停まるマゼンタのGT-Rの写真に重なっている。" width="1200" height="750" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">多言語 / GA4</span></div><h3>GT-R体験ドライブ「<span style="white-space:nowrap">GTR TOKYO</span>」</h3><p>訪日ゲスト向け体験ドライブの多言語サイト。表示の高速化などの改善と、GA4計測の設計から週次レポートの自動化まで運用を支援。</p><p class="work-card__result">公開運用中<a class="textlink" href="https://www.gtrtokyo.com/ja" target="_blank" rel="noopener">gtrtokyo.com を開く<svg class="arrow" width="15" height="15"><use href="#i-arrow"/></svg></a></p></div></article>
-        <article class="work-card reveal" data-d="2"><div class="work-card__media work-card__media--note"><span class="note">非公開案件<small>公開の許諾をいただいていないため、画面は掲載していません</small></span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">4 Languages</span></div><h3>複合施設サイト（4言語）</h3><p>多言語の施設サイトを情報設計から実装。多言語運用まで対応。</p><p class="work-card__result"><b>4言語対応</b></p></div></article>
+      <div class="works-grid works-grid--portfolio">
+        <article class="work-card reveal" data-d="1"><div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社開発</span><span class="tag tag--lilac">Web App</span><span class="tag">PWA / 多言語</span></div><h3>市民科学アプリ「ザリダス」</h3><p>多言語・PWA・AI画像判定。地域×環境テーマの市民参加型アプリを企画から開発・運用。</p><p class="work-card__result">公開運用中<a class="textlink" href="https://zaridasu.com" target="_blank" rel="noopener">zaridasu.com を開く<svg class="arrow" width="15" height="15" aria-hidden="true"><use href="#i-arrow"/></svg></a></p></div></article>
+        <article class="work-card reveal" data-d="2"><div class="work-card__media"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/shufuto-demo-poster.webp" width="1200" height="750" aria-label="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる様子のデモ映像"><source src="assets/works/shufuto-demo.mp4" type="video/mp4" /><img src="assets/works/shufuto-demo-poster.webp" alt="シュフトの画面（デモ用のダミーデータ）。スタッフ5名の週間シフト表に早番・遅番・通しの時間帯と確定バッジ、週ごとの勤務時間が並んでいる。" width="1200" height="750" loading="lazy" /></video></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社開発</span><span class="tag tag--lilac">Web App</span><span class="tag">Next.js / Supabase</span></div><h3>シフト管理アプリ「シュフト」</h3><p>週単位でシフトを管理できる、スタッフとマネージャー向けのWebアプリ。シフトの作成・共有から人件費の把握まで一元化。</p><p class="work-card__result">公開運用中<a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">シュフトを開く<svg class="arrow" width="15" height="15" aria-hidden="true"><use href="#i-arrow"/></svg></a></p></div></article>
+        <article class="work-card reveal" data-d="1"><div class="work-card__media"><img src="assets/works/gtrtokyo.webp" alt="GTR TOKYOのサイト。ピンクのロゴと『930HP GT-R プライベートガイド』の見出しが、夜の東京に停まるマゼンタのGT-Rの写真に重なっている。" width="1200" height="750" loading="lazy" /></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">多言語 / GA4</span></div><h3>GT-R体験ドライブ「<span style="white-space:nowrap">GTR TOKYO</span>」</h3><p>訪日ゲスト向け体験ドライブの多言語サイト。表示の高速化などの改善と、GA4計測の設計から週次レポートの自動化まで運用を支援。</p><p class="work-card__result">公開運用中<a class="textlink" href="https://www.gtrtokyo.com/ja" target="_blank" rel="noopener">gtrtokyo.com を開く<svg class="arrow" width="15" height="15" aria-hidden="true"><use href="#i-arrow"/></svg></a></p></div></article>
+        <article class="work-card reveal" data-d="2">
+          <div class="work-card__media"><img src="assets/works/nikahonohokani.webp" alt="制作事例 にかほのほかにのサイト画面" width="1200" height="750" loading="lazy" /></div>
+          <div class="work-card__body">
+            <div class="work-card__tags"><span class="tag tag--lilac">Website</span><span class="tag">施設サイト制作</span></div>
+            <h3>複合施設「にかほのほかに」</h3><p>秋田県にかほ市の廃校を活用した複合施設の公式サイト。情報設計から実装まで担当。</p>
+            <p class="work-card__result">公開中<a class="textlink" href="https://99glam.com/nikahonohokani/" target="_blank" rel="noopener">サイトを開く<svg class="arrow" width="15" height="15" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+          </div>
+        </article>
+        <article class="work-card reveal" data-d="1"><div class="work-card__media"><img src="assets/works/bouquet-studio.webp" alt="Bouquet Studioの画面。花束と、花を選ぶ欄" width="1200" height="750" loading="lazy" decoding="async" /></div>
+          <div class="work-card__body">
+            <div class="work-card__tags"><span class="tag tag--lilac tag--jp">100日チャレンジ</span><span class="tag">Web App</span></div>
+            <h3>花束づくりアプリ「Bouquet Studio」</h3><p>画面で花を選んで花束を作り、リンクにして贈れるWebアプリ。受け取った人がリンクを開くと、花束がひらいてメッセージが出る。</p>
+            <p class="work-card__result">公開中<a class="textlink" href="https://day88.rairakku.com/" target="_blank" rel="noopener">アプリを開く<svg class="arrow" width="15" height="15" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+          </div>
+        </article>
+        <article class="work-card reveal" data-d="2"><div class="work-card__media"><img src="assets/works/sabakiba.webp" alt="さばき場の画面。まな板の上の魚と包丁、手順の説明" width="1200" height="750" loading="lazy" decoding="async" /></div>
+          <div class="work-card__body">
+            <div class="work-card__tags"><span class="tag tag--lilac tag--jp">100日チャレンジ</span><span class="tag">Web App</span></div>
+            <h3>3Dの魚さばきアプリ「さばき場」</h3><p>アジやサバなど8種の魚のさばき方を、3Dで見ながら手順で確かめられるWebアプリ。登録なし・無料。</p>
+            <p class="work-card__result">公開中<a class="textlink" href="https://rairakku.com/100days/day-097-sabakiba/" target="_blank" rel="noopener">アプリを開く<svg class="arrow" width="15" height="15" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+          </div>
+        </article>
         <article class="work-card reveal" data-d="1"><div class="work-card__media work-card__media--note"><span class="note">社内向け<small>お客様の業務データを扱うため、画面は掲載していません</small></span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自動化 / 分析</span><span class="tag">GAS / GA4</span></div><h3>運用データの分析自動化</h3><p>各種データをGASで自動集計・可視化。手作業のレポートを仕組みに変え、改善提案まで内製。</p><p class="work-card__result">レポートを <b>自動化</b></p></div></article>
-        <article class="work-card reveal" data-d="2"><div class="work-card__media work-card__media--note"><span class="note">開発中<small>公開前のため、画面は掲載していません</small></span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社プロダクト</span><span class="tag">開発中</span></div><h3>「find」服スワイプアプリ</h3><p>スワイプUIのファッション系アプリ。<b>開発中の自社プロダクト</b>です（実績ではなく取り組みの紹介）。</p><p class="work-card__result"><b>MVP 開発中</b></p></div></article>
-        <article class="work-card reveal" data-d="3"><div class="work-card__media work-card__media--note"><span class="note">いま見ているこのサイト<small>スクロールしてそのままご覧ください</small></span></div><div class="work-card__body"><div class="work-card__tags"><span class="tag tag--lilac">自社サイト</span><span class="tag">表現の実演</span></div><h3>自社サイト（このサイト）</h3><p>名刺と同じブランドで設計したコーポレートサイト。技術や表現は「自社サイトで実演」してお見せします。</p><p class="work-card__result">rairakku.com</p></div></article>
       </div>
+      <p class="works-more"><a class="textlink" href="https://rairakku.com/100days/">100日チャレンジの全作品を見る<svg class="arrow" width="15" height="15" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
     </div>
   </section>
 
@@ -124,9 +145,9 @@ html.loading,body.loading{overflow:hidden}
       <div class="about-grid about-grid--case">
         <div class="about-portrait reveal"><div class="frame"><video class="work-demo" muted loop playsinline preload="none" poster="assets/works/zaridasu-demo-poster.webp" width="1200" height="750" aria-label="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる様子のデモ映像"><source src="assets/works/zaridasu-demo.mp4" type="video/mp4" /><img src="assets/works/zaridasu-demo-poster.webp" alt="ザリダスの画面。秋田県の地図の上に、外来生物の目撃件数を示すピンが並んでいる。" width="1200" height="750" loading="lazy" /></video></div></div>
         <div class="prose reveal" data-d="1">
-          <h2>課題</h2><p>地域の生き物を市民が記録・共有できる仕組みがなく、写真からの判定や多言語対応にハードルがあった。</p>
-          <h2>アプローチ</h2><p>AI画像判定を組み込んだPWAとして設計。多言語・オフライン対応・投稿フローを最小ステップで実装し、AIで開発を高速化。</p>
-          <h2>担当範囲・実装したこと</h2><ul class="check"><li>自社プロダクトとして、企画・開発・運用までを一人で担当</li><li>写真を使った記録・判定と、地図での共有に対応</li><li>Webアプリとして公開し、スマホから参加できる形に</li></ul>
+          <h3>課題</h3><p>地域の生き物を市民が記録・共有できる仕組みがなく、写真からの判定や多言語対応にハードルがあった。</p>
+          <h3>アプローチ</h3><p>AI画像判定を組み込んだPWAとして設計。多言語・オフライン対応・投稿フローを最小ステップで実装し、AIで開発を高速化。</p>
+          <h3>担当範囲・実装したこと</h3><ul class="check"><li>自社プロダクトとして、企画・開発・運用までを一人で担当</li><li>写真を使った記録・判定と、地図での共有に対応</li><li>Webアプリとして公開し、スマホから参加できる形に</li></ul>
         </div>
       </div>
       <div class="case-details">
@@ -138,7 +159,7 @@ html.loading,body.loading{overflow:hidden}
             <dt>担当範囲</dt><dd>スタッフとマネージャーが使うWebアプリの開発。</dd>
             <dt>実装したこと</dt><dd>週単位のシフト表、勤務時間の確認、スタッフ間での共有。掲載している画面は、架空の情報を使った動作デモです。</dd>
           </dl>
-          <a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">実際のアプリを見る ↗</a>
+          <a class="textlink" href="https://sihuto-app.vercel.app" target="_blank" rel="noopener">実際のアプリを見る <span aria-hidden="true">↗</span></a>
         </article>
         <article class="case-detail reveal">
           <p class="eyebrow">Website &amp; Operations</p>
@@ -148,7 +169,7 @@ html.loading,body.loading{overflow:hidden}
             <dt>担当範囲</dt><dd>多言語サイトの改善、表示の高速化、GA4計測設計とレポート自動化による運用支援。</dd>
             <dt>実装したこと</dt><dd>アクセス状況を確認するための計測と、週次レポートの自動化。サイト改善の判断材料を定期的に確認できる形に整理しました。</dd>
           </dl>
-          <a class="textlink" href="https://www.gtrtokyo.com/ja" target="_blank" rel="noopener">実際のサイトを見る ↗</a>
+          <a class="textlink" href="https://www.gtrtokyo.com/ja" target="_blank" rel="noopener">実際のサイトを見る <span aria-hidden="true">↗</span></a>
         </article>
       </div>
     </div>
@@ -159,7 +180,7 @@ html.loading,body.loading{overflow:hidden}
       <div class="divider"><i class="dia"></i></div>
       <h2 class="display reveal">あなたの「やりたい」も、<em>作品</em>に。</h2>
       <p class="lead reveal" style="margin:14px auto 28px">まずは無料でご相談ください。実現できるか、いくらくらいか、正直にお伝えします。</p>
-      <a class="btn btn--primary reveal" href="index.html#contact">無料で相談する<svg class="arrow" width="18" height="18"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn--primary reveal" href="index.html#contact">無料で相談する<svg class="arrow" width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
 </main>

@@ -21,9 +21,11 @@ test('L1 フッターの Menu 列に入口がある（主な6ページ）', () =
 });
 
 test('L2 メインのナビ・LP・製品ページには出さない（ホームページ制作の訴求を薄めない）', () => {
-  for (const page of ['lp', 'mozaiker', 'sonomama-code', 'privacy-mozaiker', 'privacy-sonomama-code']) {
+  for (const page of ['mozaiker', 'sonomama-code', 'privacy-mozaiker', 'privacy-sonomama-code']) {
     assert.ok(!read(`${page}.html`).includes('/100days'), `${page}.html に /100days へのリンクがある`);
   }
+  // LPは、制作実績で紹介する個別のアプリ（2026-12-02 本人の依頼）だけを許す。一覧ページへの入口は置かない。
+  assert.deepEqual(read('lp.html').match(/[^"'\s]*\/100days[^"'\s]*/g), ['https://rairakku.com/100days/day-097-sabakiba/']);
   for (const page of WITH_LINK) {
     const html = read(`${page}.html`);
     const header = html.slice(html.indexOf('<header'), html.indexOf('</header>'));
