@@ -33,11 +33,20 @@ async function floating(page) {
 // E2: All consultation CTAs stay on the LP; fixed headers can otherwise cover anchor headings.
 test('E2: 相談CTAとナビの着地', async ({ page }) => {
   await open(page, '&mo=off');
-  const ctas = page.locator('a.btn').filter({ hasText: /相談/ });
-  expect(await ctas.count()).toBeGreaterThanOrEqual(4);
+  await page.getByRole('link', { name: '無料で案を作る', exact: true }).click();
+  await expect(page).toHaveURL(/#draft$/);
+  await expect(page.locator('#draft-title')).toBeInViewport();
+  const ctas = page.locator('a.btn, a.lp-circle-link').filter({ hasText: /相談/ });
+  expect(await ctas.count()).toBeGreaterThanOrEqual(3);
   for (const a of await ctas.all()) await expect(a).toHaveAttribute('href', '#contact');
-  await page.locator('.lp-hero__cta .btn--primary').click(); await expect(page).toHaveURL(/#contact$/);
-  for (const id of ['why', 'flow', 'pricing', 'projects', 'faq']) {
+  for (const section of ['#solution', '#compare']) {
+    await page.locator(section).getByRole('link', { name: /ホームページ案を\s*無料で\s*作る/ }).click();
+    await expect(page).toHaveURL(/#draft$/);
+    await expect(page.locator('#draft-title')).toBeInViewport();
+    await page.locator(section).getByRole('link', { name: '相談だけする' }).click();
+    await expect(page).toHaveURL(/#contact$/);
+  }
+  for (const id of ['projects', 'pricing', 'compare', 'faq']) {
     await page.locator(`.nav a[href="#${id}"]`).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect.poll(() => page.evaluate(id => {

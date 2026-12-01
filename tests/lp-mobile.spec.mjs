@@ -12,22 +12,133 @@ async function open(page, query = '') {
   await page.evaluate(() => document.fonts.ready);
 }
 
-// E1: The free boundary and primary action must be visible immediately; added copy or padding can push them down.
-for (const width of [375, 768, 1280]) test(`E1: ${width}px 横はみ出しなし・375pxの初期画面`, async ({ page }) => {
-  await page.setViewportSize({ width, height: 812 });
+for (const width of [320, 375, 390, 768, 980, 981, 1280]) test(`E1: ${width}pxの比較表とヒーローが画面に収まる`, async ({ page }) => {
+  const height = width === 1280 ? 800 : width === 375 ? 812 : 844;
+  await page.setViewportSize({ width, height });
   await open(page, '&mo=off');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-  if (width === 375) {
-    for (const selector of ['#header', '#top h1', '.lp-lead', '.lp-hero__cta .btn--primary', '.lp-free-copy']) {
+  const rows = page.locator('#compare tr');
+  await expect(rows).toHaveCount(7);
+  // スマホ（639px以下）は、項目名を行の上に出して3列。それより広い画面は4列の表のまま。
+  const stacked = width < 640;
+  for (const [r, row] of (await rows.all()).entries()) {
+    const cells = await row.locator('th, td').evaluateAll(nodes => nodes.map(cell => {
+      const rect = cell.getBoundingClientRect();
+      return { left: rect.left, right: rect.right, width: rect.width, top: rect.top, bottom: rect.bottom,
+        overflow: cell.scrollWidth - cell.clientWidth, font: parseFloat(getComputedStyle(cell).fontSize) };
+    }));
+    expect(cells).toHaveLength(4);
+    const columns = stacked ? cells.slice(1) : cells;
+    columns.forEach((cell, i) => {
+      expect(cell.width).toBeGreaterThan(0);
+      expect(cell.left).toBeGreaterThanOrEqual(i === 0 ? 0 : columns[i - 1].right - 1);
+      expect(cell.right).toBeLessThanOrEqual(width);
+      if (!stacked || r === 0) expect(cell.top).toBe(columns[0].top);
+      expect(cell.overflow).toBeLessThanOrEqual(1);
+      expect(cell.font).toBeGreaterThanOrEqual(stacked ? 13 : 15);
+    });
+    if (stacked && r > 0) {
+      // 項目名はほかの2列の上。ライラックの列は項目名の高さから値の下まで続く。
+      const [label, ours, ai, company] = cells;
+      expect(label.left).toBeGreaterThanOrEqual(ours.right - 1);
+      expect(label.right).toBeGreaterThanOrEqual(company.right - 1);
+      expect(label.bottom).toBeLessThanOrEqual(ai.top + 1);
+      expect(ai.top).toBe(company.top);
+      expect(Math.abs(ours.top - label.top)).toBeLessThanOrEqual(1);
+      expect(Math.abs(ours.bottom - ai.bottom)).toBeLessThanOrEqual(1);
+      expect(label.font).toBeGreaterThanOrEqual(13);
+    }
+  }
+  // 表の役割は、並べ替えても属性で保つ。
+  await expect(page.getByRole('table').getByRole('rowheader')).toHaveCount(6);
+  // 解決の節は、スマホ390×844とPC1280×800で、一画面（ヘッダーを除く高さ）に収まる。
+  if (width === 390 || width === 1280) {
+    const header = await page.locator('#header').boundingBox();
+    const solution = await page.locator('#solution').boundingBox();
+    expect(solution.height).toBeLessThanOrEqual(height - header.height);
+  }
+  const card = await page.locator('#draft').boundingBox();
+  const chips = await page.locator('.lp-hero__chips').boundingBox();
+  const title = await page.locator('#top h1').boundingBox();
+  const ribbon = await page.locator('.lp-draft__ribbon').boundingBox();
+  expect(ribbon.y).toBeLessThan(card.y);
+  expect(ribbon.y + ribbon.height).toBeGreaterThan(card.y);
+  expect(ribbon.width / card.width).toBeGreaterThanOrEqual(.85);
+  expect(ribbon.width / card.width).toBeLessThanOrEqual(.95);
+  if (width <= 980) {
+    const button = await page.locator('.header-cta').boundingBox();
+    const menu = await page.locator('#hamburger').boundingBox();
+    const brand = await page.locator('#header .brand').boundingBox();
+    expect(button.x).toBeGreaterThanOrEqual(brand.x + brand.width - 1);
+    expect(button.x + button.width).toBeLessThanOrEqual(menu.x + 1);
+    expect(title.y - chips.y - chips.height).toBeGreaterThanOrEqual(69);
+    expect(title.y + title.height).toBeLessThan(ribbon.y);
+  }
+  const columns = selector => page.locator(selector).evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
+  expect(await columns('.lp-pain__list')).toBe(width > 980 ? 3 : 2);
+  expect(await columns('.lp-works')).toBe(width < 640 ? 1 : width <= 980 ? 2 : 3);
+  expect(await columns('.lp-solutions')).toBe(width > 980 ? 4 : 2);
+  if (width === 390) {
+    const firstChoice = await page.locator('#draft .lp-draft__choice').first().boundingBox();
+    expect(firstChoice.y + firstChoice.height).toBeLessThanOrEqual(height);
+  }
+  if (width === 375 || width === 390) {
+    const badges = page.locator('.lp-hero__chips li');
+    await expect(badges).toHaveCount(3);
+    const boxes = await Promise.all((await badges.all()).map(badge => badge.boundingBox()));
+    for (const [i, box] of boxes.entries()) {
+      expect(box.y).toBe(boxes[0].y);
+      expect(box.x).toBeGreaterThanOrEqual(i ? boxes[i - 1].x + boxes[i - 1].width - 1 : 0);
+    }
+    for (const selector of ['#header', '#top h1', '.lp-hero__chips', '.lp-draft__ribbon', '#draft-title']) {
       const box = await page.locator(selector).boundingBox();
       expect(box, selector).not.toBeNull();
       expect(box.y, selector).toBeGreaterThanOrEqual(0);
-      expect(box.y + box.height, selector).toBeLessThanOrEqual(812);
+      expect(box.y + box.height, selector).toBeLessThanOrEqual(height);
     }
-    // 3行以内を守るのは本見出し。地域の小見出し（H1内の上段）は別の段なので数えない（2026-11-29）。
-    const h1 = await page.locator('#top h1 .lp-title__main').evaluate(el => ({ h: el.getBoundingClientRect().height, line: parseFloat(getComputedStyle(el).lineHeight) }));
-    expect(h1.h / h1.line).toBeLessThanOrEqual(3.05);
+    expect(await page.locator('.lp-draft__note').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(13);
+    // 斜めの帯で字の高さも混ざるため、各帯の高さを1行のときと比べる。
+    const bands = await page.locator('#top h1 > span').evaluateAll(nodes => nodes.map(el => {
+      const height = el.offsetHeight;
+      const oneLine = el.cloneNode(true);
+      oneLine.style.whiteSpace = 'nowrap';
+      el.parentNode.append(oneLine);
+      const lineHeight = oneLine.offsetHeight;
+      oneLine.remove();
+      return { height, lineHeight };
+    }));
+    expect(bands).toHaveLength(4);
+    for (const band of bands) expect(band.height).toBe(band.lineHeight);
   }
+  if (width === 1280) {
+    const copy = await page.locator('.lp-hero__main').boundingBox();
+    expect(chips.x).toBeCloseTo(card.x, 0);
+    expect(chips.y + chips.height).toBeLessThan(ribbon.y);
+    expect(width - card.x - card.width).toBeCloseTo(width * .03, 0);
+    expect(card.y + card.height).toBeLessThanOrEqual(height);
+    const hero = await page.locator('#top').boundingBox();
+    expect(hero.y + hero.height).toBeLessThanOrEqual(height);
+    expect(copy.y).toBeGreaterThan(chips.y + chips.height);
+    expect(copy.x + copy.width).toBeLessThanOrEqual(card.x);
+  }
+  if (width === 320) {
+    const price = await lineTexts(page, '#top h1 strong');
+    expect(price[0].lines).toEqual(['6,000円']);
+  }
+});
+
+for (const width of [375, 768, 1280]) test(`解決の節から代表の紹介を開ける（${width}px）`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 812 });
+  await open(page, '&mo=off');
+  const portrait = page.getByAltText('代表 西原 一輝の似顔絵');
+  await portrait.scrollIntoViewIfNeeded();
+  await expect(portrait).toHaveJSProperty('naturalWidth', 1000);
+  const box = await portrait.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(width);
+  expect(Math.abs(box.height - box.width * 1.25)).toBeLessThan(1);
+  await page.locator('#solution').getByRole('link', { name: 'わたしについて' }).click();
+  await expect(page).toHaveURL(/\/about(?:\.html)?(?:[?#].*)?$/);
 });
 
 // E5: 固定の相談ボタンは「ヒーローの主CTAが見えている間は隠れ、画面から出たら現れ、相談欄では隠れる」。手順は lp-shared.mjs（E10 と共通）。
@@ -51,7 +162,7 @@ test('E8: 375pxで保護語を行の途中で割らない（全ての出現）',
   await open(page, '&mo=off');
   await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; })); // 閉じたFAQの答えも描いて測る
   const lines = await lineTexts(page, 'main p, main li, main dd, main dt, main h1, main h2, main h3, main summary, main figcaption, main .btn, main .textlink');
-  for (const term of ['独自ドメイン1件', '税込5万円', 'お見積もり', '19,800円', '2営業日以内', 'ご契約の月から']) {
+  for (const term of ['独自ドメイン', '取得・更新料', 'お見積もり', '19,800円', '2営業日以内', 'ご契約の月から']) {
     const count = s => s.split(term).length - 1;
     let seen = 0;
     for (const item of lines) {
@@ -126,4 +237,40 @@ test('E15: メニューと固定の相談ボタンのフォーカス枠は、紙
   await viaKeyboard(links.first(), links.nth(1));
   const m = await measure(links.first());
   expect(m.visible, 'メニュー: :focus-visible').toBe(true); expect(m.width).toBeGreaterThanOrEqual(2); expect(m.ratio, 'メニュー').toBeGreaterThanOrEqual(3);
+});
+
+// 比較表は、スマホで決めた位置だけで改行する（成り行きの折り返しで「ドメイン／代別」のように割れていた。2026-12-02 本人の指摘）。
+const compareLines = {
+  390: ['ライラック', 'AIで自分で作る', '制作会社',
+    '0円', 'ツール代と/自分の時間', '16.5万〜30万円',
+    '6,000円〜/税込・/ドメイン代別', '月590円〜', '保守は/月5,500円〜',
+    'お店に/合わせて制作', '自分で整える', 'オリジナル',
+    '何回でも/デザインも/5ページまで', '自分で直す', '修正のたびに/支払い',
+    'サーバー・/不具合対応込み', '自分で管理', '別の契約が/必要なことも',
+    '公開後も/任せられる', '時間と手間が/かかる', '直すたびに費用が/かかることも'],
+};
+compareLines[360] = compareLines[430] = compareLines[390];
+compareLines[320] = compareLines[390].map(line => ({
+  'AIで自分で作る': 'AIで/自分で作る', '16.5万〜30万円': '16.5万〜/30万円',
+  'サーバー・/不具合対応込み': 'サーバー・/不具合/対応込み', '直すたびに費用が/かかることも': '直すたびに/費用が/かかることも',
+}[line] || line));
+
+for (const width of [320, 360, 390, 430]) test(`E1b: ${width}pxの比較表は決めた位置だけで改行する`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await open(page, '&mo=off');
+  const lines = await page.locator('#compare thead th:not(:first-child), #compare tbody td').evaluateAll(cells => cells.map(cell => {
+    const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT), rows = [];
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.parentElement.closest('sup')) continue; // 注の番号は上付きなので行に数えない
+      for (let i = 0; i < node.length; i++) {
+        const range = document.createRange(); range.setStart(node, i); range.setEnd(node, i + 1);
+        const box = range.getBoundingClientRect(); if (!box.width) continue;
+        const mid = box.top + box.height / 2, last = rows[rows.length - 1];
+        if (last && Math.abs(last.mid - mid) < 6) last.text += node.data[i]; else rows.push({ mid, text: node.data[i] });
+      }
+    }
+    return rows.map(row => row.text.trim()).filter(Boolean).join('/');
+  }));
+  expect(lines).toEqual(compareLines[width]);
 });

@@ -19,7 +19,7 @@ const WIDTHS = [320, 360, 375, 390, 414];
 const PHRASES = [
   { scope: '#services-title', text: '全部任せられる。', minWidth: 0 },
   { scope: '#services', text: '「人がやらなくていいこと」', minWidth: 360 },
-  { scope: '.pricing-note', text: '最低利用期間なし', minWidth: 0 },
+  { scope: '.pricing-note', text: '最低契約期間なし', minWidth: 0 },
 ];
 
 /** 句の文字の範囲が、何本の行にまたがるか（行の上端の種類の数）。 */

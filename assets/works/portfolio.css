@@ -1,0 +1,13 @@
+@media (min-width: 761px) {
+  .works-grid--portfolio > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+  .works-grid--portfolio > :last-child:nth-child(odd) .work-card__media { aspect-ratio: auto; height: 100%; }
+}
+.works-more { margin-top: 28px; text-align: center; }
+.works-more .textlink { min-height: 44px; }
+/* 欧文の飾り書体は数字の1と0がIとOに見えるので、数字を含む札は和文書体にする。 */
+.works-grid--portfolio .tag--jp { font-family: var(--f-jp); letter-spacing: .04em; }
