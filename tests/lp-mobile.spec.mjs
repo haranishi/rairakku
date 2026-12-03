@@ -274,3 +274,78 @@ for (const width of [320, 360, 390, 430]) test(`E1b: ${width}pxの比較表は�
   }));
   expect(lines).toEqual(compareLines[width]);
 });
+
+for (const width of [320, 390, 768, 1280]) test(`公開の流れと乗り換えの案内に直接移動できる（${width}px）`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [id, selector, columns, count] of [
+    ['flow', '.lp-flow__steps', width < 640 ? 1 : width <= 980 ? 2 : 3, 6],
+    ['switch', '.lp-switch__cards', width < 640 ? 1 : 3, 3],
+  ]) {
+    await page.goto(`/lp#${id}`);
+    const section = page.locator('#' + id);
+    const title = section.getByRole('heading', { level: 2 });
+    await expect(title).toBeInViewport();
+    await expect.poll(async () => {
+      const header = await page.locator('#header').boundingBox();
+      return (await title.boundingBox()).y >= header.y + header.height;
+    }).toBe(true);
+    const grid = section.locator(selector);
+    expect(await grid.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(columns);
+    const items = grid.getByRole('listitem');
+    await expect(items).toHaveCount(count);
+    for (const item of await items.all()) {
+      await item.scrollIntoViewIfNeeded();
+      await expect(item.getByRole('heading')).toBeInViewport();
+      const box = await item.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    for (const link of await section.locator('.lp-center a').all()) {
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+  }
+});
+
+test('対面相談・乗り換えのFAQをキーボードで開閉できる', async ({ page }) => {
+  // 読み込み画面が出ている間は、焦点が本文に留まらない。他の試験と同じく、読み込み画面を省いて開く。
+  await open(page, '&mo=off#faq');
+  for (const name of ['秋田県内なら、会って相談できますか？', '他社で作ったホームページから、乗り換えられますか？']) {
+    const item = page.locator('.lp-faq details').filter({ has: page.locator('summary', { hasText: name }) });
+    const summary = item.locator('summary');
+    await summary.focus();
+    await expect(summary).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(item.locator('p')).toBeVisible();
+    await page.keyboard.press('Space');
+    await expect(item.locator('p')).toBeHidden();
+  }
+});
+
+for (const width of [320, 360, 390, 430]) test(`新しい案内に孤立行と行頭の句読点がない（${width}px）`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await open(page, '&mo=off');
+  await page.locator('.lp-faq details').evaluateAll(nodes => nodes.forEach(el => { el.open = true; }));
+  const items = await lineTexts(page, [
+    ':is(#flow, #switch) :is(h2, h3, p:not(.lp-center))', '.lp-switch__check li', '.lp-contact__hint',
+    '.lp-faq details:is(:nth-child(7), :nth-child(9), :nth-child(11)) :is(p, summary)',
+  ].join(', '));
+  // 対象が0件でも通る試験にしない。流れ・乗り換え・FAQ3問・相談欄の一言で、30件以上ある。
+  expect(items.length).toBeGreaterThanOrEqual(30);
+  const seen = { '最短3日': 0, '最短1週間': 0, '制作費は0円': 0, '5ページまで': 0 };
+  for (const { text, lines } of items) {
+    expect(lines.length, text).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(line, text).not.toMatch(/^[、。）]/);
+      if (lines.length > 1) expect(line.length, lines.join(' / ')).toBeGreaterThan(3);
+    }
+    for (const term of Object.keys(seen)) {
+      const whole = lines.join('').split(term).length - 1;
+      expect(lines.reduce((n, l) => n + l.split(term).length - 1, 0), text).toBe(whole);
+      seen[term] += whole;
+    }
+  }
+  // 日数・条件の語が、どの要素にも無いまま「割れていない」と判定されないようにする。
+  for (const [term, count] of Object.entries(seen)) expect(count, term).toBeGreaterThan(0);
+});

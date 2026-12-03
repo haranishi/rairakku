@@ -183,6 +183,55 @@
 .lp-page .lp-pricing .pricing-cta .btn--primary { justify-content: center; width: auto; min-height: 48px; background: var(--lp-lilac); font-size: 14px; }
 .lp-page .lp-pricing .pricing-cta .btn--primary:hover { background: var(--lp-ink); }
 
+/* 公開までの手順と乗り換えの案内 */
+.lp-flow { background: white; }
+.lp-switch { background: var(--lp-tint); }
+:is(.lp-flow, .lp-switch) .container { max-width: 1120px; }
+:is(.lp-flow, .lp-switch) .lead { max-width: 46em; line-height: 1.65; }
+.lp-flow__steps, .lp-switch__cards {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+  list-style: none;
+}
+.lp-flow__steps > li {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: baseline;
+  gap: 4px 12px; padding: 14px 4px; border-top: 1px solid var(--lp-line);
+}
+.lp-flow__steps .lp-number { grid-row: 1 / 3; align-self: start; }
+:is(.lp-flow, .lp-switch) h3 { color: var(--lp-ink); font: 700 16px/1.5 var(--f-jp); }
+.lp-flow__steps p, .lp-switch__cards p, .lp-switch__check { font-size: 14px; line-height: 1.65; }
+.lp-flow__note { margin: 16px auto 0; max-width: 68em; font-size: 13px; line-height: 1.6; }
+.lp-switch__cards > li { padding: 20px; background: white; border: 1px solid var(--lp-line); border-radius: 12px; }
+.lp-switch__cards h3 { margin-bottom: 6px; color: var(--lp-lilac); }
+.lp-switch__check { margin: 18px auto 0; padding: 16px 20px; border: 1px solid var(--lp-lilac); border-radius: 10px; }
+.lp-switch__check ul { margin: 8px 0; padding-inline-start: 1.5em; list-style: disc; }
+.lp-switch__check li::marker { color: var(--lp-lilac); }
+.lp-switch__check a { position: relative; color: var(--lp-lilac); text-decoration: underline; white-space: nowrap; }
+.lp-switch__check a::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 44px; transform: translateY(-50%); }
+:is(.lp-flow, .lp-switch) .lp-center { margin-top: 20px; }
+:is(.lp-flow, .lp-switch) .btn { min-height: 44px; background: var(--lp-lilac); }
+:is(.lp-flow, .lp-switch) .btn:hover { background: var(--lp-ink); }
+@media (min-width: 640px) and (max-width: 980px) {
+  .lp-flow__steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .lp-page :is(.lp-flow, .lp-switch).section { padding-block: 26px; }
+  :is(.lp-flow, .lp-switch) .lead { margin-top: 8px; font-size: 14px; }
+  :is(.lp-flow, .lp-switch) .section__head .display { margin-top: 0; }
+  .lp-flow__steps, .lp-switch__cards { grid-template-columns: minmax(0, 1fr); }
+  .lp-flow__steps { gap: 0; }
+  .lp-flow__steps > li { padding: 4px 0; gap: 2px 10px; }
+  .lp-page main .lp-flow .section__head { margin-bottom: 10px; }
+  .lp-page .lp-flow.section { padding-block: 18px; }
+  .lp-flow__steps p { font-size: 13px; line-height: 1.5; }
+  .lp-flow__steps h3 { font-size: 15px; }
+  .lp-flow__note { margin-top: 8px; font-size: 12px; }
+  .lp-switch__cards { gap: 8px; }
+  .lp-switch__cards > li, .lp-switch__check { padding: 12px 14px; }
+  :is(.lp-flow, .lp-switch) p:not(.lp-center), .lp-switch__check li { text-wrap: balance; }
+  :is(.lp-flow, .lp-switch) .lp-center { margin-top: 12px; gap: 0 12px; font-size: 13px; }
+  :is(.lp-flow, .lp-switch) .lp-center .btn { padding: 10px 14px; font-size: 13px; }
+}
+
 /* ---------- 比較（自社の列を目立たせる） ---------- */
 .lp-versus { background: white; }
 .lp-compare { width: 100%; max-width: 960px; margin-inline: auto; table-layout: fixed; border-spacing: 0; font-size: 15px; line-height: 1.55; background: white; }
