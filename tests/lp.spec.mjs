@@ -56,6 +56,20 @@ test('E2: 相談CTAとナビの着地', async ({ page }) => {
   }
 });
 
+// E2b: 公開までの流れ（#flow）と乗り換えの案内（#switch）の入口からも、無料案と相談欄に着地する。
+// 折り返しの目印（<wbr>）が読み上げ名に空白として入るため、リンク名は空白を許して照合する。
+for (const [section, consult] of [['#flow', /相談\s*だけ\s*する/], ['#switch', /乗り換えの\s*相談を\s*する/]]) {
+  test(`E2b: ${section}の入口から無料案と相談欄へ着地する`, async ({ page }) => {
+    await open(page, '&mo=off');
+    await page.locator(section).getByRole('link', { name: /ホームページ案を\s*無料で\s*作る/ }).click();
+    await expect(page).toHaveURL(/#draft$/);
+    await expect(page.locator('#draft-title')).toBeInViewport();
+    await page.locator(section).getByRole('link', { name: consult }).click();
+    await expect(page).toHaveURL(/#contact$/);
+    await expect(page.locator('#contact-title')).toBeInViewport();
+  });
+}
+
 // E3: Shared scripts must mount and start the memo; an unconfigured receiver must keep static channels usable.
 test('E3: 相談メモを開始できる・停止中も連絡先がある', async ({ page }) => {
   await open(page, '#contact');

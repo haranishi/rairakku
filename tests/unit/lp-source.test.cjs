@@ -40,10 +40,47 @@ test('名刺は実画像と同じ寸法を予約し、表裏の説明と原寸�
 const elements = (node, tag) => all(node, n => n.tagName === tag);
 test('LPの節と、PC・スマホのナビが掲載順に並ぶ', () => {
   assert.deepEqual(elements(byId('main'), 'section').map(n => attr(n, 'id')),
-    ['top', 'draft', 'voices', 'solution', 'projects', 'pricing', 'compare', 'faq', 'contact']);
+    ['top', 'draft', 'voices', 'solution', 'projects', 'pricing', 'flow', 'switch', 'compare', 'faq', 'contact']);
   for (const nav of [byClass(lp, 'nav')[0], byId('menu')]) {
     assert.deepEqual(elements(nav, 'a').map(a => [attr(a, 'href'), text(a)]), [
       ['#projects', '制作実績'], ['#pricing', '料金'], ['#compare', '他社との比較'], ['#faq', 'よくある質問'],
+    ]);
+  }
+});
+
+const flowLead = '文章と写真がそろっていれば、制作は最短3日、申し込みから公開まで最短1週間が目安です（5ページまで）。';
+const flowPreview = '素材がそろってから、最短3日で確認用の画面をお見せします。直しは何回でも月額内です（5ページまで）。';
+const flowNote = '最短の日数は、5ページまでで、文章と写真がそろい、ご確認のお返事が早い場合の目安です。予約つきプランなど機能を加える場合、ページ数が多い場合、文章や写真づくりから始める場合は、お見積もりのときに日数をお伝えします。';
+const durationAnswer = '文章と写真がそろっていて5ページまでの場合、制作は最短3日、申し込みから公開までは最短1週間が目安です。ご確認のお返事が早いほど、短くなります。予約つきプランなど機能を加える場合や、ページ数が多い場合、文章や写真づくりから始める場合は、お見積もりのときに日数をお伝えします。実際の公開日は、ご契約の前にお伝えします。';
+
+test('公開までの6段階と、制作・公開の目安を示す条件', () => {
+  const flow = byId('flow');
+  const steps = elements(flow, 'ol')[0].childNodes.filter(n => n.tagName === 'li');
+  assert.deepEqual(steps.map(n => text(elements(n, 'h3')[0])),
+    ['申し込み', 'ご連絡', 'お見積もり・ご契約', '文章・写真のお預かり', '制作・ご確認', '公開']);
+  assert.equal(findText(flow, 'lead'), flowLead);
+  assert.equal(text(elements(steps[4], 'p')[0]), flowPreview);
+  assert.equal(findText(flow, 'lp-flow__note'), flowNote);
+  assert.deepEqual(byClass(flow, 'lp-number').map(n => n.childNodes[0].value), ['01', '02', '03', '04', '05', '06']);
+});
+
+test('乗り換えの案内に札3枚、確認事項3つとFAQのリンクがある', () => {
+  const section = byId('switch');
+  const cards = elements(byClass(section, 'lp-switch__cards')[0], 'li');
+  assert.deepEqual(cards.map(n => text(elements(n, 'h3')[0])),
+    ['直しのたびの請求なし', '毎月の費用が分かりやすい', '切り替えまでは今のまま']);
+  const check = byClass(section, 'lp-switch__check')[0];
+  const list = elements(check, 'ul')[0];
+  assert.deepEqual(elements(list, 'li').map(text), [
+    '今の契約の解約条件（最低契約期間・違約金・申し出の時期）',
+    '今のドメインの名義と、更新の期限',
+    '文章や写真のデータが手元にあるか（権利は、前の制作会社との契約で決まっていることがあります）',
+  ]);
+  assert.deepEqual(elements(check, 'a').map(a => [text(a), attr(a, 'href')]), [['よくある質問', '#faq']]);
+  for (const [id, label] of [['flow', '相談だけする'], ['switch', '乗り換えの相談をする']]) {
+    const actions = byClass(byId(id), 'lp-center')[0];
+    assert.deepEqual(elements(actions, 'a').map(a => [text(a), attr(a, 'href')]), [
+      ['ホームページ案を無料で作る', '#draft'], [label, '#contact'],
     ]);
   }
 });
@@ -276,7 +313,7 @@ test('公開ページの本文・メタ情報・構造化データ・フォー�
 });
 // 禁止表現は、可視テキストだけでなく、検索結果・共有画面・読み上げに出る所（title・meta・alt・title属性・aria-label・構造化データ）にも持ち込まない。
 // 独立レビュー（2026-10-29）で、似顔絵の alt を「補助金で完全無料」に変えても旧検査が通ることが分かり、対象を広げた。
-const FORBIDDEN = /買い切り|月額なし|月額0|(?<![\d,])0円|完全無料|無料試作|試作|最短\d|先着|モニター|紹介特典|追加費用なし|追加料金なし|インボイス|補助金|株式会社|SNS運用|自動化|Webアプリ|システム開発|アプリ開発|CROSSROAD|クロスロード|交差点|まちの店/i;
+const FORBIDDEN = /買い切り|月額なし|月額0|(?<![\d,])0円|完全無料|無料試作|試作|最短|先着|モニター|紹介特典|追加費用なし|追加料金なし|インボイス|補助金|株式会社|SNS運用|自動化|Webアプリ|システム開発|アプリ開発|CROSSROAD|クロスロード|交差点|まちの店/i;
 function jsonStrings(v) { return typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(jsonStrings) : []; }
 function setupCostCells() {
   const heading = one(byId('compare'), n => n.tagName === 'th' && attr(n, 'scope') === 'row' && norm(n) === '制作費用');
@@ -297,7 +334,9 @@ function publicStrings() {
 }
 test('U2: 公開される文字列（本文・title・meta・alt・aria-label・構造化データ）に禁止表現を持ち込まない', () => {
   for (const s of publicStrings()) {
-    const checked = s.replace(/制作費(?:用|は)?0円/g, '').replaceAll('Webアプリや業務システム、自動化も内容をうかがってお見積もりします。', '');
+    // 承認された条件付きの日数を含む文だけを除外し、それ以外の「最短」を検出する。
+    const remaining = [flowLead, flowPreview, flowNote, durationAnswer].reduce((str, approved) => str.replace(approved, approved.replaceAll('最短', '')), s);
+    const checked = remaining.replace(/制作費(?:用|は)?0円/g, '').replaceAll('Webアプリや業務システム、自動化も内容をうかがってお見積もりします。', '');
     assert.doesNotMatch(checked, FORBIDDEN, s.slice(0, 40));
   }
 });
@@ -326,10 +365,26 @@ test('U3: 無料は相談・見積もり・提案・トップページのたた�
 function data() { return all(lp, n => n.tagName === 'script' && attr(n, 'type') === 'application/ld+json').map(n => JSON.parse(n.childNodes.map(c => c.value || '').join(''))); }
 test('U4: FAQ・価格・パンくずが構造化データと一致', () => {
   const schemas = data(); assert.equal(schemas.length, 4);
-  const faq = schemas.find(s => s['@type'] === 'FAQPage'); assert.equal(faq.mainEntity.length, 9);
+  const faq = schemas.find(s => s['@type'] === 'FAQPage'); assert.equal(faq.mainEntity.length, 11);
   const screen = byClass(lp, 'lp-faq__item').map(n => [text(one(n, x => x.tagName === 'summary')), text(byClass(n, 'lp-faq__a')[0])]);
   assert.deepEqual(faq.mainEntity.map(q => [q.name, q.acceptedAnswer.text]), screen);
+  assert.deepEqual(screen.map(([q]) => q), [
+    '見積もりやご相談は、本当に無料ですか？', '費用の総額は、どう決まりますか？',
+    'お支払いは、いつ・どうやってですか？', '公開したあとにも、費用はかかりますか？',
+    '作ったサイトは、誰のものになりますか？', '連絡が取れなくなることはありませんか？',
+    '制作期間は、どれくらいですか？', '文章や写真が、まだ用意できていなくても大丈夫ですか？',
+    '秋田県内なら、会って相談できますか？', '秋田県外でも頼めますか？',
+    '他社で作ったホームページから、乗り換えられますか？',
+  ]);
+  const claims = [norm(byId('flow')), norm(byId('switch')), findText(byId('contact'), 'lp-contact__hint'),
+    ...[6, 8, 10].map(i => screen[i].join(''))];
+  for (const claim of claims) {
+    assert.doesNotMatch(claim, /最安|唯一|No[.．]\s*1|必ず|100[%％]|絶対|業界初|そのまま使えます|無料で移管|ドメインを引き継げます/i);
+  }
   const approved = [
+    ['制作期間は、どれくらいですか？', durationAnswer],
+    ['秋田県内なら、会って相談できますか？', 'はい。秋田県内であれば、どこでも対面でご相談いただけます。場所はご相談のうえ決めます。県外の方は、全国オンラインで対応します。'],
+    ['他社で作ったホームページから、乗り換えられますか？', 'はい。乗り換えでも、制作費は0円です（5ページまで）。新しいサイトの確認が済むまで、今のサイトは公開したままで大丈夫です。月額はご契約の月から始まるため、今のサイトの費用と重なる月が出ることがあります。公開日はご契約の前にお伝えしますので、今の契約を解約する時期は、それに合わせて決められます。今のドメインを引き続き使えるかは、状況をうかがってからご案内します。今の契約の解約条件（最低契約期間・違約金など）は、契約先ごとに決まっています。先にご確認ください。'],
     ['見積もりやご相談は、本当に無料ですか？', 'はい。ご相談・お見積もり・簡単なご提案と、ホームページ案の作成までは無料です。制作費は0円で、ご契約の月から月額が始まります。お申し込みだけで契約が成立することはありません。'],
     ['費用の総額は、どう決まりますか？', 'お選びのプランの月額（6,000円・8,000円・19,800円、税込）です。独自ドメインの取得・更新料、会員機能やネットショップ、6ページ目以降の追加、撮影などは別料金で、事前にお見積もりします。有料の外部サービスの利用料は別にかかります。'],
     ['公開したあとにも、費用はかかりますか？', '毎月の月額がかかります。文章・写真・デザインの直し（情報の追加と修正を含む）は回数の制限がありません。サーバー代は月額に含み、独自ドメインの取得・更新料は別料金です。'],
