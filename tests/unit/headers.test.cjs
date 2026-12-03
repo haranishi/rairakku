@@ -103,13 +103,14 @@ test('CSP: 危険な許可を入れず、守りの指示が揃っている', () 
   assert.deepEqual(csp['form-action'], ["'self'"]);
   assert.deepEqual(csp['frame-ancestors'], ["'none'"], '他サイトの枠に入れさせない');
   assert.deepEqual(csp['frame-src'], ['https://challenges.cloudflare.com'], 'iframeはTurnstileだけ');
-  // 2026-10-30: Google アナリティクス 4（analytics.js・本番のホストだけで読み込む）の送り先を、これだけ足した。広げるときは、ここと privacy.html の §5 を一緒に直す。
-  assert.deepEqual(csp['connect-src'], ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com'], '通信先は自サイトとGA4だけ');
-  assert.deepEqual(csp['img-src'], ["'self'", 'data:', 'https://*.google-analytics.com', 'https://*.googletagmanager.com'], '画像は自サイト・data:・GA4のビーコンだけ');
+  // Google 広告の追加先はホスト名を限定する。広げるときは privacy.html の §5 も確かめる。
+  const ads = ['https://www.googleadservices.com', 'https://googleads.g.doubleclick.net', 'https://pagead2.googlesyndication.com', 'https://www.google.com', 'https://www.google.co.jp'];
+  assert.deepEqual(csp['connect-src'], ["'self'", 'https://*.google-analytics.com', 'https://*.analytics.google.com', 'https://*.googletagmanager.com', ...ads, 'https://ad.doubleclick.net']);
+  assert.deepEqual(csp['img-src'], ["'self'", 'data:', 'https://*.google-analytics.com', 'https://*.googletagmanager.com', ...ads]);
   const scripts = csp['script-src'];
   for (const forbidden of ["'unsafe-inline'", "'unsafe-eval'", '*', 'https:', 'http:', 'data:', 'blob:']) assert.ok(!scripts.includes(forbidden), `script-src に ${forbidden} を入れない`);
   const plain = scripts.filter(source => !source.startsWith("'sha256-"));
-  assert.deepEqual(plain, ["'self'", 'https://challenges.cloudflare.com', 'https://www.googletagmanager.com'], 'スクリプトの読み込み元は自サイト・Turnstile・GA4（gtag.js）だけ');
+  assert.deepEqual(plain, ["'self'", 'https://challenges.cloudflare.com', 'https://www.googletagmanager.com', 'https://www.googleadservices.com', 'https://www.google.com']);
   for (const name of ['style-src', 'font-src', 'img-src', 'media-src']) assert.ok(!csp[name].includes('*') && !csp[name].includes('http:'), `${name} は広く開けない`);
 });
 
@@ -155,4 +156,10 @@ test('キャッシュの規則は雛形のまま残っている', () => {
   assert.match(byPattern['/app.js'].set['cache-control'], /must-revalidate/);
   for (const asset of ['/motion.js', '/motion.css', '/hero-gl.js']) assert.match(byPattern[asset].set['cache-control'], /must-revalidate/, `${asset} のキャッシュの規則が無い`);
   assert.deepEqual(byPattern['/assets/loader/*'].unset, ['Cache-Control']);
+  const configPath = '/ads-config.js';
+  const configRules = rules.filter(({ pattern }) => {
+    const [prefix, suffix] = pattern.split('*');
+    return suffix === undefined ? configPath === pattern : configPath.startsWith(prefix) && configPath.endsWith(suffix);
+  });
+  assert.deepEqual(configRules.map(rule => rule.set['cache-control']).filter(Boolean), ['no-cache']);
 });

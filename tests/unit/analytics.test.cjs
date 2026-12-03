@@ -7,9 +7,10 @@ const root = path.resolve(__dirname, '../..');
 const read = f => readFileSync(path.join(root, f), 'utf8');
 const MAIN_PAGES = ['start', 'index', 'lp', 'services', 'works', 'about', 'news', 'blog', 'legal', 'privacy', '404'];
 const EXCLUDED = ['privacy-mozaiker', 'privacy-sonomama-code', 'mozaiker', 'sonomama-code'];
+const ADS = { id: 'AW-123456789', labels: { draft: 'AbCdEfGhIjK', consult: 'LmNoPqRsTuV' } };
 
 // ブラウザの代わりに、最小の window・location・navigator・document を渡して、スクリプトを実行する。
-function run(file, { hostname = 'rairakku.com', pathname = '/lp', search = '', dnt = null, gpc = undefined, before = () => {} } = {}) {
+function run(file, { hostname = 'rairakku.com', pathname = '/lp', search = '', dnt = null, gpc = undefined, ads, cookie, before = () => {} } = {}) {
   const appended = [], fetched = [];
   const sandbox = {
     location: { hostname, origin: `https://${hostname}`, pathname, search },
@@ -19,6 +20,8 @@ function run(file, { hostname = 'rairakku.com', pathname = '/lp', search = '', d
     URLSearchParams, encodeURIComponent, Date,
   };
   sandbox.window = sandbox;
+  if (ads !== undefined) sandbox.LilacAdsConfig = ads;
+  if (cookie !== undefined) sandbox.document.cookie = cookie;
   vm.createContext(sandbox);
   before(sandbox);
   vm.runInContext(read(file), sandbox);
@@ -45,18 +48,71 @@ test('analytics.js: ページのURLには、流入元を示す utm_* だけを�
 
 test('analytics.js: 本番のホスト名以外では、何も読み込まず、何も用意しない', () => {
   for (const hostname of ['localhost', '127.0.0.1', 'rairakku.pages.dev', '59c1258b.rairakku.pages.dev', 'www.rairakku.com', 'rairakku.com.evil.example', 'evil-rairakku.com']) {
-    const { sandbox, appended, layer } = run('analytics.js', { hostname });
+    const { sandbox, appended, layer } = run('analytics.js', { hostname, ads: ADS, search: '?gclid=click' });
     assert.equal(appended.length, 0, hostname); assert.equal(layer.length, 0, hostname); assert.equal(sandbox.LilacAnalytics, undefined, hostname);
   }
 });
 
 test('analytics.js: Do Not Track・Global Privacy Control のときは、本番でも何も送らない', () => {
   for (const options of [{ dnt: '1' }, { gpc: true }, { dnt: '1', gpc: true }]) {
-    const { sandbox, appended, layer } = run('analytics.js', options);
+    const { sandbox, appended, layer } = run('analytics.js', { ...options, ads: ADS, search: '?gclid=click' });
     assert.equal(appended.length, 0); assert.equal(layer.length, 0); assert.equal(sandbox.LilacAnalytics, undefined);
   }
   // DNT が 0・未設定、GPC が false のときは送る（拒否の意思表示が無い）。
   assert.equal(run('analytics.js', { dnt: '0', gpc: false }).appended.length, 1);
+});
+
+test('広告設定または広告クリックの証跡がなければ、GA4 だけを従来の設定で使う', () => {
+  const defaults = run('analytics.js').layer;
+  const adVisit = { search: '?gclid=click', cookie: '_gcl_aw=value' };
+  for (const options of [
+    adVisit, { ...adVisit, ads: null }, { ads: ADS }, { ads: ADS, cookie: 123 },
+    { ads: ADS, search: '?gclid=&gbraid&wbraid=', cookie: '_gcl_aw_extra=x; another=_gcl_dc=x' },
+    // 値が空の広告Cookie・読み取りを拒否されたCookieは、広告経由とみなさない。
+    ...['_gcl_aw=', '_gcl_gb=; _ga=1', '_ga=1; _gcl_dc=;'].map(cookie => ({ ads: ADS, cookie })),
+    { ads: ADS, before: s => Object.defineProperty(s.document, 'cookie', { get() { throw new Error('cookie blocked'); } }) },
+    ...[{ ...ADS, id: 'AW-1' }, { id: ADS.id }, { ...ADS, labels: {} },
+      ...['has a space', '<invalid-label>', "AbCdEf'GhIjK", ['AbCdEfGhIjK']].map(draft => ({ id: ADS.id, labels: { draft } })),
+    ].map(ads => ({ ...adVisit, ads })),
+  ]) {
+    const { sandbox, layer, appended } = run('analytics.js', options);
+    assert.deepEqual([layer[0], ...layer.slice(2)], [defaults[0], defaults[2]]);
+    assert.equal(appended.length, 1);
+    sandbox.LilacAnalytics.conversion('draft');
+    sandbox.LilacAnalytics.conversion('consult');
+    assert.equal(sandbox.dataLayer.length, 3);
+  }
+});
+
+test('広告クリックの各クエリ・Cookie は広告計測を有効にし、GA4 の URL には utm だけを残す', () => {
+  for (const options of [
+    ...['gclid', 'gbraid', 'wbraid'].map(key => ({ search: `?utm_source=ad&${key}=&${key}=click` })),
+    ...['_gcl_aw', '_gcl_gb', '_gcl_dc'].map(name => ({ search: '?utm_source=ad', cookie: `_ga=x; ${name}=value` })),
+  ]) {
+    const { layer, appended } = run('analytics.js', { ...options, ads: ADS });
+    assert.deepEqual(layer[0], ['consent', 'default', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'denied', analytics_storage: 'granted' }]);
+    assert.equal(layer[1][0], 'js');
+    assert.deepEqual(layer[2], ['config', 'G-8HNY6JM9BG', { page_location: 'https://rairakku.com/lp?utm_source=ad', allow_google_signals: false, allow_ad_personalization_signals: false }]);
+    assert.deepEqual(layer[3], ['config', ADS.id, { allow_ad_personalization_signals: false }]);
+    assert.equal(layer.length, 4);
+    assert.deepEqual(appended.map(node => node.src), ['https://www.googletagmanager.com/gtag/js?id=G-8HNY6JM9BG']);
+  }
+});
+
+test('広告には有効な完了種別を表示ごとに1回送り、通常のイベントは GA4 だけに送る', () => {
+  for (const labels of [ADS.labels, { draft: ADS.labels.draft }, { draft: ADS.labels.draft, consult: 'bad' }]) {
+    const { sandbox } = run('analytics.js', { search: '?gclid=click', ads: { id: ADS.id, labels } });
+    const analytics = sandbox.LilacAnalytics;
+    analytics.event('quick_start', { site_page: 'lp' });
+    for (const kind of ['toString', '__proto__', undefined, '', 'draft', 'draft', 'consult', 'consult']) analytics.conversion(kind);
+    const events = JSON.parse(JSON.stringify(sandbox.dataLayer.slice(4).map(item => Array.from(item))));
+    const expected = [
+      ['event', 'quick_start', { site_page: 'lp', send_to: 'G-8HNY6JM9BG' }],
+      ['event', 'conversion', { send_to: ADS.id + '/' + ADS.labels.draft }],
+    ];
+    if (labels.consult === ADS.labels.consult) expected.push(['event', 'conversion', { send_to: ADS.id + '/' + ADS.labels.consult }]);
+    assert.deepEqual(events, expected);
+  }
 });
 
 test('site-events.js: GA4へは、許可された名前と値だけを、入力内容を含めずに渡す', () => {
@@ -80,28 +136,59 @@ test('site-events.js: GA4が無い環境でも壊れず、ローカルの記録�
   assert.equal(local.fetched.length, 1, 'ローカルでは page_view を /api/events へ送る');
   local.sandbox.LilacMetrics.track('contact_click', { placement: 'phone' });
   assert.equal(local.fetched.length, 2);
+  local.sandbox.LilacMetrics.track('quick_success', { lead: 'draft' });
+  assert.deepEqual(JSON.parse(local.fetched[2][1].body), { event: 'quick_success', page: 'lp' });
   const production = run('site-events.js', { hostname: 'rairakku.com', pathname: '/lp' });
   production.sandbox.LilacMetrics.track('contact_click', { placement: 'phone' });
   assert.equal(production.fetched.length, 0, '本番では /api/events へ送らない');
 });
 
+test('完了したフォームに応じて広告ラベルを選び、GA4 の lead_kind はかんたん相談の許可値だけにする', () => {
+  const events = [], conversions = [];
+  const { sandbox } = run('site-events.js', { before(s) {
+    s.LilacAnalytics = { event: (event, params) => events.push([event, { ...params }]), conversion: kind => conversions.push(kind) };
+  } });
+  for (const lead of ['draft', 'consult', '不正値', undefined]) sandbox.LilacMetrics.track('quick_success', { lead });
+  sandbox.LilacMetrics.track('wizard_success', { lead: 'draft' });
+  sandbox.LilacMetrics.track('quick_error', { lead: 'consult' });
+  assert.deepEqual(events, [
+    ['quick_success', { site_page: 'lp', lead_kind: 'draft' }], ['quick_success', { site_page: 'lp', lead_kind: 'consult' }],
+    ['quick_success', { site_page: 'lp' }], ['quick_success', { site_page: 'lp' }],
+    ['wizard_success', { site_page: 'lp' }], ['quick_error', { site_page: 'lp' }],
+  ]);
+  assert.deepEqual(conversions, ['draft', 'consult', 'consult', 'consult', 'consult']);
+});
+
+test('ホームページ案の挿入見出しと、送信した notes を判定する文字列が一致する', () => {
+  const marker = read('contact-quick.js').match(/result\.value\.notes\.includes\('([^']+)'\)/)[1];
+  assert.equal(marker, '【無料のホームページ案の申し込み】');
+  assert.ok(read('lp-draft.js').includes("'" + marker + "',"));
+});
+
 test('analytics.js は、主なページだけが、site-events.js より前に読む（製品ページ・そのプライバシーページは読まない）', () => {
   for (const page of MAIN_PAGES) {
     const html = read(`${page}.html`);
-    const a = html.indexOf('<script defer src="analytics.js?v=1"></script>'), b = html.indexOf('<script defer src="site-events.js?v=2"></script>');
+    assert.match(html, /<script defer src="ads-config\.js"><\/script>\s*<script defer src="analytics\.js\?v=2"><\/script>/);
+    assert.equal(html.split('ads-config.js').length - 1, 1);
+    const a = html.indexOf('<script defer src="analytics.js?v=2"></script>'), b = html.indexOf('<script defer src="site-events.js?v=3"></script>');
     assert.ok(a > 0 && b > a, `${page}: analytics.js を site-events.js の前に読む`);
     assert.equal(html.split('analytics.js').length - 1, 1, `${page}: 1回だけ`);
   }
-  for (const page of EXCLUDED) assert.ok(!read(`${page}.html`).includes('analytics.js'), `${page}: 読まない（製品のポリシーを変えない）`);
+  for (const page of EXCLUDED) assert.doesNotMatch(read(`${page}.html`), /analytics\.js|ads-config\.js/, page);
 });
 
 test('analytics.js を、公開物・ローカルサーバーの一覧に入れ、CSPのGA4の許可先とプライバシーポリシーを一致させる', () => {
   assert.match(read('scripts/build-dist.sh'), /\banalytics\.js\b/);
   assert.match(read('scripts/local-server.mjs'), /'analytics\.js'/);
+  assert.match(read('scripts/build-dist.sh'), /^cp [^\n]*\bads-config\.js\b[^\n]* dist\/$/m);
+  assert.match(read('scripts/local-server.mjs'), /const files = new Set\(\[[^\]]*'ads-config\.js'/);
+  assert.equal(run('ads-config.js').sandbox.LilacAdsConfig, null);
   const csp = read('cloudflare/_headers').match(/Content-Security-Policy:\s*(.+)/)[1];
   assert.match(csp, /script-src [^;]*https:\/\/www\.googletagmanager\.com/);
+  assert.match(csp, /script-src [^;]*https:\/\/www\.googleadservices\.com/);
   assert.doesNotMatch(csp, /'unsafe-inline'[^;]*;\s*style/, 'script-src に unsafe-inline を入れない');
   const policy = read('privacy.html');
+  for (const phrase of ['Google シグナルと広告のパーソナライズは使いません', 'Google 広告の効果測定', '_gcl_aw', '最長90日間', 'リマーケティング', 'https://adssettings.google.com/']) assert.ok(policy.includes(phrase), phrase);
   for (const phrase of ['Google アナリティクス 4', 'Do Not Track', 'Global Privacy Control', '14か月', 'Google シグナル', 'オプトアウト', 'モザイカー・そのままコード', '個人サイト（rairakku.com/lab/）も、当サイトの一部として、上に書いた Google アナリティクスを同じ条件で使います']) assert.ok(policy.includes(phrase), `privacy.html §5 に「${phrase}」`);
   assert.doesNotMatch(policy, /外部アクセス解析サービスへの送信は行いません/, '古い約束が残っていない');
   assert.ok(read('analytics.js').includes('G-8HNY6JM9BG'));

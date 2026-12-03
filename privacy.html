@@ -25,8 +25,9 @@ html.loading,body.loading{overflow:hidden}
   <link rel="apple-touch-icon" href="/favicon.svg" />
   <link rel="manifest" href="/site.webmanifest" />
   <meta name="theme-color" content="#16181a" />
-  <script defer src="analytics.js?v=1"></script>
-  <script defer src="site-events.js?v=2"></script>
+  <script defer src="ads-config.js"></script>
+  <script defer src="analytics.js?v=2"></script>
+  <script defer src="site-events.js?v=3"></script>
 </head>
 <body data-mo-auto="reading">
 <!-- ============ Loading screen (preloader) ============ -->
@@ -93,13 +94,14 @@ html.loading,body.loading{overflow:hidden}
         <h2>5. サイト内の保存・計測</h2>
         <p>ローディング画面の繰り返し表示を避けるため、ブラウザのローカルストレージとセッションストレージに表示済みの情報を保存します。氏名やメールアドレスは含めません。</p>
         <p>当サイト（rairakku.com）では、閲覧状況を把握してサイトを改善するため、Google LLC が提供する「Google アナリティクス 4」を使います。Cookie（_ga・_ga_ で始まる名前）などを通じて、次の情報が Google へ送信されます。閲覧したページのURL（広告や投稿の流入元を示す utm_ で始まるパラメータだけを含み、ほかのクエリは除きます）、閲覧の日時、参照元のURL、ブラウザ・端末の種類、おおまかな地域、連絡先リンクのクリックと相談フォームの開始・進行・完了・エラー（押された・進んだことだけで、入力内容は含みません）、ご案内ページ（/start）で選んだ「お悩み」の種類（5つの選択肢のうちどれか。選ばれたことだけで、お名前・連絡先や入力した文章は含みません）。IPアドレスそのものは Google アナリティクスに記録されず、おおまかな地域の判定にだけ使われます。</p>
-        <p>お名前・メールアドレス・ご相談内容などの入力内容は送りません。広告のための機能（Google シグナル・広告のパーソナライズ）は使いません。データは14か月で自動的に削除されます。Do Not Track または Global Privacy Control が有効なブラウザでは、Google アナリティクスを読み込まず、何も送信しません。Cookie は、ブラウザの設定で拒否できます。Google による情報の取り扱いは、<a class="textlink" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシー ポリシー</a>と<a class="textlink" href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google アナリティクス オプトアウト アドオン</a>をご覧ください。</p>
-        <p>製品紹介ページ（モザイカー・そのままコード）とそのプライバシーポリシーのページでは、Google アナリティクスを使いません。開発用のローカル環境では Google へは送信せず、ページ種別・連絡ボタンのクリック・相談フォームの開始・進行・完了・エラー・お悩みの選択を、その環境の中だけに記録します。</p>
+        <p>お名前・メールアドレス・ご相談内容などの入力内容は送りません。Google シグナルと広告のパーソナライズは使いません。データは14か月で自動的に削除されます。Do Not Track または Global Privacy Control が有効なブラウザでは、Google アナリティクスを読み込まず、何も送信しません。Cookie は、ブラウザの設定で拒否できます。Google による情報の取り扱いは、<a class="textlink" href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google のプライバシー ポリシー</a>と<a class="textlink" href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google アナリティクス オプトアウト アドオン</a>をご覧ください。</p>
+        <p>Google 広告の効果測定：Google 広告をクリックして当サイトに来られた方に限り、広告の効果を測るため、Google LLC の Google タグを使います。次の情報を Google へ送信します。広告をクリックしたことを示す情報（広告クリックID。Cookie の _gcl_aw などに最長90日間保存します）、閲覧したページのURL・参照元・ブラウザや端末の種類などの閲覧情報、ホームページ案の申し込み・かんたん相談・相談メモの送信が完了したこと。お名前・メールアドレス・ご相談内容などの入力内容は送りません。広告をクリックしていない方には、この計測のための送信をしません。広告の効果の測定と広告配信の改善にだけ使い、閲覧者の興味に合わせた広告の表示（リマーケティング）には使いません。Do Not Track または Global Privacy Control が有効なブラウザでは、この計測も行いません。Cookie はブラウザの設定で拒否・削除できます。Google による情報の取り扱いは、上に記載の Google のプライバシー ポリシーをご覧ください。広告に関する設定は、Google の「<a class="textlink" href="https://adssettings.google.com/" target="_blank" rel="noopener">広告設定</a>」で変更できます。</p>
+        <p>製品紹介ページ（モザイカー・そのままコード）とそのプライバシーポリシーのページでは、Google アナリティクスも Google 広告の効果測定も使いません。開発用のローカル環境では Google へは送信せず、ページ種別・連絡ボタンのクリック・相談フォームの開始・進行・完了・エラー・お悩みの選択を、その環境の中だけに記録します。</p>
         <p>個人サイト（rairakku.com/lab/）も、当サイトの一部として、上に書いた Google アナリティクスを同じ条件で使います。</p>
         <p>100日チャレンジ（rairakku.com/100days/）は、別のサイト（hundred-days.pages.dev）の内容を、このドメインの下に表示しています。計測は、一覧ページだけが、100日チャレンジ用の別の Google アナリティクスを使い、各アプリのページでは計測しません。この一覧ページでも、Do Not Track または Global Privacy Control が有効なブラウザでは、Google アナリティクスを読み込まず、何も送信しません。アプリごとの外部通信や端末内の保存は、<a class="textlink" href="/100days/privacy">100日チャレンジのプライバシーポリシー</a>に書いてあります。</p>
         <p>相談フォームのローカル確認では、データをこのPC内だけに保存します。オンライン受付では、送信内容をCloudflareの受付処理を通じてTursoのデータベースへ保存します。送信前の入力内容はブラウザの保存領域には記録せず、画面を閉じると失われます。</p>
         <p>オンライン受付では、不正な送信を防ぐためCloudflare Turnstileを利用します。安全確認の際にはCloudflareがブラウザ・端末等の情報を処理します。フォームへの入力内容はTurnstileには送信しません。また、短い時間に大量の送信が続くことを防ぐため、接続元のIPアドレスから照合用の値を作り、受付の記録と一緒に保存します。IPアドレスそのものは受付の記録に保存しません。</p>
-        <p>オンライン受付が成立すると、当方への通知メールと、ご入力のメールアドレス宛ての確認メールを送信します。この2通にはお名前、メールアドレス、ご相談内容が含まれ、送信にはBrevoを利用します。メールの送信は受付1件につき1回で、再送しても重ねて届くことはありません。お問い合わせの受付では、オンライン予約やGoogleサービスとの連携は行いません。連絡先リンクから外部サービスを利用される場合は、各サービスのポリシーをご確認ください。</p>
+        <p>オンライン受付が成立すると、当方への通知メールと、ご入力のメールアドレス宛ての確認メールを送信します。この2通にはお名前、メールアドレス、ご相談内容が含まれ、送信にはBrevoを利用します。メールの送信は受付1件につき1回で、再送しても重ねて届くことはありません。お問い合わせの受付では、オンライン予約やGoogleサービスとの連携は行いません。ただし、上に書いた計測で、受付が完了したことは Google へ送ります（入力内容は含みません）。連絡先リンクから外部サービスを利用される場合は、各サービスのポリシーをご確認ください。</p>
         <h2>6. 情報の管理</h2>
         <p>お問い合わせ情報へのアクセスを必要な担当者に限定し、目的の達成に必要な範囲で保管します。不要になった情報は適切に削除します。契約・請求・入金の記録のうち、法令で保存が必要なものは、必要な期間保管します。確認用データには架空の情報をお使いください。</p>
         <h2>7. 開示・訂正・削除</h2>
@@ -113,7 +115,7 @@ html.loading,body.loading{overflow:hidden}
 
         <h2>9. お問い合わせ窓口</h2>
         <p>本ポリシーに関するお問い合わせは <a class="textlink" href="mailto:lilac.webstudio00@gmail.com">lilac.webstudio00@gmail.com</a> までご連絡ください。</p>
-        <p style="color:var(--ink-3);font-size:.85rem;margin-top:2rem">確認版の更新日：2026年12月1日 ／ Lilac（ライラック・個人事業）</p>
+        <p style="color:var(--ink-3);font-size:.85rem;margin-top:2rem">確認版の更新日：2026年12月3日 ／ Lilac（ライラック・個人事業）</p>
       </div>
     </div>
   </section>
