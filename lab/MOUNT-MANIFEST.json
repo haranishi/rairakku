@@ -4,18 +4,18 @@
   "files": [
     {
       "path": "404.html",
-      "bytes": 6644,
-      "sha256": "155ddac6930a052ff48dc9baf6147435e1afdd0ed4f108e5352ee5421e3e5125"
-    },
-    {
-      "path": "_astro/BaseLayout.DukuozKr.css",
-      "bytes": 48658,
-      "sha256": "819fe79e9c7a24894e28a3d9da3a155a044df8ad181e11bc2a53cb7e8a9f2c26"
+      "bytes": 7043,
+      "sha256": "64b1698f65fb850485e2bdda207872d306e5cb955ca0ca0e3496e867c52651a3"
     },
     {
       "path": "_astro/BaseLayout.astro_astro_type_script_index_0_lang.KfCDfBOm.js",
       "bytes": 430,
       "sha256": "ebd95a06b5397e5377c421af8994dbe2def6225875daca315f53ed358daa4c25"
+    },
+    {
+      "path": "_astro/BaseLayout.j2jJCkLi.css",
+      "bytes": 48756,
+      "sha256": "969c20c534ef459b3f36892eeb7cef883d4ef1e81f5f910e04fa4e23e301dde7"
     },
     {
       "path": "_astro/Header.astro_astro_type_script_index_0_lang.9yArxB8F.js",
@@ -79,8 +79,8 @@
     },
     {
       "path": "about/index.html",
-      "bytes": 24939,
-      "sha256": "55de1e744d7db32da9c5e14e2c847f2d4a446b7f087b2180b0443fc4a06852ed"
+      "bytes": 26117,
+      "sha256": "87ee776a4575ac07c9bb0addb4178db08f1f12d8c94f1f76d0a32fc5055dcefc"
     },
     {
       "path": "favicon.svg",
@@ -104,13 +104,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 31674,
-      "sha256": "5025bf43a9cf9e9d18a9c5625affa0da503c80db3c992abec5b60958832e9484"
+      "bytes": 32852,
+      "sha256": "6d359531461194c23cebb7af9aea8c4994f50f5723067702bd7ad9607327a523"
     },
     {
       "path": "links/index.html",
-      "bytes": 7739,
-      "sha256": "37b9f7f70dd5fd4ebb50d4e7898da292e3121b50fab85771061fcb4dcfba230b"
+      "bytes": 8601,
+      "sha256": "e78061199f75d97e530e0a42850ee9f700e23f4b5f9908ae0c04c2c9c253b3dc"
     },
     {
       "path": "og-v3.png",
@@ -119,13 +119,13 @@
     },
     {
       "path": "projects/index.html",
-      "bytes": 11040,
-      "sha256": "aa630403f4b3e5059406185b107d81b229ed3af6832f0deb2d97ce2e51fcb7aa"
+      "bytes": 11439,
+      "sha256": "402ab6db0a44b0dea43719dd5c4450eb874efc76115a205597cab0cd56e6b858"
     },
     {
       "path": "projects/zaridasu/index.html",
-      "bytes": 14644,
-      "sha256": "58e3d41a9898066dd73e8da3232ad4805e2c7786b87fe469324c2417d3a1f91f"
+      "bytes": 15043,
+      "sha256": "4fc6767e97ca38dd754945b40065bea8085b1dd9bef4fc7172e3996f7b075979"
     },
     {
       "path": "sitemap.xml",
