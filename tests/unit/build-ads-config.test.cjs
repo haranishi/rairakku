@@ -1,0 +1,92 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const path = require('node:path');
+
+const script = path.resolve(__dirname, '../../scripts/build-ads-config.mjs');
+const id = 'AW-123456789';
+const labels = { draft: 'AbCdEfGhIjK', consult: 'LmNoPqRsTuV' };
+const variables = { GOOGLE_ADS_ID: id, GOOGLE_ADS_LABEL_DRAFT: labels.draft, GOOGLE_ADS_LABEL_CONSULT: labels.consult };
+function build(t, env, dotenv) {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'ads-config-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  mkdirSync(path.join(cwd, 'dist'));
+  if (dotenv) writeFileSync(path.join(cwd, '.env'), dotenv);
+  const result = spawnSync(process.execPath, [script, 'dist'], { cwd, env, encoding: 'utf8' });
+  const file = path.join(cwd, 'dist/ads-config.js');
+  return { ...result, output: existsSync(file) ? readFileSync(file, 'utf8') : null };
+}
+function expectConfig(result, config) {
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.output, `window.LilacAdsConfig = ${JSON.stringify(config)};\n`);
+  assert.match(result.stdout.trim(), /^ads-config: [^\n]+$/);
+}
+
+test('広告設定は正式名と別名のどちらでも生成でき、同じ設定元では正式名を優先する', t => {
+  const aliases = Object.fromEntries(Object.entries(variables).map(([k, v]) => ['NEXT_PUBLIC_' + k, v]));
+  for (const env of [variables, aliases, { ...variables, NEXT_PUBLIC_GOOGLE_ADS_ID: 'AW-987654321' }]) {
+    expectConfig(build(t, env), { id, labels });
+  }
+});
+
+test('.env で不足分を補い、export した値を優先する', t => {
+  const dotenv = 'GOOGLE_ADS_ID=AW-987654321\nGOOGLE_ADS_LABEL_CONSULT=' + labels.consult;
+  expectConfig(build(t, {}, dotenv), { id: 'AW-987654321', labels: { consult: labels.consult } });
+  for (const key of ['GOOGLE_ADS_ID', 'NEXT_PUBLIC_GOOGLE_ADS_ID']) {
+    expectConfig(build(t, { [key]: id }, dotenv), { id, labels: { consult: labels.consult } });
+  }
+});
+
+test('広告設定は未設定なら無効、ID だけなら警告を1行出す', t => {
+  const empty = build(t, {});
+  expectConfig(empty, null);
+  assert.equal(empty.stderr, '');
+  const missing = build(t, { GOOGLE_ADS_ID: id });
+  expectConfig(missing, null);
+  assert.match(missing.stderr.trim(), /^ads-config: 警告[^\n]*ラベル[^\n]*$/);
+});
+
+test('形式が不正な変数は、値を表示せずに名前を示して失敗する', t => {
+  for (const [key, value] of [['GOOGLE_ADS_ID', 'AW-123'], ['NEXT_PUBLIC_GOOGLE_ADS_ID', 'bad-id'], ['GOOGLE_ADS_LABEL_DRAFT', 'has a space'], ['GOOGLE_ADS_LABEL_CONSULT', '<invalid-label>']]) {
+    const result = build(t, { [key]: value });
+    assert.equal(result.status, 1);
+    assert.ok(result.stderr.includes(key));
+    assert.ok(!result.stderr.includes(value));
+    assert.equal(result.output, null);
+  }
+});
+
+test('空の export は .env の値を隠さず、.env の不正な値は名前だけ示して失敗する', t => {
+  const dotenv = `GOOGLE_ADS_ID=${id}\nGOOGLE_ADS_LABEL_DRAFT=${labels.draft}`;
+  expectConfig(build(t, { GOOGLE_ADS_ID: '', NEXT_PUBLIC_GOOGLE_ADS_ID: '' }, dotenv), { id, labels: { draft: labels.draft } });
+  const bad = build(t, {}, 'GOOGLE_ADS_LABEL_CONSULT=short');
+  assert.equal(bad.status, 1);
+  assert.ok(bad.stderr.includes('GOOGLE_ADS_LABEL_CONSULT'));
+  assert.ok(!bad.stderr.includes('short'));
+  assert.equal(bad.output, null);
+});
+
+test('ID は9〜12桁、ラベルは10〜30文字までを受け付け、その外は失敗する', t => {
+  for (const [digits, ok] of [[8, false], [9, true], [12, true], [13, false]]) {
+    const value = 'AW-' + '1'.repeat(digits);
+    const result = build(t, { GOOGLE_ADS_ID: value, GOOGLE_ADS_LABEL_DRAFT: labels.draft });
+    if (ok) expectConfig(result, { id: value, labels: { draft: labels.draft } });
+    else assert.equal(result.status, 1, `${digits}桁`);
+  }
+  for (const [length, ok] of [[9, false], [10, true], [30, true], [31, false]]) {
+    const label = 'a'.repeat(length);
+    const result = build(t, { GOOGLE_ADS_ID: id, GOOGLE_ADS_LABEL_DRAFT: label });
+    if (ok) expectConfig(result, { id, labels: { draft: label } });
+    else assert.equal(result.status, 1, `${length}文字`);
+  }
+});
+
+test('出力先を指定しなければ、使い方を示して終了コード2で止まる', t => {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'ads-config-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const result = spawnSync(process.execPath, [script], { cwd, env: {}, encoding: 'utf8' });
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /使い方/);
+});

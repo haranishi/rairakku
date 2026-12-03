@@ -385,8 +385,8 @@ test('U7: ビルド・ローカル配信・計測・サイトマップへの登�
   const server = read('scripts/local-server.mjs');
   assert.match(server, /\['lp\.html', 'lp\.css', 'lp-draft\.js'\]\.forEach\(f => files\.add\(f\)\);\nconst pages/);
   const scripts = elements(lp, 'script').map(n => attr(n, 'src')).filter(Boolean);
-  assert.ok(scripts.includes('contact-quick.js?v=2'));
-  assert.ok(scripts.indexOf('lp-draft.js?v=5') > scripts.indexOf('contact-quick.js?v=2'));
+  assert.ok(scripts.includes('contact-quick.js?v=3'));
+  assert.ok(scripts.indexOf('lp-draft.js?v=5') > scripts.indexOf('contact-quick.js?v=3'));
   assert.match(read('sitemap.xml'), /<loc>https:\/\/rairakku\.com\/lp<\/loc>/);
   assert.match(read('site-events.js'), /var pages = \[[^\]]*'lp'/);
   assert.match(read('scripts/phrase-wrap.mjs'), /DEFAULT_FILES = \['index.html', 'lp.html', 'start.html'\]/);

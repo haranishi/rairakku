@@ -26,7 +26,12 @@
       if (payload.need_id) { params.need_id = payload.need_id; params.need_kind = payload.need_kind; }
       if (payload.step) params.step = payload.step;
       if (payload.placement) params.placement = payload.placement;
+      if (event === 'quick_success' && details && ['draft', 'consult'].includes(details.lead)) params.lead_kind = details.lead;
       window.LilacAnalytics.event(event, params);
+      if (typeof window.LilacAnalytics.conversion === 'function') {
+        if (event === 'quick_success') window.LilacAnalytics.conversion(params.lead_kind === 'draft' ? 'draft' : 'consult');
+        if (event === 'wizard_success') window.LilacAnalytics.conversion('consult');
+      }
     }
     if (!enabled) return;
     fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(function () {});

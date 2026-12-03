@@ -64,7 +64,7 @@ test('新しいスクリプトを公開一覧とページに含める', async ()
   const { nodes } = await markup();
   const scripts = nodes.filter(node => node.tagName === 'script').map(node => attr(node, 'src'));
   const wizard = scripts.indexOf('contact.js?v=6');
-  assert.ok(wizard >= 0 && scripts.indexOf('contact-quick.js?v=2') > wizard);
+  assert.ok(wizard >= 0 && scripts.indexOf('contact-quick.js?v=3') > wizard);
   assert.ok(scripts.includes('contact-data.js?v=5'));
   assert.match(readFileSync(path.join(root, 'scripts/build-dist.sh'), 'utf8'), /\bcontact-quick\.js\b/);
   assert.match(readFileSync(path.join(root, 'scripts/local-server.mjs'), 'utf8'), /'contact-quick\.js'/);

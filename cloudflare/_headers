@@ -8,11 +8,11 @@
 #       _headers が効くのは静的ファイルの応答だけ。受付API(/api/*)の応答ヘッダーは server/contact.mjs の reply() が付ける。
 #
 # 防御ヘッダーの意図:
-#   Content-Security-Policy  外部のスクリプトを読み込ませない。XSS が起きても実行させない最後の砦。
-#     script-src  自サイト・Cloudflare Turnstile・Google アナリティクス 4（gtag.js。analytics.js が本番のホストだけで読み込む）・インラインスクリプトのハッシュ。'unsafe-inline' と 'unsafe-eval' は入れない。
-#     connect-src・img-src  GA4 の送信先（*.google-analytics.com・*.analytics.google.com・*.googletagmanager.com）だけを足している。
+#   Content-Security-Policy  許可した提供元にスクリプトを限る。XSS が起きても実行させない最後の砦。
+#     script-src  自サイト・Cloudflare Turnstile・Google アナリティクス 4（gtag.js。analytics.js が本番のホストだけで読み込む）・Google 広告（www.googleadservices.com・www.google.com）・インラインスクリプトのハッシュ。'unsafe-inline' と 'unsafe-eval' は入れない。
+#     connect-src・img-src  GA4 の送信先（*.google-analytics.com・*.analytics.google.com・*.googletagmanager.com）と Google 広告（www.googleadservices.com・googleads.g.doubleclick.net・pagead2.googlesyndication.com・www.google.com・www.google.co.jp）。connect-src では ad.doubleclick.net も許可する。
 #     style-src   'unsafe-inline' はヒーロー等のインライン style 属性とクリティカルCSS用。CSS経由の攻撃はスクリプトより影響が小さいので許容した。
-#     frame-src   Turnstile のウィジェット(iframe)。frame-ancestors 'none' は、こちらを他サイトの iframe に入れさせない。
+#     frame-src   Turnstile のウィジェット(iframe)。Google タグは gtag.js を直接読むので GTM の iframe は使わない。frame-ancestors 'none' は、こちらを他サイトの iframe に入れさせない。
 #     Google Fonts は、preload と fonts.js が差し込む <link> を style-src で、フォント本体を font-src で許可している。
 #     新しい外部サービスを足すときは、ここに許可先を足す。足し忘れるとブラウザが黙ってブロックする(tests/security-headers.spec.mjs が見張る)。
 #   Strict-Transport-Security  HTTPS を1年強制。includeSubDomains は付けない(独自ドメインへ移したとき、他のサブドメインを巻き込まないため)。
@@ -27,7 +27,7 @@
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com {{INLINE_SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com {{INLINE_SCRIPT_HASHES}}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.jp; media-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://pagead2.googlesyndication.com https://www.google.com https://www.google.co.jp https://ad.doubleclick.net; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # 画像・フォント・動画は同名更新しない前提で1年キャッシュ（Vercel時代と同じ）
 /*.webp
@@ -71,6 +71,10 @@
 /lab/_astro/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
+
+# 広告設定は同じファイル名でビルドごとに変わるため、毎回再検証する。
+/ads-config.js
+  Cache-Control: no-cache
 
 /styles.css
   Cache-Control: public, max-age=86400, must-revalidate

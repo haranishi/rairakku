@@ -10,7 +10,7 @@
   var loopback = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   function node(id) { return document.getElementById('quick-' + id); }
   var submit = node('submit'), status = node('status'), error = node('error');
-  function track(name) { if (window.LilacMetrics) window.LilacMetrics.track(name); }
+  function track(name, details) { if (window.LilacMetrics) window.LilacMetrics.track(name, details); }
   function ready() { return localReady || cloudReady; }
   function updateButton() {
     var waiting = cloudReady && !challengeToken;
@@ -149,7 +149,9 @@
       if (!response.ok) { var failure = new Error('not accepted'); failure.status = response.status; throw failure; }
       var receipt = await response.json();
       if (receipt.received !== true || receipt.mode !== (localReady ? 'local' : 'cloud') || receipt.id !== requestId) throw new Error('invalid receipt');
-      finished = true; removeChallenge(); track('quick_success');
+      finished = true; removeChallenge();
+      var lead = result.value.notes.includes('【無料のホームページ案の申し込み】') ? 'draft' : 'consult';
+      track('quick_success', { lead: lead });
       node('fields').hidden = true; node('done').hidden = false;
       form.setAttribute('aria-labelledby', 'quick-done-title');
       var variant = localReady ? 'local' : cloudConfig.mail === true ? 'mail' : 'nomail';
