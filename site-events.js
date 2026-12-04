@@ -5,7 +5,7 @@
   var names = ['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error', 'need_select'];
   var steps = ['intent', 'industry', 'role', 'current', 'pain', 'deliverable', 'goal', 'theme', 'timing', 'budget', 'summary', 'contact'];
   var places = ['header', 'footer', 'floating', 'body', 'email', 'phone', 'instagram'];
-  var pages = ['start', 'lp', 'index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'privacy-mozaiker', 'privacy-sonomama-code'];
+  var pages = ['start', 'lp', 'lp-b', 'index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'privacy-mozaiker', 'privacy-sonomama-code'];
   var page = location.pathname.split('/').pop().replace(/\.html$/, '') || 'index';
   if (!pages.includes(page)) page = '404';
   var enabled = local && navigator.doNotTrack !== '1' && navigator.globalPrivacyControl !== true;
@@ -46,7 +46,8 @@
     if (/^mailto:/.test(href)) placement = 'email';
     else if (/^tel:/.test(href)) placement = 'phone';
     else if (/^https:\/\/instagram\.com\//.test(href)) placement = 'instagram';
-    else if (/#contact$/.test(href)) placement = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : link.closest('.floating-cta') ? 'floating' : 'body';
+    // 固定ボタンの主ボタンが #draft（lp-b）でも、現行LPの #contact と同じく floating として数える。ほかの #draft は今までどおり数えない。
+    else if (/#contact$/.test(href) || (/#draft$/.test(href) && link.closest('.floating-cta'))) placement = link.closest('header') ? 'header' : link.closest('footer') ? 'footer' : link.closest('.floating-cta') ? 'floating' : 'body';
     if (placement) track('contact_click', { placement: placement });
   });
 })();

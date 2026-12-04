@@ -293,16 +293,18 @@ test('U1: 月額3プラン・詳細・FAQ・特商法で金額と条件が一致
   assert.ok(text(row).includes('月額プラン（税込・制作費0円）：' + monthlyPlans.map(([, name, price]) => name + ' ' + price + '円').join('、') + '。'));
 });
 
-test('公開ページの本文・メタ情報・構造化データ・フォームに旧料金や人気の札を載せない', () => {
+test('公開ページの本文・メタ情報・構造化データ・フォームに旧料金や人気の札を載せない', async () => {
   const oldTerms = /¥(?:50,000|300,000|500,000|3,000)|(?:5万円|50,000円)[〜～]|50,000円から|30万円|50万円|月額?3,000|お渡し・縛りなし|お渡し＝|「人気」の札|class="price-badge/;
   const files = [...readdirSync(root).filter(f => f.endsWith('.html')),
     ...readdirSync(path.join(root, 'lab'), { recursive: true }).filter(f => f.endsWith('.html')).map(f => path.join('lab', f)),
     'contact-data.js', 'contact.js'];
   for (const f of files) {
     let source = read(f);
-    if (f === 'lp.html') {
+    if (f === 'lp.html' || f === 'lp-b.html') {
       // 比較表の「一括払い」の例にだけ、旧プランの禁止語「30万円」が含まれる。
-      const loc = setupCostCells()[3].sourceCodeLocation;
+      const tree = f === 'lp.html' ? lp : (await import('parse5')).parse(source, { sourceCodeLocationInfo: true });
+      const table = one(tree, n => has(n, 'lp-compare'));
+      const loc = setupCostCells(table)[3].sourceCodeLocation;
       const cell = source.slice(loc.startTag.endOffset, loc.endTag.startOffset);
       assert.equal(cell.replace(/<[^>]*>/g, ''), '16.5万〜30万円※1');
       source = source.slice(0, loc.startTag.endOffset) + cell.replace('30万円', '') + source.slice(loc.endTag.startOffset);
@@ -315,8 +317,8 @@ test('公開ページの本文・メタ情報・構造化データ・フォー�
 // 独立レビュー（2026-10-29）で、似顔絵の alt を「補助金で完全無料」に変えても旧検査が通ることが分かり、対象を広げた。
 const FORBIDDEN = /買い切り|月額なし|月額0|(?<![\d,])0円|完全無料|無料試作|試作|最短|先着|モニター|紹介特典|追加費用なし|追加料金なし|インボイス|補助金|株式会社|SNS運用|自動化|Webアプリ|システム開発|アプリ開発|CROSSROAD|クロスロード|交差点|まちの店/i;
 function jsonStrings(v) { return typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.values(v).flatMap(jsonStrings) : []; }
-function setupCostCells() {
-  const heading = one(byId('compare'), n => n.tagName === 'th' && attr(n, 'scope') === 'row' && norm(n) === '制作費用');
+function setupCostCells(table) {
+  const heading = one(table, n => n.tagName === 'th' && attr(n, 'scope') === 'row' && norm(n) === '制作費用');
   return heading.parentNode.childNodes.filter(n => ['td', 'th'].includes(n.tagName));
 }
 function publicStrings() {
@@ -436,15 +438,15 @@ test('U6: アンカー・ローカル参照が実在し、インライン実行�
   }
 });
 test('U7: ビルド・ローカル配信・計測・サイトマップへの登録', () => {
-  assert.match(read('scripts/build-dist.sh'), /cp lp\.css lp-draft\.js dist\//);
+  assert.match(read('scripts/build-dist.sh'), /cp lp\.css lp-b\.css lp-draft\.js dist\//);
   const server = read('scripts/local-server.mjs');
-  assert.match(server, /\['lp\.html', 'lp\.css', 'lp-draft\.js'\]\.forEach\(f => files\.add\(f\)\);\nconst pages/);
+  assert.match(server, /\['lp\.html', 'lp\.css', 'lp-draft\.js', 'lp-b\.html', 'lp-b\.css'\]\.forEach\(f => files\.add\(f\)\);\nconst pages/);
   const scripts = elements(lp, 'script').map(n => attr(n, 'src')).filter(Boolean);
   assert.ok(scripts.includes('contact-quick.js?v=3'));
   assert.ok(scripts.indexOf('lp-draft.js?v=5') > scripts.indexOf('contact-quick.js?v=3'));
   assert.match(read('sitemap.xml'), /<loc>https:\/\/rairakku\.com\/lp<\/loc>/);
   assert.match(read('site-events.js'), /var pages = \[[^\]]*'lp'/);
-  assert.match(read('scripts/phrase-wrap.mjs'), /DEFAULT_FILES = \['index.html', 'lp.html', 'start.html'\]/);
+  assert.match(read('scripts/phrase-wrap.mjs'), /DEFAULT_FILES = \['index.html', 'lp.html', 'start.html', 'lp-b.html'\]/);
   assert.ok(statSync(path.join(root, 'lp.css')).size <= 40 * 1024);
 });
 // なぜ失敗したか: 最初の実装は、セクションのIDを #process・#works にしていた。ホームの styles.css・motion.css には、この2つのIDに掛かる規則

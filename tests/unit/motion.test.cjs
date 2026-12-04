@@ -167,10 +167,10 @@ test('数字: 最後は元の文字列そのもの（t ≥ 1）、0 未満は 0'
 
 const pages = readdirSync(root).filter(name => name.endsWith('.html')).sort();
 
-test('styles.css を使う12ページは、motion.css を styles.css の直後に、motion.js を app.js の直後（defer なし）に読む', () => {
+test('styles.css を使う13ページは、motion.css を styles.css の直後に、motion.js を app.js の直後（defer なし）に読む', () => {
   // /start skips the motion engine and loader for immediate ad landing content.
   const users = pages.filter(page => page !== 'start.html' && /href="styles\.css\?v=\d+"/.test(read(page)));
-  assert.equal(users.length, 12);
+  assert.equal(users.length, 13);
   for (const page of users) {
     const html = read(page);
     assert.match(html, /<link rel="stylesheet" href="styles\.css\?v=\d+" \/>\n<link rel="stylesheet" href="motion\.css\?v=\d+" \/>\n/, `${page}: motion.css が styles.css の直後に無い`);

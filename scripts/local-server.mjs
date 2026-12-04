@@ -23,7 +23,7 @@ const rates = new Map();
 const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error', 'need_select']);
 const steps = new Set([...Object.keys(data.questions), 'theme', 'summary', 'contact']);
 ['start.html', 'start.css', 'start.js'].forEach(f => files.add(f));
-['lp.html', 'lp.css', 'lp-draft.js'].forEach(f => files.add(f));
+['lp.html', 'lp.css', 'lp-draft.js', 'lp-b.html', 'lp-b.css'].forEach(f => files.add(f));
 const pages = new Set([...files].filter(f => f.endsWith('.html')).map(f => f.slice(0, -5)));
 const placements = new Set(['header', 'footer', 'floating', 'body', 'email', 'phone', 'instagram']);
 

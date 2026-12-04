@@ -143,6 +143,25 @@ test('site-events.js: GA4が無い環境でも壊れず、ローカルの記録�
   assert.equal(production.fetched.length, 0, '本番では /api/events へ送らない');
 });
 
+test('site-events.js: 固定ボタンの #draft も floating として数え、ほかの #draft は数えない（#contact は今までどおり）', () => {
+  let onClick;
+  const { fetched } = run('site-events.js', { hostname: '127.0.0.1', pathname: '/lp-b.html',
+    before: s => { s.document.addEventListener = (type, fn) => { if (type === 'click') onClick = fn; }; } });
+  const click = (href, inside = []) => onClick({ target: { closest: sel => sel !== 'a[href]' ? null
+    : { getAttribute: () => href, closest: s2 => (inside.includes(s2) ? {} : null) } } });
+  const sent = () => fetched.slice(1).map(call => JSON.parse(call[1].body));
+  click('#draft', ['.floating-cta']);
+  click('#draft', ['header']);
+  click('#draft');
+  click('#contact', ['.floating-cta']);
+  click('#contact');
+  assert.deepEqual(sent(), [
+    { event: 'contact_click', page: 'lp-b', placement: 'floating' },
+    { event: 'contact_click', page: 'lp-b', placement: 'floating' },
+    { event: 'contact_click', page: 'lp-b', placement: 'body' },
+  ]);
+});
+
 test('完了したフォームに応じて広告ラベルを選び、GA4 の lead_kind はかんたん相談の許可値だけにする', () => {
   const events = [], conversions = [];
   const { sandbox } = run('site-events.js', { before(s) {
