@@ -15,14 +15,16 @@ const SEPARATORS = /[\r\n\t\u0085\u2028\u2029]+/g;
 const FOOTER = '詳細は通知メールで確認してください。';
 const OMITTED = '…（長いため一部を省略しました）';
 
-function webhookUrl(raw) {
-  const value = (raw || '').trim();
-  if (!value.startsWith('https://') || value.length > URL_LIMIT) return null;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== 'https:' || url.username || url.password || url.hash || !url.hostname) return null;
-    return value;
-  } catch { return null; }
+function webhookKind(raw) {
+  if (typeof raw !== 'string' || raw.length > URL_LIMIT) return null;
+  // 設定に貼った URL の前後の空白・改行は無視する（Rill 側と同じ）。気づかず通知が止まるのを避ける。
+  const value = raw.trim();
+  if (/^https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9]+$/.test(value)) return 'slack';
+  const local = /^http:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d+)?\//.test(value);
+  if (!value.startsWith('https://') && !local) return null;
+  const url = new URL(value);
+  if (url.username || url.password || value.includes('#') || url.hostname.replace(/\.$/, '') === 'hooks.slack.com') return null;
+  return /^\/api\/hooks\/\d+\/messages$/.test(url.pathname) ? 'rill' : null;
 }
 
 function tokenValue(raw) {
@@ -32,28 +34,25 @@ function tokenValue(raw) {
   return token;
 }
 
-// URLが妥当なときだけ設定を返す。種類を省略したら、トークンがあれば rill、無ければ slack。
-export function chatConfiguration(env) {
+function validatedConfiguration(config) {
   try {
-    const url = webhookUrl(env?.CHAT_WEBHOOK_URL);
-    if (!url) return null;
-    const token = tokenValue(env.CHAT_WEBHOOK_TOKEN);
-    const requested = (env.CHAT_WEBHOOK_KIND || '').trim();
-    let kind;
-    if (!requested) {
-      if (token === null) return null;
-      kind = token ? 'rill' : 'slack';
-    } else if (requested === 'slack') kind = 'slack';
-    else if (requested === 'rill') {
-      if (!token) return null;
-      kind = 'rill';
-    } else return null;
-    const detail = (env.CHAT_NOTIFY_DETAIL || '').trim();
-    if (detail && detail !== 'summary' && detail !== 'full') return null;
-    const config = { url, kind, detail: detail === 'full' ? 'full' : 'summary' };
-    if (kind === 'rill') config.token = token;
-    return config;
+    const kind = webhookKind(config?.url);
+    const requested = (config?.kind || '').trim();
+    if (!kind || (requested && requested !== kind)) return null;
+    const url = config.url.trim();
+    const detail = (config.detail || '').trim() || 'summary';
+    if (detail !== 'summary' && detail !== 'full') return null;
+    if (kind === 'slack') return { url, kind, detail };
+    const token = tokenValue(config.token);
+    return token ? { url, kind, detail, token } : null;
   } catch { return null; }
+}
+
+export function chatConfiguration(env) {
+  return validatedConfiguration({
+    url: env?.CHAT_WEBHOOK_URL, kind: env?.CHAT_WEBHOOK_KIND,
+    detail: env?.CHAT_NOTIFY_DETAIL, token: env?.CHAT_WEBHOOK_TOKEN,
+  });
 }
 
 function escapeSlack(value) {
@@ -166,13 +165,17 @@ async function pause(ms) {
 }
 
 async function deliver(config, text, clientId, fetcher) {
+  const rill = config.kind === 'rill';
+  // Rill は client_id で重複を防ぐ。Slack は届いた後で応答だけ途切れる場合がある。
+  const attempts = rill ? 2 : 1;
   let reason = 'network';
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  let retryAfterSeconds;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
     let response;
     try {
       const headers = { 'Content-Type': 'application/json' };
       const payload = { text };
-      if (config.kind === 'rill') {
+      if (rill) {
         headers.Authorization = `Bearer ${config.token}`;
         payload.client_id = clientId;
       }
@@ -184,31 +187,39 @@ async function deliver(config, text, clientId, fetcher) {
         signal: AbortSignal.timeout(5000),
       });
       const status = response.status;
+      if (!rill && status === 200) {
+        if ((await response.text()).trim() === 'ok') return null;
+        reason = 'unexpected_response';
+        break;
+      }
+      await response.body?.cancel().catch(() => {});
       if (status >= 200 && status < 300) {
-        await response.body?.cancel().catch(() => {});
-        return true;
+        if (rill) return null;
+        reason = 'unexpected_response';
+        break;
       }
       reason = failureReason(status);
-      const delay = status === 429 ? retryDelay(response.headers.get('retry-after')) : 0;
-      await response.body?.cancel().catch(() => {});
-      if (attempt === 1 || !retryable(status)) break;
-      await pause(delay);
+      const retryAfter = status === 429 ? response.headers.get('retry-after') : null;
+      if (!rill && retryAfter !== null && /^\d+$/.test(retryAfter) && Number.isSafeInteger(Number(retryAfter))) {
+        retryAfterSeconds = Number(retryAfter);
+      }
+      if (attempt + 1 === attempts || !retryable(status)) break;
+      await pause(retryDelay(retryAfter));
     } catch (error) {
       reason = error?.name === 'TimeoutError' || error?.name === 'AbortError' ? 'timeout' : 'network';
       await response?.body?.cancel().catch(() => {});
-      if (attempt === 1) break;
     }
   }
-  console.error(JSON.stringify({ event: 'chat_notify_failed', reason }));
-  return false;
+  return { reason, retryAfterSeconds };
 }
 
 // plan.notify が偽なら個別投稿しない。summary があれば件数の1通だけを足す。
-export async function notifyChat(config, submission, plan, fetcher = fetch) {
+export async function notifyChat(configuration, submission, plan, fetcher = fetch) {
   const sent = [];
   const failed = [];
   const skipped = [];
   try {
+    const config = validatedConfiguration(configuration);
     if (!config || !plan?.notify) skipped.push('notify');
     const jobs = [];
     if (config && plan?.notify) {
@@ -224,8 +235,13 @@ export async function notifyChat(config, submission, plan, fetcher = fetch) {
       });
     }
     for (const job of jobs) {
-      const ok = await deliver(config, job.text, job.clientId, fetcher);
-      (ok ? sent : failed).push(job.name);
+      const failure = await deliver(config, job.text, job.clientId, fetcher);
+      if (failure) {
+        failed.push(job.name);
+        console.error(JSON.stringify({ event: 'chat_notify_failed', ...failure }));
+      } else {
+        sent.push(job.name);
+      }
     }
   } catch {
     console.error(JSON.stringify({ event: 'chat_notify_failed', reason: 'unexpected' }));

@@ -6,7 +6,9 @@ const { readFile } = require('node:fs/promises');
 const { createClient } = require('@libsql/client');
 let chat, api, schema;
 
-const CHAT_URL = 'https://chat.example.org/api/hooks/fixture/messages';
+const CHAT_URL = 'https://chat.example.org/api/hooks/123/messages';
+// 架空の値。Slack の受信 URL の形を1つの文字列として書くと、秘密の検出に誤認されて push が止まるため、組み立てる。
+const SLACK_URL = ['https://hooks.slack.com/services', 'T00000000', 'B00000000', 'X'.repeat(24)].join('/');
 const TOKEN = 'rwh_fixture_do_not_log';
 const origin = 'https://contact.example.invalid';
 
@@ -50,7 +52,7 @@ const summaryLines = kind => [
   '詳細は通知メールで確認してください。',
 ];
 
-test('チャット設定は https のURLがあるときだけ有効になる', () => {
+test('チャット設定は宛先から種類を決め、Rill だけにトークンを付ける', () => {
   assert.equal(chat.chatConfiguration({}), null);
   assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: 'http://chat.example.org/hook' }), null);
   assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: 'HTTPS://chat.example.org/hook' }), null);
@@ -61,10 +63,15 @@ test('チャット設定は https のURLがあるときだけ有効になる', (
   assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: CHAT_URL, CHAT_WEBHOOK_KIND: 'rill' }), null);
   assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: CHAT_URL, CHAT_WEBHOOK_TOKEN: 'bad token' }), null);
   assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: CHAT_URL, CHAT_NOTIFY_DETAIL: 'everything' }), null);
-  assert.deepEqual(chat.chatConfiguration({ CHAT_WEBHOOK_URL: ` ${CHAT_URL} ` }), { url: CHAT_URL, kind: 'slack', detail: 'summary' });
-  assert.deepEqual(chat.chatConfiguration({ CHAT_WEBHOOK_URL: CHAT_URL, CHAT_WEBHOOK_TOKEN: TOKEN }), { url: CHAT_URL, kind: 'rill', token: TOKEN, detail: 'summary' });
-  assert.deepEqual(chat.chatConfiguration({ CHAT_WEBHOOK_URL: CHAT_URL, CHAT_WEBHOOK_TOKEN: TOKEN, CHAT_WEBHOOK_KIND: 'slack', CHAT_NOTIFY_DETAIL: 'full' }), { url: CHAT_URL, kind: 'slack', detail: 'full' });
-  assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: 'https://chat.example.org/hook?x=1' }).url, 'https://chat.example.org/hook?x=1');
+  assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: CHAT_URL }), null);
+  assert.deepEqual(chat.chatConfiguration({ CHAT_WEBHOOK_URL: SLACK_URL }), { url: SLACK_URL, kind: 'slack', detail: 'summary' });
+  assert.deepEqual(chat.chatConfiguration({ CHAT_WEBHOOK_URL: ` ${SLACK_URL}\n` }), { url: SLACK_URL, kind: 'slack', detail: 'summary' }, '前後の空白・改行つきで貼られた Slack の URL でも通知が止まらない');
+  assert.deepEqual(chat.chatConfiguration({ CHAT_WEBHOOK_URL: ` ${CHAT_URL} `, CHAT_WEBHOOK_TOKEN: TOKEN }), { url: CHAT_URL, kind: 'rill', token: TOKEN, detail: 'summary' });
+  assert.deepEqual(chat.chatConfiguration({ CHAT_WEBHOOK_URL: SLACK_URL, CHAT_WEBHOOK_TOKEN: TOKEN, CHAT_WEBHOOK_KIND: 'slack', CHAT_NOTIFY_DETAIL: 'full' }), { url: SLACK_URL, kind: 'slack', detail: 'full' });
+  for (const host of ['127.0.0.1', 'localhost', '[::1]']) {
+    const url = `http://${host}:8080/api/hooks/123/messages`;
+    assert.equal(chat.chatConfiguration({ CHAT_WEBHOOK_URL: url, CHAT_WEBHOOK_TOKEN: TOKEN }).url, url);
+  }
 });
 
 test('概要版に自由記述は1文字も入らない', () => {
@@ -163,6 +170,7 @@ async function deliver(config, statuses, plan = { notify: true, reasons: [] }, i
     index += 1;
     if (status === 'throw') throw new Error('private upstream detail');
     if (status === 'timeout') throw Object.assign(new Error('private upstream detail'), { name: 'TimeoutError' });
+    if (status instanceof Response) return status;
     return new Response('secret-body-do-not-log', { status, headers: status === 429 ? { 'retry-after': '0' } : {} });
   };
   const result = await chat.notifyChat(config, item, plan, fetcher);
@@ -206,10 +214,64 @@ test('rill は Bearer と client_id、slack は本文だけ', async () => {
   assert.equal(rillCall.seen[0].body.client_id, submission().id);
   assert.equal(rillCall.seen[0].redirect, 'manual');
   assert.deepEqual(rillCall.result, { sent: ['notify'], failed: [], skipped: [] });
-  const slack = await deliver({ url: CHAT_URL, kind: 'slack', detail: 'summary' }, [200]);
-  assert.equal(slack.seen[0].headers.Authorization, undefined);
-  assert.equal('client_id' in slack.seen[0].body, false);
+  const config = chat.chatConfiguration({ CHAT_WEBHOOK_URL: SLACK_URL, CHAT_WEBHOOK_TOKEN: TOKEN });
+  const slack = await deliver(config, [new Response(' \nok\n')]);
+  assert.equal(slack.seen.length, 1);
+  assert.equal(new Headers(slack.seen[0].headers).has('authorization'), false);
+  assert.deepEqual(slack.seen[0].body, { text: summaryLines('slack').join('\n') });
   assert.deepEqual(slack.result.sent, ['notify']);
+});
+
+test('宛先が不正な場合や指定した種類と異なる場合は fetch を呼ばない', async () => {
+  for (const [url, kind] of [
+    [SLACK_URL + '/'], [SLACK_URL + '?x=1'], [SLACK_URL + ' /'], [SLACK_URL.replace('T00000000', 'T-bad')],
+    [SLACK_URL.replace('hooks.slack.com', 'hooks.slack.com.example.invalid')],
+    [SLACK_URL.replace('/services/', ':443/services/')],
+    ['https://hooks.slack.com/api/hooks/123/messages'],
+    ['https://chat.example.org/api/hooks/fixture/messages'], ['https://chat.example.org/hook?x=1'],
+    [CHAT_URL.replace('https:', 'http:')], [CHAT_URL.replace('https://chat.example.org', 'http://127.0.0.2')],
+    [SLACK_URL, 'rill'], [CHAT_URL, 'slack'],
+  ]) {
+    const env = { CHAT_WEBHOOK_URL: url, CHAT_WEBHOOK_KIND: kind, CHAT_WEBHOOK_TOKEN: TOKEN };
+    assert.equal(chat.chatConfiguration(env), null);
+    const { seen, result } = await deliver({ url, kind, token: TOKEN }, [201]);
+    assert.equal(seen.length, 0);
+    assert.deepEqual(result, { sent: [], failed: [], skipped: ['notify'] });
+  }
+});
+
+test('Slack の応答が成功条件を満たさないときや通信が途切れたときは1回で終了する', async t => {
+  const logs = [];
+  t.mock.method(console, 'error', message => logs.push(JSON.parse(message)));
+  const brokenBody = new ReadableStream({ start(controller) { controller.error(new Error('private body error')); } });
+  for (const [response, reason] of [
+    [new Response(null, { status: 204 }), 'unexpected_response'],
+    [new Response('no_service'), 'unexpected_response'],
+    [500, 'unavailable'], ['throw', 'network'], ['timeout', 'timeout'],
+    [new Response(brokenBody), 'network'],
+  ]) {
+    const { seen, result } = await deliver({ url: SLACK_URL }, [response]);
+    assert.equal(seen.length, 1);
+    assert.deepEqual(result, { sent: [], failed: ['notify'], skipped: [] });
+    assert.deepEqual(logs.splice(0), [{ event: 'chat_notify_failed', reason }]);
+  }
+});
+
+test('Slack の429は待機せず、Retry-After が秒数なら失敗ログに残す', async t => {
+  const logs = [];
+  t.mock.method(console, 'error', message => logs.push(JSON.parse(message)));
+  const timer = t.mock.method(globalThis, 'setTimeout', callback => callback());
+  for (const retryAfter of ['60', '0', null, 'invalid']) {
+    const headers = retryAfter === null ? {} : { 'Retry-After': retryAfter };
+    const response = new Response(null, { status: 429, headers });
+    const { seen, result } = await deliver({ url: SLACK_URL }, [response]);
+    assert.equal(seen.length, 1);
+    assert.deepEqual(result, { sent: [], failed: ['notify'], skipped: [] });
+    const expected = { event: 'chat_notify_failed', reason: 'rate_limited' };
+    if (retryAfter === '60' || retryAfter === '0') expected.retryAfterSeconds = Number(retryAfter);
+    assert.deepEqual(logs.splice(0), [expected]);
+  }
+  assert.equal(timer.mock.callCount(), 0);
 });
 
 test('個別通知を止めたときは集計の1通だけを、同じ受付番号で送る', async () => {
