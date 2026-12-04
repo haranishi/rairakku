@@ -1,5 +1,6 @@
 import data from '../contact-data.js';
 import { createClient } from '@libsql/client/web';
+import { chatConfiguration, notifyChat } from './chat-notify.mjs';
 import { mailConfiguration, notifySubmission } from './notify.mjs';
 import { guardLimits, NOTIFY_ONLY, planMailFor } from './mail-guard.mjs';
 
@@ -20,19 +21,29 @@ export function reply(status, body, headers = {}) {
   } });
 }
 
+// Turso の接続先。問い合わせと件数集計で同じ検査を使う（ホストは turso.io だけ）。
+export function tursoDatabase(env) {
+  try {
+    if (!env?.TURSO_AUTH_TOKEN) return null;
+    const url = new URL(env.TURSO_DATABASE_URL);
+    if (!['libsql:', 'https:'].includes(url.protocol) || url.hostname.length > 253 || !TURSO_HOST.test(url.hostname) ||
+        url.username || url.password || url.port || url.search || url.hash || !['', '/'].includes(url.pathname)) return null;
+    return { url: `https://${url.hostname}` };
+  } catch { return null; }
+}
+
 // Missing configuration always closes the cloud receiver. Never fall back to a
 // local file, browser storage or a fake success response in a Pages deployment.
 export function configuration(env, request) {
   try {
-    if (env.CONTACT_ENABLED !== 'true' || !env.TURSO_AUTH_TOKEN || !env.TURNSTILE_SECRET_KEY) return null;
+    if (env.CONTACT_ENABLED !== 'true' || !env.TURNSTILE_SECRET_KEY) return null;
     if (!/^0x[A-Za-z0-9_-]{10,100}$/.test(env.TURNSTILE_SITE_KEY || '')) return null;
-    const url = new URL(env.TURSO_DATABASE_URL);
-    if (!['libsql:', 'https:'].includes(url.protocol) || url.hostname.length > 253 || !TURSO_HOST.test(url.hostname) ||
-        url.username || url.password || url.port || url.search || url.hash || !['', '/'].includes(url.pathname)) return null;
+    const database = tursoDatabase(env);
+    if (!database) return null;
     const requestURL = new URL(request.url);
     const origins = (env.CONTACT_ALLOWED_ORIGINS || '').split(',').map(value => value.trim());
     if (requestURL.protocol !== 'https:' || !origins.includes(requestURL.origin)) return null;
-    return { url: `https://${url.hostname}`, siteKey: env.TURNSTILE_SITE_KEY, origin: requestURL.origin, hostname: requestURL.hostname };
+    return { url: database.url, siteKey: env.TURNSTILE_SITE_KEY, origin: requestURL.origin, hostname: requestURL.hostname };
   } catch { return null; }
 }
 
@@ -180,12 +191,18 @@ export async function handleContact({ request, env, waitUntil }, dependencies = 
       error: 'source_rate_limited', message: '同じネットワークからの受付が続いています。1時間ほど待ってからもう一度お試しください。',
     }, { 'Retry-After': String(HOUR / 1000) });
     // 201 は新規保存。200 は同じ内容の再送で、行は増えていない。再送のたびに
-    // 相談者へ自動返信が届くのを避けるため、新規のときだけ送る。
+    // 相談者へ自動返信やチャットが届くのを避けるため、新規のときだけ送る。
+    // メールとチャットは独立。片方の設定が無くても、ある方は送る。
+    const fetcher = dependencies.fetch || fetch;
     const mail = status === 201 ? mailConfiguration(env) : null;
-    if (mail) {
+    const chat = status === 201 ? chatConfiguration(env) : null;
+    if (mail || chat) {
       const plan = guardFailed ? NOTIFY_ONLY : await planMailFor(client, submission, now, limits);
-      const sending = notifySubmission(mail, submission, dependencies.fetch || fetch, plan);
-      // 送信の完了を待たずに受付番号を返す。メールの成否は受付を左右しない。
+      const jobs = [];
+      if (mail) jobs.push(notifySubmission(mail, submission, fetcher, plan));
+      if (chat) jobs.push(notifyChat(chat, submission, plan, fetcher));
+      // 送信の完了を待たずに受付番号を返す。どちらの成否も受付を左右しない。
+      const sending = Promise.all(jobs.map(job => Promise.resolve(job).then(() => {}, () => {})));
       if (waitUntil) waitUntil(sending); else await sending;
     }
     return reply(status, { received: true, mode: 'cloud', id: submission.id });
