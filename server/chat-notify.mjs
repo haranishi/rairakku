@@ -7,6 +7,7 @@ const TOKEN_LIMIT = 200;
 const FIELD_LIMIT = 500;
 const NOTES_LIMIT = 600;
 const MESSAGE_LIMIT = 3500;
+const SLACK_RESPONSE_BYTES = 64;
 const RETRY_CAP_MS = 1000;
 // バッククォート、制御文字、文字の表示順を入れ替える方向制御文字。
 const DROP = /[`\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g;
@@ -164,6 +165,30 @@ async function pause(ms) {
   await new Promise(resolve => setTimeout(resolve, ms));
 }
 
+async function slackAcknowledged(response) {
+  const reader = response.body?.getReader?.();
+  if (!reader) {
+    const text = (await response.text()).slice(0, SLACK_RESPONSE_BYTES + 1);
+    return new TextEncoder().encode(text).byteLength <= SLACK_RESPONSE_BYTES && text.trim() === 'ok';
+  }
+  const bytes = new Uint8Array(SLACK_RESPONSE_BYTES);
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return new TextDecoder().decode(bytes.subarray(0, size)).trim() === 'ok';
+      if (value.byteLength > bytes.length - size) {
+        await reader.cancel().catch(() => {});
+        return false;
+      }
+      bytes.set(value, size);
+      size += value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function deliver(config, text, clientId, fetcher) {
   const rill = config.kind === 'rill';
   // Rill は client_id で重複を防ぐ。Slack は届いた後で応答だけ途切れる場合がある。
@@ -188,7 +213,7 @@ async function deliver(config, text, clientId, fetcher) {
       });
       const status = response.status;
       if (!rill && status === 200) {
-        if ((await response.text()).trim() === 'ok') return null;
+        if (await slackAcknowledged(response)) return null;
         reason = 'unexpected_response';
         break;
       }

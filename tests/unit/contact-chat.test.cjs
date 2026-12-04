@@ -119,6 +119,35 @@ test('full は自由記述をコードスパンに入れ、slack は言及を逃
   assert.equal(limited.includes('あ'.repeat(601)), false);
 });
 
+const rawMarkup = '<!channel> <@U123ABC> <https://example.com|click> a & b < c > d';
+const escapedMarkup = '&lt;!channel&gt; &lt;@U123ABC&gt; &lt;https://example.com|click&gt; a &amp; b &lt; c &gt; d';
+
+for (const [kind, title, expected] of [
+  ['slack', 'Slack は各欄の記号を一度だけ逃がす', escapedMarkup],
+  ['rill', 'Rill は各欄の記号をそのまま載せる', rawMarkup],
+]) {
+  test(title, () => {
+    const item = {
+      ...submission(), id: rawMarkup, theme: rawMarkup,
+      recommendation: { name: '名称' + rawMarkup, plan: 'プラン' + rawMarkup, price: '料金' + rawMarkup, period: '期間' + rawMarkup },
+      memo: { ['項目' + rawMarkup]: '値' + rawMarkup },
+      contact: { referral: rawMarkup, name: rawMarkup, notes: rawMarkup },
+    };
+    const text = chat.chatMessage(item, { kind, detail: 'full' });
+    const lines = text.split('\n');
+    for (const line of [
+      `相談のテーマ: ${expected}`,
+      `提案内容: 名称${expected}（プラン${expected} / 料金${expected} / 期間${expected}）`,
+      `きっかけ: ${expected}`,
+      `項目${expected}: 値${expected}`,
+      `受付番号: ${expected}`,
+      'お名前: `' + expected + '`',
+      '補足: `' + expected + '`',
+    ]) assert.ok(lines.includes(line), line);
+    if (kind === 'slack') assert.doesNotMatch(text, /[<>]|&amp;lt;/);
+  });
+}
+
 test('チャット本文は3500字を超えず、行の途中で切らず、受付番号は必ず残る', () => {
   // 短い行を大量に並べ、余白をほぼ使い切らせる（受付番号が「たまたま収まる」状況にしない）
   const memo = {};
@@ -170,7 +199,7 @@ async function deliver(config, statuses, plan = { notify: true, reasons: [] }, i
     index += 1;
     if (status === 'throw') throw new Error('private upstream detail');
     if (status === 'timeout') throw Object.assign(new Error('private upstream detail'), { name: 'TimeoutError' });
-    if (status instanceof Response) return status;
+    if (typeof status === 'object') return status;
     return new Response('secret-body-do-not-log', { status, headers: status === 429 ? { 'retry-after': '0' } : {} });
   };
   const result = await chat.notifyChat(config, item, plan, fetcher);
@@ -238,6 +267,52 @@ test('宛先が不正な場合や指定した種類と異なる場合は fetch �
     assert.equal(seen.length, 0);
     assert.deepEqual(result, { sent: [], failed: [], skipped: ['notify'] });
   }
+});
+
+test('Slack は200で本文が小文字の ok のときだけ成功する', async t => {
+  const logs = [];
+  t.mock.method(console, 'error', message => logs.push(JSON.parse(message)));
+  for (const [status, body, success] of [
+    [201, 'ok', false], [204, null, false], [200, 'OK', false], [200, 'not ok', false],
+    [200, 'ok ok', false], [200, '', false], [200, 'ok', true], [200, ' ok\n', true],
+  ]) {
+    const { seen, result } = await deliver({ url: SLACK_URL }, [new Response(body, { status })]);
+    assert.equal(seen.length, 1);
+    assert.deepEqual(result, { sent: success ? ['notify'] : [], failed: success ? [] : ['notify'], skipped: [] }, `${status} ${body}`);
+    assert.deepEqual(logs.splice(0), success ? [] : [{ event: 'chat_notify_failed', reason: 'unexpected_response' }]);
+  }
+});
+
+test('Slack は空白を含めて64バイトまで受け付ける', async t => {
+  t.mock.method(console, 'error', () => {});
+  for (const [body, success] of [['　'.repeat(20) + '  ok', true], ['　'.repeat(21) + 'ok', false], ['ok' + ' '.repeat(100), false]]) {
+    for (const response of [new Response(body), { status: 200, text: async () => body }]) {
+      const { result } = await deliver({ url: SLACK_URL }, [response]);
+      assert.deepEqual(result, { sent: success ? ['notify'] : [], failed: success ? [] : ['notify'], skipped: [] });
+    }
+  }
+});
+
+test('Slack は上限を超えたストリームを打ち切る', async t => {
+  const logs = [];
+  t.mock.method(console, 'error', message => logs.push(JSON.parse(message)));
+  let pulls = 0;
+  let cancelled = false;
+  const body = new ReadableStream({
+    pull(controller) {
+      pulls += 1;
+      // 全文読み込みに戻っても試験が無限に走らないようにする。
+      if (pulls > 8) throw new Error('本文を読みすぎた');
+      controller.enqueue(new Uint8Array(32));
+    },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  const { seen, result } = await deliver({ url: SLACK_URL }, [new Response(body)]);
+  assert.equal(seen.length, 1);
+  assert.deepEqual(result, { sent: [], failed: ['notify'], skipped: [] });
+  assert.equal(pulls, 3);
+  assert.equal(cancelled, true);
+  assert.deepEqual(logs, [{ event: 'chat_notify_failed', reason: 'unexpected_response' }]);
 });
 
 test('Slack の応答が成功条件を満たさないときや通信が途切れたときは1回で終了する', async t => {

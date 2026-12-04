@@ -114,11 +114,11 @@ async function openRuntime(runtime, t, extraBindings = {}) {
         mailEvents.emit('sent');
         return new Response('{}', { status: 201 });
       }
-      if (bindings.CHAT_WEBHOOK_URL && url.hostname === 'chat.example.org') {
+      if (bindings.CHAT_WEBHOOK_URL && url.hostname === new URL(bindings.CHAT_WEBHOOK_URL).hostname) {
         assert.equal(url.href, bindings.CHAT_WEBHOOK_URL);
         chats.push({ authorization: request.headers.get('authorization'), body: await request.json() });
         chatEvents.emit('chat');
-        return new Response('{}', { status: state.chatStatus });
+        return new Response(state.chatBody ?? '{}', { status: state.chatStatus });
       }
       assert.equal(url.hostname, 'fixture.aws-ap-northeast-1.turso.io', 'unexpected external traffic must not escape the fixture');
       assert.equal(url.pathname, '/v2/pipeline'); state.dbCalls++;
@@ -198,7 +198,7 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
   assert.match(operator.find(m => !m.replyTo).textContent, /受付は3件.*うち1件/);
 });
 
-const CHAT_URL = 'https://chat.example.org/api/hooks/fixture/messages';
+const CHAT_URL = 'https://chat.example.org/api/hooks/42/messages';
 const CHAT_TOKEN = 'rwh_fixture_do_not_log';
 const DIGEST_TOKEN = 'fixture-digest-token-32chars-min';
 
@@ -265,4 +265,46 @@ for (const runtime of ['workerd', 'Node']) test(`チャットは新規の1回だ
   assert.equal(text.includes('Fixture'), false);
   assert.equal(text.includes('@'), false);
   assert.equal(text.includes('fixture@example.invalid'), false);
+});
+
+// 本番の送り先（Slack）の経路を、実際の Workers 実行環境（workerd）でも通す。
+// 実在の URL ではない。リポジトリに URL 形の文字列を残さないよう、部品から組み立てる。
+const SLACK_FIXTURE_URL = ['https://hooks.slack.com/services', 'T00000000', 'B00000000', 'X'.repeat(24)].join('/');
+
+for (const runtime of ['workerd', 'Node']) test(`Slack の送り先は、新規の1回だけ・認証なし・再送なしで、失敗しても受付とメールは残る (${runtime})`, async t => {
+  const { dispatch, state, sent, chats, mailEvents, chatEvents } = await openRuntime(runtime, t, {
+    CONTACT_SOURCE_PER_HOUR: '20', CONTACT_NOTIFY_PER_DAY: '20', CHAT_WEBHOOK_URL: SLACK_FIXTURE_URL,
+  });
+  state.chatStatus = 200;
+  state.chatBody = 'ok';
+  const origin = 'https://contact.example.invalid';
+  const body = { id: randomUUID(), website: '', consent: true, policyVersion: '2026-09-17-cloud', turnstileToken: 'fixture-token', answers: { intent: 0, industry: 0, role: 0, deliverable: 1, goal: 0, timing: 3, budget: 4 }, contact: { name: 'Fixture', email: 'fixture@example.invalid', company: '', url: '', phone: '', notes: '', area: '県外・オンラインを希望', referral: '' } };
+  const submit = payload => dispatch(origin + '/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': '192.0.2.9' }, body: JSON.stringify(payload) });
+
+  const created = await submit(body);
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(created.status, 201);
+  await waitForCount(chats, 1, chatEvents, 'chat');
+  assert.equal(chats.length, 1);
+  assert.equal(chats[0].authorization, null, 'Slack へ Authorization は送らない');
+  assert.deepEqual(Object.keys(chats[0].body), ['text'], 'Slack へは text だけを送る（client_id は付けない）');
+  assert.match(chats[0].body.text, /^📩 \*新しい相談が届きました\*/);
+  assert.equal(chats[0].body.text.includes('Fixture'), false);
+  assert.equal(chats[0].body.text.includes('fixture@example.invalid'), false);
+  assert.equal(/[<>]/.test(chats[0].body.text), false, 'Slack の本文に生の < > を残さない');
+  assert.equal((await submit(body)).status, 200);
+  await new Promise(resolve => setTimeout(resolve, 800));
+  assert.equal(chats.length, 1, '再送ではチャットしない');
+
+  state.chatStatus = 500;
+  state.chatBody = 'server error';
+  const second = { ...body, id: randomUUID() };
+  const failedChat = await submit(second);
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(failedChat.status, 201);
+  assert.deepEqual(await failedChat.json(), { received: true, mode: 'cloud', id: second.id });
+  await waitForCount(chats, 2, chatEvents, 'chat');
+  await waitUntil(() => sent.some(mail => mail.textContent.includes(second.id)), mailEvents, 'sent');
+  await new Promise(resolve => setTimeout(resolve, 1200));
+  assert.equal(chats.length, 2, 'Slack は二重投稿を避けるため、失敗しても再送しない');
 });
