@@ -10,3 +10,11 @@ TURNSTILE_SECRET_KEY=
 CONTACT_NOTIFY_FROM=
 CONTACT_NOTIFY_TO=
 BREVO_API_KEY=
+# チャット通知。URLが https で妥当なときだけ送る。トークンがあれば Rill、無ければ Slack。
+# 既定は概要のみ。名前や連絡先を載せる前に、プライバシーポリシーへ委託先の追加が要る。
+CHAT_WEBHOOK_URL=
+CHAT_WEBHOOK_TOKEN=
+CHAT_WEBHOOK_KIND=
+CHAT_NOTIFY_DETAIL=
+# 日次の件数集計。32文字以上。件数以外は返さない。
+DIGEST_STATS_TOKEN=

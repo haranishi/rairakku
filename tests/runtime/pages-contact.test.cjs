@@ -6,6 +6,38 @@ const { DatabaseSync } = require('node:sqlite');
 const { Miniflare, convertV4MiniflareOptions } = require('miniflare');
 const { randomUUID } = require('node:crypto');
 
+function cell(value) {
+  if (typeof value === 'number' || typeof value === 'bigint') return { type: 'integer', value: String(value) };
+  return value === null ? { type: 'null' } : { type: 'text', value };
+}
+
+function waitUntil(ready, emitter, event) {
+  if (ready()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const signal = AbortSignal.timeout(5000);
+    const done = () => {
+      emitter.off(event, onEvent);
+      signal.removeEventListener('abort', onAbort);
+    };
+    const onEvent = () => { if (ready()) { done(); resolve(); } };
+    const onAbort = () => { done(); reject(signal.reason); };
+    emitter.on(event, onEvent);
+    signal.addEventListener('abort', onAbort, { once: true });
+    if (ready()) { done(); resolve(); }
+  });
+}
+
+function waitForCount(list, count, emitter, event) {
+  return waitUntil(() => list.length >= count, emitter, event);
+}
+
+function jstDate(now = new Date()) {
+  const shifted = new Date(now.getTime() + 9 * 60 * 60 * 1000);
+  const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(shifted.getUTCDate()).padStart(2, '0');
+  return `${shifted.getUTCFullYear()}-${month}-${day}`;
+}
+
 async function dispatchFor(runtime, t, options) {
   if (runtime === 'workerd') {
     const mf = new Miniflare(convertV4MiniflareOptions(options));
@@ -25,8 +57,24 @@ async function dispatchFor(runtime, t, options) {
   };
 }
 
-for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real web SDK → local SQL (${runtime}, all external requests intercepted)`, async t => {
-  // Wrangler builds a multipart module bundle. Read it without publishing it.
+function condition(value, results) {
+  if (!value) return true;
+  if (value.type === 'ok') return results[value.step] !== null;
+  if (value.type === 'not') return !condition(value.cond, results);
+  if (value.type === 'and') return value.conds.every(item => condition(item, results));
+  if (value.type === 'or') return value.conds.some(item => condition(item, results));
+  throw new Error('Unsupported fixture condition');
+}
+
+const baseBindings = {
+  CONTACT_ENABLED: 'true', CONTACT_ALLOWED_ORIGINS: 'https://contact.example.invalid',
+  TURSO_DATABASE_URL: 'libsql://fixture.aws-ap-northeast-1.turso.io', TURSO_AUTH_TOKEN: 'fixture-not-a-token',
+  TURNSTILE_SITE_KEY: '0xFixtureNotARealSiteKey', TURNSTILE_SECRET_KEY: 'fixture-not-a-secret',
+  CONTACT_SOURCE_PER_HOUR: '2', CONTACT_NOTIFY_PER_DAY: '2',
+  CONTACT_NOTIFY_FROM: 'forms@example.invalid', CONTACT_NOTIFY_TO: 'owner@example.invalid', BREVO_API_KEY: 'fixture-not-a-key',
+};
+
+async function openRuntime(runtime, t, extraBindings = {}) {
   const bundle = await readFile('.local/pages-worker.mjs');
   const boundary = bundle.toString('utf8').split('\r\n', 1)[0].slice(2);
   const parts = await new Response(bundle, { headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` } }).formData();
@@ -35,25 +83,21 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
   const db = new DatabaseSync(':memory:');
   t.after(() => db.close());
   db.exec(await readFile('migrations/001_contact_submissions.sql', 'utf8'));
-  let dbCalls = 0, challengeCalls = 0, challengeOK = true, dbOK = true;
-  let fixtureError;
-  const sent = [], mailEvents = new EventEmitter();
+  const state = { dbCalls: 0, challengeCalls: 0, challengeOK: true, dbOK: true, chatStatus: 201, fixtureError: undefined };
+  const sent = [], chats = [], mailEvents = new EventEmitter(), chatEvents = new EventEmitter();
   const statements = new Map();
-  function condition(value, results) {
-    if (!value) return true;
-    if (value.type === 'ok') return results[value.step] !== null;
-    if (value.type === 'not') return !condition(value.cond, results);
-    if (value.type === 'and') return value.conds.every(item => condition(item, results));
-    if (value.type === 'or') return value.conds.some(item => condition(item, results));
-    throw new Error('Unsupported fixture condition');
+  const bindings = { ...baseBindings, ...extraBindings };
+  function runStatement(stmt) {
+    const statement = db.prepare(stmt.sql || statements.get(stmt.sql_id)), columns = statement.columns();
+    const args = (stmt.args || []).map(arg => arg.value ?? null);
+    if (columns.length) {
+      const rows = statement.all(...args);
+      const values = rows.map(row => columns.map(({ name }) => cell(row[name])));
+      return { cols: columns.map(column => ({ name: column.name })), rows: values, affected_row_count: 0, last_insert_rowid: '0' };
+    }
+    const result = statement.run(...args);
+    return { cols: [], rows: [], affected_row_count: Number(result.changes), last_insert_rowid: String(result.lastInsertRowid) };
   }
-  const bindings = {
-    CONTACT_ENABLED: 'true', CONTACT_ALLOWED_ORIGINS: 'https://contact.example.invalid',
-    TURSO_DATABASE_URL: 'libsql://fixture.aws-ap-northeast-1.turso.io', TURSO_AUTH_TOKEN: 'fixture-not-a-token',
-    TURNSTILE_SITE_KEY: '0xFixtureNotARealSiteKey', TURNSTILE_SECRET_KEY: 'fixture-not-a-secret',
-    CONTACT_SOURCE_PER_HOUR: '2', CONTACT_NOTIFY_PER_DAY: '2',
-    CONTACT_NOTIFY_FROM: 'forms@example.invalid', CONTACT_NOTIFY_TO: 'owner@example.invalid', BREVO_API_KEY: 'fixture-not-a-key',
-  };
   const dispatch = await dispatchFor(runtime, t, {
     modules: true, script, compatibilityDate: '2026-09-15', compatibilityFlags: ['nodejs_compat'], bindings,
     cf: false, host: '127.0.0.1', port: 0,
@@ -61,8 +105,8 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
       try {
       const url = new URL(request.url);
       if (url.hostname === 'challenges.cloudflare.com') {
-        assert.equal(url.pathname, '/turnstile/v0/siteverify'); challengeCalls++;
-        return Response.json({ success: challengeOK, hostname: 'contact.example.invalid', action: 'contact' });
+        assert.equal(url.pathname, '/turnstile/v0/siteverify'); state.challengeCalls++;
+        return Response.json({ success: state.challengeOK, hostname: 'contact.example.invalid', action: 'contact' });
       }
       if (url.hostname === 'api.brevo.com') {
         assert.equal(url.pathname, '/v3/smtp/email');
@@ -70,40 +114,39 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
         mailEvents.emit('sent');
         return new Response('{}', { status: 201 });
       }
+      if (bindings.CHAT_WEBHOOK_URL && url.hostname === 'chat.example.org') {
+        assert.equal(url.href, bindings.CHAT_WEBHOOK_URL);
+        chats.push({ authorization: request.headers.get('authorization'), body: await request.json() });
+        chatEvents.emit('chat');
+        return new Response('{}', { status: state.chatStatus });
+      }
       assert.equal(url.hostname, 'fixture.aws-ap-northeast-1.turso.io', 'unexpected external traffic must not escape the fixture');
-      assert.equal(url.pathname, '/v2/pipeline'); dbCalls++;
+      assert.equal(url.pathname, '/v2/pipeline'); state.dbCalls++;
       assert.equal(request.headers.get('authorization'), 'Bearer fixture-not-a-token');
-      if (!dbOK) return new Response('fixture unavailable', { status: 503 });
+      if (!state.dbOK) return new Response('fixture unavailable', { status: 503 });
       const body = await request.json();
       const results = body.requests.map(item => {
         if (item.type === 'close') return { type: 'ok', response: { type: 'close' } };
         if (item.type === 'store_sql') { statements.set(item.sql_id, item.sql); return { type: 'ok', response: { type: 'store_sql' } }; }
         if (item.type === 'close_sql') { statements.delete(item.sql_id); return { type: 'ok', response: { type: 'close_sql' } }; }
+        if (item.type === 'execute') return { type: 'ok', response: { type: 'execute', result: runStatement(item.stmt) } };
         assert.equal(item.type, 'batch');
         const steps = [];
         for (const step of item.batch.steps) {
           if (!condition(step.condition, steps)) { steps.push(null); continue; }
-          const statement = db.prepare(step.stmt.sql || statements.get(step.stmt.sql_id)), columns = statement.columns();
-          const args = (step.stmt.args || []).map(arg => arg.value ?? null);
-          if (columns.length) {
-            const rows = statement.all(...args);
-            const values = rows.map(row => columns.map(({ name }) => {
-              const value = row[name];
-              if (typeof value === 'number') return { type: 'integer', value: String(value) };
-              return value === null ? { type: 'null' } : { type: 'text', value };
-            }));
-            steps.push({ cols: columns.map(column => ({ name: column.name })), rows: values, affected_row_count: 0, last_insert_rowid: '0' });
-          } else {
-            const result = statement.run(...args);
-            steps.push({ cols: [], rows: [], affected_row_count: Number(result.changes), last_insert_rowid: String(result.lastInsertRowid) });
-          }
+          steps.push(runStatement(step.stmt));
         }
         return { type: 'ok', response: { type: 'batch', result: { step_results: steps, step_errors: steps.map(() => null) } } };
       });
       return Response.json({ baton: null, base_url: null, results });
-      } catch (error) { fixtureError = error; return new Response('fixture failed', { status: 500 }); }
+      } catch (error) { state.fixtureError = error; return new Response('fixture failed', { status: 500 }); }
     },
   });
+  return { dispatch, db, state, sent, chats, mailEvents, chatEvents, bindings };
+}
+
+for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real web SDK → local SQL (${runtime}, all external requests intercepted)`, async t => {
+  const { dispatch, db, state, sent, mailEvents, bindings } = await openRuntime(runtime, t);
   const origin = 'https://contact.example.invalid';
   const config = await dispatch(origin + '/api/runtime');
   assert.equal((await config.json()).ready, true);
@@ -112,25 +155,25 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
   const body = { id: randomUUID(), website: '', consent: true, policyVersion: '2026-09-17-cloud', turnstileToken: 'fixture-token', answers: { intent: 0, industry: 0, role: 0, deliverable: 1, goal: 0, timing: 3, budget: 4 }, contact: { name: 'Fixture', email: 'T.Est+one@gmail.com', company: '', url: '', phone: '', notes: '', area: '県外・オンラインを希望', referral: '' } };
   const submit = (payload = body, ip = '192.0.2.1') => dispatch(origin + '/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': ip }, body: JSON.stringify(payload) });
   const first = await submit();
-  if (fixtureError) throw fixtureError;
-  assert.equal(first.status, 201, JSON.stringify({ dbCalls, challengeCalls }));
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(first.status, 201, JSON.stringify({ dbCalls: state.dbCalls, challengeCalls: state.challengeCalls }));
   assert.deepEqual(await first.json(), { received: true, mode: 'cloud', id: body.id });
   assert.equal((await submit()).status, 200);
   assert.equal((await submit({ ...body, contact: { ...body.contact, notes: 'changed' } })).status, 409);
   assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 1);
-  assert.equal(dbCalls, 4);
-  challengeOK = false;
-  assert.equal((await submit()).status, 403); assert.equal(dbCalls, 4);
-  challengeOK = true; dbOK = false;
+  assert.equal(state.dbCalls, 4);
+  state.challengeOK = false;
+  assert.equal((await submit()).status, 403); assert.equal(state.dbCalls, 4);
+  state.challengeOK = true; state.dbOK = false;
   const failed = await submit({ ...body, id: randomUUID() });
   assert.equal(failed.status, 503);
   assert.deepEqual(await failed.json(), { error: 'contact_unavailable' });
   assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 1);
-  assert.equal(challengeCalls, 5);
-  dbOK = true;
+  assert.equal(state.challengeCalls, 5);
+  state.dbOK = true;
   const quick = { ...body, id: randomUUID(), form: 'quick', answers: { industry: 1, deliverable: 6 }, contact: { name: 'Quick', email: 'test+two@googlemail.com', company: '', url: '', phone: '', notes: '', area: '', referral: '' } };
   const quickResponse = await submit(quick);
-  if (fixtureError) throw fixtureError;
+  if (state.fixtureError) throw state.fixtureError;
   assert.equal(quickResponse.status, 201);
   assert.deepEqual(await quickResponse.json(), { received: true, mode: 'cloud', id: quick.id });
   const row = db.prepare('SELECT payload_json FROM contact_submissions WHERE id = ?').get(quick.id);
@@ -153,4 +196,73 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
   const operator = sent.filter(m => m.to[0].email === bindings.CONTACT_NOTIFY_TO);
   assert.deepEqual(operator.filter(m => m.replyTo).map(m => m.replyTo.email).sort(), [body.contact.email, quick.contact.email].sort());
   assert.match(operator.find(m => !m.replyTo).textContent, /受付は3件.*うち1件/);
+});
+
+const CHAT_URL = 'https://chat.example.org/api/hooks/fixture/messages';
+const CHAT_TOKEN = 'rwh_fixture_do_not_log';
+const DIGEST_TOKEN = 'fixture-digest-token-32chars-min';
+
+for (const runtime of ['workerd', 'Node']) test(`チャットは新規の1回だけ、失敗しても受付とメールは残る。件数の口は401 (${runtime})`, async t => {
+  const { dispatch, state, sent, chats, mailEvents, chatEvents } = await openRuntime(runtime, t, {
+    CONTACT_SOURCE_PER_HOUR: '20', CONTACT_NOTIFY_PER_DAY: '20',
+    CHAT_WEBHOOK_URL: CHAT_URL, CHAT_WEBHOOK_TOKEN: CHAT_TOKEN, DIGEST_STATS_TOKEN: DIGEST_TOKEN,
+  });
+  const origin = 'https://contact.example.invalid';
+  const missing = await dispatch(origin + '/api/digest-stats');
+  const wrong = await dispatch(origin + '/api/digest-stats', { headers: { authorization: 'Bearer fixture-digest-token-32chars-xxx' } });
+  assert.equal(missing.status, 401);
+  assert.equal(wrong.status, 401);
+  assert.deepEqual(await missing.json(), { error: 'unauthorized' });
+  assert.deepEqual(await wrong.json(), { error: 'unauthorized' });
+  assert.equal(missing.headers.get('cache-control'), 'no-store');
+  const posted = await dispatch(origin + '/api/digest-stats', { method: 'POST' });
+  assert.equal(posted.status, 405);
+  assert.equal(posted.headers.get('allow'), 'GET');
+  const empty = await dispatch(origin + '/api/digest-stats', { headers: { authorization: `Bearer ${DIGEST_TOKEN}` } });
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(empty.status, 200);
+  const emptyBody = await empty.json();
+  assert.equal(emptyBody.windows.yesterday.total, 0);
+  assert.equal(emptyBody.windows.last7.total, 0);
+  assert.equal(emptyBody.windows.last90.total, 0);
+  assert.equal(typeof emptyBody.generated_at, 'string');
+  assert.equal(Object.hasOwn(emptyBody.windows, 'since'), false);
+  assert.equal(empty.headers.get('x-content-type-options'), 'nosniff');
+
+  const body = { id: randomUUID(), website: '', consent: true, policyVersion: '2026-09-17-cloud', turnstileToken: 'fixture-token', answers: { intent: 0, industry: 0, role: 0, deliverable: 1, goal: 0, timing: 3, budget: 4 }, contact: { name: 'Fixture', email: 'fixture@example.invalid', company: '', url: '', phone: '', notes: '', area: '県外・オンラインを希望', referral: '' } };
+  const submit = payload => dispatch(origin + '/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': '192.0.2.9' }, body: JSON.stringify(payload) });
+  const created = await submit(body);
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(created.status, 201);
+  await waitForCount(chats, 1, chatEvents, 'chat');
+  assert.equal(chats.length, 1);
+  assert.equal(chats[0].authorization, `Bearer ${CHAT_TOKEN}`);
+  assert.equal(chats[0].body.client_id, body.id);
+  assert.equal(chats[0].body.text.includes('Fixture'), false);
+  assert.equal(chats[0].body.text.includes('fixture@example.invalid'), false);
+  assert.equal((await submit(body)).status, 200);
+  await new Promise(resolve => setTimeout(resolve, 800));
+  assert.equal(chats.length, 1, '再送ではチャットしない');
+
+  state.chatStatus = 500;
+  const second = { ...body, id: randomUUID() };
+  const failedChat = await submit(second);
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(failedChat.status, 201);
+  assert.deepEqual(await failedChat.json(), { received: true, mode: 'cloud', id: second.id });
+  await waitForCount(chats, 3, chatEvents, 'chat');
+  assert.equal(chats.length, 3);
+  assert.equal(chats[1].body.client_id, second.id);
+  assert.equal(chats[2].body.client_id, second.id);
+  await waitUntil(() => sent.some(mail => mail.textContent.includes(second.id)), mailEvents, 'sent');
+
+  const counted = await dispatch(origin + `/api/digest-stats?since=${jstDate()}`, { headers: { authorization: `Bearer ${DIGEST_TOKEN}` } });
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(counted.status, 200);
+  const countedBody = await counted.json();
+  assert.ok(countedBody.windows.since.total >= 1);
+  const text = JSON.stringify(countedBody);
+  assert.equal(text.includes('Fixture'), false);
+  assert.equal(text.includes('@'), false);
+  assert.equal(text.includes('fixture@example.invalid'), false);
 });
