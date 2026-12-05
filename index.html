@@ -35,7 +35,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 <script>(function(){try{if(localStorage.getItem('lilac-motion')==='stopped')return}catch(e){}if(!/static|mo=(reduced|off)/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo-pre')})()</script>
 <link rel="stylesheet" href="styles.css?v=23" />
 <link rel="stylesheet" href="motion.css?v=3" />
-<link rel="stylesheet" href="contact.css?v=4" />
+<link rel="stylesheet" href="contact.css?v=5" />
 <!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
 <noscript><style>.site-header{position:absolute}</style></noscript>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -449,7 +449,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
               <div class="wizard-field"><label for="quick-name">お名前（必須）</label><input type="text" id="quick-name" name="name" autocomplete="name" maxlength="50" placeholder="例）山田 太郎" required aria-describedby="quick-name-error"><p class="wizard-field-error" id="quick-name-error"></p></div>
               <div class="wizard-field"><label for="quick-email">メールアドレス（必須）</label><input type="email" id="quick-email" name="email" autocomplete="email" maxlength="254" placeholder="例）you@example.com" required aria-describedby="quick-email-error"><p class="wizard-field-error" id="quick-email-error"></p></div>
               <div class="wizard-field"><label for="quick-links">お店のリンク<span class="quick-opt">（任意）</span></label><textarea id="quick-links" name="links" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" rows="3" placeholder="ホームページ・Instagram・Googleマップなど。複数あれば1行に1つずつ。" aria-describedby="quick-links-error"></textarea><p class="wizard-field-error" id="quick-links-error"></p></div>
-              <div class="wizard-field"><label for="quick-notes">ご相談内容<span class="quick-opt">（任意）</span></label><textarea id="quick-notes" name="notes" maxlength="1000" placeholder="今のサイトやInstagramのURL、困っていることなど。空欄でも送れます。" aria-describedby="quick-notes-error" rows="4"></textarea><p class="wizard-field-error" id="quick-notes-error"></p></div>
+              <div class="wizard-field"><label for="quick-notes">ご相談内容<span class="quick-opt">（任意）</span></label><textarea id="quick-notes" name="notes" placeholder="今のサイトやInstagramのURL、困っていることなど。空欄でも送れます。" aria-describedby="quick-notes-count quick-notes-error" rows="4"></textarea><p class="wizard-count" id="quick-notes-count"></p><p class="wizard-field-error" id="quick-notes-error"></p></div>
               <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
               <label class="wizard-consent" for="quick-consent"><input id="quick-consent" type="checkbox" name="consent" required aria-describedby="quick-consent-error"><small class="bx">相談への<wbr>回答・<wbr>見積もりのために<wbr>情報を<wbr>利用することと、<a class="nb" href="privacy.html?skip-loader" target="_blank" rel="noopener">プライバシーポリシー</a>（別タブ<span class="nb">）に</span><wbr>同意します。<span id="quick-policy-cloud">送信内容はCloudflare経由でTursoの<wbr>データベースに<wbr>保存します。</span><span id="quick-policy-local" hidden>この<wbr>確認では、<wbr>このPC内にのみ<wbr>保存します。</span></small></label>
               <p class="wizard-field-error" id="quick-consent-error"></p>
@@ -529,8 +529,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 
 <script src="app.js?v=17"></script>
 <script src="motion.js?v=3"></script>
-<script src="contact-data.js?v=5"></script>
-<script src="contact.js?v=6"></script>
-<script src="contact-quick.js?v=3"></script>
+<script src="contact-data.js?v=6"></script>
+<script src="contact.js?v=7"></script>
+<script src="contact-quick.js?v=4"></script>
 </body>
 </html>

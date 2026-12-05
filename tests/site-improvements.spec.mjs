@@ -344,7 +344,7 @@ test('ローカルAPI: 保存・再試行・入力拒否・秘密ファイルの
   const concurrent = payload();
   const duplicates = await Promise.all([request.post('/api/contact', { headers, data: concurrent }), request.post('/api/contact', { headers, data: concurrent })]);
   expect(duplicates.map(response => response.status()).sort()).toEqual([200, 201]);
-  for (const invalid of [ { consent: false }, { website: 'bot' }, { answers: {} }, { contact: { ...body.contact, email: 'invalid' } }, { contact: { ...body.contact, notes: 'a'.repeat(1001) } } ]) {
+  for (const invalid of [ { consent: false }, { website: 'bot' }, { answers: {} }, { contact: { ...body.contact, email: 'invalid' } }, { contact: { ...body.contact, notes: 'a'.repeat(5001) } } ]) {
     expect((await request.post('/api/contact', { headers, data: { ...body, id: randomUUID(), ...invalid } })).status()).toBe(422);
   }
   expect((await request.post('/api/contact', { data: body })).status()).toBe(403);
@@ -400,8 +400,20 @@ test('入力エラーは項目と関連付けて表示し、修正すると解�
   await page.locator('#contact-form [name="consent"]').check();
   await expect(page.locator('#contact-form [aria-invalid="true"]')).toHaveCount(0);
   await expect(page.locator('#wizard-error')).toBeEmpty();
-  await page.locator('#contact-notes').fill('確認メモ');
-  await expect(page.locator('#contact-notes-count')).toHaveText('4 / 1000文字');
+  const notes = page.locator('#contact-notes'), count = page.locator('#contact-notes-count');
+  await notes.fill('確認メモ');
+  await expect(count).toHaveText('4 / 5000文字');
+  const full = 'あ'.repeat(5000);
+  await notes.fill(full + 'い');
+  await expect(notes).toHaveValue(full + 'い');
+  await expect(count).toHaveText('5001 / 5000文字');
+  await expect(count).toHaveClass(/is-over-limit/);
+  await page.locator('#wizard-next').click();
+  await expect(notes).toBeFocused();
+  await expect(page.locator('#contact-notes-error')).toHaveText('補足したいことは5000文字以内で入力してください（あと1字減らしてください）。');
+  await notes.fill(full);
+  await expect(count).not.toHaveClass(/is-over-limit/);
+  await expect(page.locator('#contact-notes-error')).toBeEmpty();
 });
 
 test('自動入力でイベントがなくても、画面の値を正規化して保存', async ({ page }) => {

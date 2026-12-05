@@ -77,7 +77,8 @@ test('hero-gl.js は motion.js が ?v= 付きで差し込み、公開物・ロ�
 
 test('CSS・JSのキャッシュ識別子（?v=）が、全ページでそろっている', () => {
   // styles.css を変えたのに ?v= を上げ忘れ、再訪者に最大24時間古いCSSが出た事故（2026-08）の再発防止。
-  for (const asset of ['styles.css', 'app.js', 'contact.css', 'contact-quick.js', 'site-events.js', 'analytics.js', 'fonts.js', 'motion.css', 'motion.js']) {
+  // contact-data.js は上限（5000字）を持つので、ページごとに版がずれると、古い1000字の上限が配られ続ける（2026-12-05）。
+  for (const asset of ['styles.css', 'app.js', 'contact.css', 'contact-data.js', 'contact.js', 'contact-quick.js', 'lp-draft.js', 'site-events.js', 'analytics.js', 'fonts.js', 'motion.css', 'motion.js']) {
     const versions = new Set();
     for (const page of pages) for (const match of html(page).matchAll(new RegExp(`${asset.replace('.', '\\.')}\\?v=(\\d+)`, 'g'))) versions.add(match[1]);
     assert.ok(versions.size <= 1, `${asset} の ?v= が、ページごとに違う: ${[...versions]}`);

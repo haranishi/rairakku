@@ -9,6 +9,7 @@
   const fields = draft.elements;
   const status = document.getElementById('quick-draft-note');
   const lengthError = document.getElementById('draft-length-error');
+  document.getElementById('draft-notes-max').textContent = data.contactFields.notes.max.toLocaleString('ja-JP');
   const radios = Array.from(draft.querySelectorAll('[name="site"]'));
 
   for (const [index, label] of data.questions.industry.options.entries()) {
@@ -95,7 +96,7 @@
     const remaining = quick.elements.notes.value.replace(
       /^【無料のホームページ案の申し込み】\n作りたいもの：[^\n]*\n実現したいこと：[^\n]*\n商品・サービス：[^\n]*(?:\n\n)?/m, '');
     const notes = remaining ? block + '\n\n' + remaining : block;
-    lengthError.hidden = notes.length <= quick.elements.notes.maxLength;
+    lengthError.hidden = notes.length <= data.contactFields.notes.max;
     if (!lengthError.hidden) {
       lengthError.querySelector('a').focus();
       return;

@@ -131,7 +131,24 @@ test('最大長は全項目で共通に制限する', () => {
   for (const [key, field] of Object.entries(data.contactFields)) {
     assert.ok(data.validateContactFields({ ...contact(), [key]: 'x'.repeat(field.max + 1) }, true).errors[key]);
   }
-  assert.equal(data.validateContactFields({ ...contact(), notes: 'あ'.repeat(1000) }, true).errors.notes, undefined);
+});
+test('相談文は5000 UTF-16コード単位まで受け付け、超過した字数を返す', () => {
+  const max = data.contactFields.notes.max;
+  assert.equal(max, 5000);
+  for (const [mode, fields, label] of [[undefined, contact(), '補足したいこと'], ['quick', quickContact(), 'ご相談内容']]) {
+    const check = notes => data.validateContactFields({ ...fields, notes }, true, mode);
+    const full = 'あ'.repeat(max);
+    for (const notes of [full, 'あ'.repeat(max - 2) + '🌸']) {
+      const result = check(notes);
+      assert.deepEqual(result.errors, {});
+      assert.equal(result.value.notes, notes);
+    }
+    for (const [suffix, excess] of [['あ', 1], ['🌸', 2]]) {
+      assert.deepEqual(check(full + suffix).errors, {
+        notes: label + 'は' + max + '文字以内で入力してください（あと' + excess + '字減らしてください）。',
+      });
+    }
+  }
 });
 test('制御文字と文字方向の制御文字は全項目で拒否する（メール表示の偽装対策）', () => {
   const unsafe = ['a\u0000b', 'a\u0007b', 'a\u001bb', 'a\u007fb', 'a\u0085b', 'a\u202eb', 'a\u202ab', 'a\u2066b', 'a\u2069b'];
