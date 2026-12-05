@@ -64,9 +64,9 @@ test('キーボードで3画面を進み、既存フォームに申し込み内�
   await expect(notes).toHaveValue('【無料のホームページ案の申し込み】\n作りたいもの：おまかせ\n実現したいこと：未選択\n商品・サービス：整体院\n\n夕方にご連絡ください。');
 });
 
-test('既存の相談文を切り捨てず、合計1,000字まで引き継ぐ', async ({ page }) => {
+test('既存の相談文を切り捨てず、合計5,000字まで引き継ぐ', async ({ page }) => {
   const notes = page.locator('#quick-notes');
-  const original = 'あ'.repeat(1000);
+  const original = 'あ'.repeat(contactData.contactFields.notes.max);
   await notes.fill(original);
   await page.getByRole('radio', { name: 'ホームページ', exact: true }).click();
   await page.locator('#draft-next').click();
@@ -75,6 +75,7 @@ test('既存の相談文を切り捨てず、合計1,000字まで引き継ぐ', 
   const finish = page.locator('#draft-form button[type="submit"]');
   await finish.click();
   await expect(page.locator('#draft-length-error')).toBeVisible();
+  await expect(page.locator('#draft-length-error')).toContainText('合わせて5,000字まで');
   await expect(notes).toHaveValue(original);
   const block = '【無料のホームページ案の申し込み】\n作りたいもの：ホームページ\n実現したいこと：未選択\n商品・サービス：食堂\n\n';
   const tail = original.slice(block.length);
@@ -82,6 +83,7 @@ test('既存の相談文を切り捨てず、合計1,000字まで引き継ぐ', 
   await finish.click();
   await expect(page.locator('#quick-deliverable')).toHaveValue('0');
   await expect(notes).toHaveValue(block + tail);
+  await expect(page.locator('#quick-notes-count')).toHaveText('5000 / 5000文字');
   await expect(page.locator('#quick-name')).toBeFocused();
 });
 

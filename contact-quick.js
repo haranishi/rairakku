@@ -84,9 +84,16 @@
     error.textContent = invalid.length ? '入力内容を確認してください（' + invalid.map(function (key) { return labels[key]; }).join('・') + '）。' : '';
     return invalid;
   }
+  function updateNotesCount() {
+    var length = form.elements.notes.value.length, max = data.contactFields.notes.max;
+    var count = node('notes-count');
+    count.textContent = length + ' / ' + max + '文字';
+    count.classList.toggle('is-over-limit', length > max);
+  }
   function changed(event) {
     if (sending || finished || !keys.includes(event.target.name)) return;
     requestId = null;
+    if (event.target.name === 'notes') updateNotesCount();
     if (!started) { started = true; track('quick_start'); }
     if (validationShown) showErrors(read());
   }
@@ -99,6 +106,7 @@
   node('reconnect').addEventListener('click', function () { checkConnection(); });
   node('reset').addEventListener('click', function () {
     form.reset(); finished = false; started = false; validationShown = false; requestId = null;
+    updateNotesCount();
     error.textContent = ''; status.textContent = '';
     keys.forEach(function (key) { node(key).removeAttribute('aria-invalid'); node(key + '-error').textContent = ''; });
     node('done').hidden = true; node('fields').hidden = false;
@@ -131,6 +139,7 @@
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
     if (sending || finished || !ready() || (cloudReady && !challengeToken)) return;
+    updateNotesCount();
     var result = read(); validationShown = true;
     var invalid = showErrors(result);
     if (invalid.length) { node(invalid[0]).focus(); return; }
@@ -179,5 +188,8 @@
       updateButton(); if (cloudReady && !finished) mountChallenge();
     }
   });
+  updateNotesCount();
+  // Firefox などは、再読み込みや戻る操作のあとで、入力欄の中身を遅れて復元する。そのときも字数を数え直す。
+  window.addEventListener('pageshow', updateNotesCount);
   checkConnection();
 })();

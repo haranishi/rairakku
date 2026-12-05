@@ -5,6 +5,7 @@ const { readFile } = require('node:fs/promises');
 const { DatabaseSync } = require('node:sqlite');
 const { Miniflare, convertV4MiniflareOptions } = require('miniflare');
 const { randomUUID } = require('node:crypto');
+const { contactFields } = require('../../contact-data.js');
 
 function cell(value) {
   if (typeof value === 'number' || typeof value === 'bigint') return { type: 'integer', value: String(value) };
@@ -196,6 +197,75 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
   const operator = sent.filter(m => m.to[0].email === bindings.CONTACT_NOTIFY_TO);
   assert.deepEqual(operator.filter(m => m.replyTo).map(m => m.replyTo.email).sort(), [body.contact.email, quick.contact.email].sort());
   assert.match(operator.find(m => !m.replyTo).textContent, /受付は3件.*うち1件/);
+});
+
+function longSubmission(quick) {
+  const url = 'https://example.invalid/';
+  const link = char => url.padEnd(299, char);
+  const emailSuffix = '@' + ('e'.repeat(60) + '.').repeat(3) + 'invalid';
+  const contact = {
+    name: '名'.repeat(contactFields.name.max), company: '店'.repeat(contactFields.company.max),
+    email: (quick ? 'q' : 'w').repeat(contactFields.email.max - emailSuffix.length) + emailSuffix,
+    notes: 'あ'.repeat(contactFields.notes.max - 1) + '終',
+    url: quick ? '' : url.padEnd(contactFields.url.max, '道'),
+    phone: quick ? '' : '1'.repeat(contactFields.phone.max),
+    area: quick ? '' : contactFields.area.options[0], referral: quick ? '' : '紹介・口コミ',
+  };
+  // 2本のURLとCRLFで600字。各行は300字以内、JSONでは改行がエスケープされる。
+  if (quick) contact.links = link('道') + '\r\n' + link('店');
+  return {
+    id: randomUUID(), website: '', consent: true, policyVersion: '2026-09-17-cloud',
+    turnstileToken: 'T'.repeat(2048), contact,
+    ...(quick ? { form: 'quick', answers: { industry: 7, deliverable: 6 } }
+      : { answers: { intent: 2, industry: 7, role: 2, current: 5, pain: [0, 1, 2, 3, 4, 5], goal: 5, timing: 3, budget: 4 } }),
+  };
+}
+
+test('3バイト文字で全欄を埋めた場合もJSON本文が32768バイトに収まる', t => {
+  // 実際のフォームでは共存しない欄やURLのASCII部分も、容量の試算ではすべて含める。
+  const body = longSubmission(false);
+  body.form = 'quick';
+  body.answers.deliverable = 6;
+  for (const [key, field] of Object.entries(contactFields)) body.contact[key] = 'あ'.repeat(field.max);
+  body.contact.links = 'あ'.repeat(600);
+  const bytes = Buffer.byteLength(JSON.stringify(body));
+  t.diagnostic('全欄を含む容量の試算: ' + bytes + ' bytes');
+  assert.ok(bytes < 32768);
+});
+
+for (const runtime of ['workerd', 'Node']) test(`上限の相談文を保存・通知し、超過した本文は拒否する (${runtime})`, async t => {
+  const { dispatch, db, sent, mailEvents, bindings } = await openRuntime(runtime, t);
+  const origin = 'https://contact.example.invalid';
+  const post = body => dispatch(origin + '/api/contact', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body,
+  });
+  for (const quick of [true, false]) {
+    const body = longSubmission(quick), json = JSON.stringify(body);
+    const bytes = Buffer.byteLength(json);
+    t.diagnostic((quick ? 'かんたん相談' : '相談メモ') + ': ' + bytes + ' bytes');
+    assert.ok(bytes < 32768);
+    if (quick) {
+      assert.equal(body.contact.links.length, 600);
+      assert.ok(json.includes('\\r\\n'));
+    }
+    assert.equal((await post(json)).status, 201);
+    assert.equal((await post(json)).status, 200);
+    const row = db.prepare('SELECT payload_json FROM contact_submissions WHERE id = ?').get(body.id);
+    assert.equal(JSON.parse(row.payload_json).contact.notes, body.contact.notes);
+    await waitUntil(() => sent.filter(mail => mail.textContent.includes(body.id)).length === 2, mailEvents, 'sent');
+    const notice = sent.find(mail => mail.to[0].email === bindings.CONTACT_NOTIFY_TO && mail.textContent.includes(body.id));
+    assert.ok(notice.textContent.includes('\n— 補足 —\n' + body.contact.notes + '\n'));
+    const reply = sent.find(mail => mail.to[0].email === body.contact.email);
+    assert.ok(reply.textContent.includes(body.id));
+    assert.ok(!reply.textContent.includes('ああ'));
+    const invalid = { ...body, id: randomUUID(), contact: { ...body.contact, notes: body.contact.notes + '超' } };
+    assert.equal((await post(JSON.stringify(invalid))).status, 422);
+  }
+  const json = JSON.stringify(longSubmission(true));
+  const oversized = json + ' '.repeat(32769 - Buffer.byteLength(json));
+  assert.equal(Buffer.byteLength(oversized), 32769);
+  assert.equal((await post(oversized)).status, 413);
+  assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 2);
 });
 
 const CHAT_URL = 'https://chat.example.org/api/hooks/42/messages';

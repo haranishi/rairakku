@@ -50,7 +50,8 @@
 .wizard-field-error{color:#96362b;font-size:.76rem;line-height:1.7;margin:0}
 .wizard-field-error:empty{display:none}
 .wizard-field [aria-invalid="true"]{border-color:#96362b;background:#fff9f6}
-.contact-wizard .wizard-count{font-size:.72rem;margin:0;text-align:right}
+.wizard-field .wizard-count{font-size:.72rem;color:#615b53;margin:0;text-align:right}
+.wizard-field .wizard-count.is-over-limit{color:#96362b;font-weight:700}
 #wizard-reconnect{display:block;margin-top:14px}
 @media(max-width:980px){.contact-wrap{grid-template-columns:1fr;grid-template-areas:"aside" "main" "channels";gap:32px}.contact-side{display:contents}.contact-aside{grid-area:aside}.contact-channels{grid-area:channels}[data-scene] .contact-main,[data-scene] .contact-channels{width:100%;max-width:640px;margin:0}.contact-main .contact-wizard{width:100%}}
 @media(max-width:760px){.contact-wizard{scroll-margin-top:84px}.wizard-actions{gap:16px}.wizard-next{flex:1;min-height:52px}.wizard-summary dd{display:block}.wizard-summary .wizard-link{display:block;max-width:none;text-align:left}.wizard-badge{font-size:.72rem;letter-spacing:.12em}}

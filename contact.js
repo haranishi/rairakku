@@ -161,19 +161,26 @@
     });
     form.append(list);
   }
+  function updateNotesCount(count) {
+    var length = values.notes.length, max = data.contactFields.notes.max;
+    count.textContent = length + ' / ' + max + '文字';
+    count.classList.toggle('is-over-limit', length > max);
+  }
   function field(key, label, type, required) {
     var wrap = el('div', undefined, 'wizard-field');
     var text = el('label', label + (required ? '（必須）' : '（任意）')); text.htmlFor = 'contact-' + key;
     var input = el(type === 'textarea' ? 'textarea' : 'input');
     if (type !== 'textarea') input.type = type;
     else input.rows = 4;
-    input.id = 'contact-' + key; input.name = key; input.value = values[key]; input.required = !!required; input.maxLength = data.contactFields[key].max;
+    input.id = 'contact-' + key; input.name = key; input.value = values[key]; input.required = !!required;
+    if (key !== 'notes') input.maxLength = data.contactFields[key].max;
     var auto = { name: 'name', email: 'email', company: 'organization', phone: 'tel', url: 'url' };
     if (auto[key]) input.autocomplete = auto[key];
     if (key === 'phone') input.pattern = '[0-9+\\(\\)\\-\\s]{6,30}';
     wrap.append(text, input); addFieldError(wrap, input, key);
     if (key === 'notes') {
-      var count = note(values.notes.length + ' / ' + data.contactFields.notes.max + '文字'); count.id = 'contact-notes-count'; count.classList.add('wizard-count');
+      var count = el('p', '', 'wizard-count'); count.id = 'contact-notes-count';
+      updateNotesCount(count);
       input.setAttribute('aria-describedby', input.getAttribute('aria-describedby') + ' ' + count.id); wrap.append(count);
     }
     form.append(wrap);
@@ -204,6 +211,7 @@
   }
   function validateContact() {
     var result = readContact();
+    updateNotesCount(document.getElementById('contact-notes-count'));
     Object.keys(data.contactFields).concat('consent').forEach(function (key) { showFieldError(key, result.errors[key]); });
     var invalid = Object.keys(result.errors);
     validationShown = true;
@@ -266,7 +274,7 @@
   form.addEventListener('input', function (event) {
     requestId = null;
     if (Object.hasOwn(values, event.target.name)) values[event.target.name] = event.target.value;
-    if (event.target.name === 'notes') document.getElementById('contact-notes-count').textContent = values.notes.length + ' / ' + data.contactFields.notes.max + '文字';
+    if (event.target.name === 'notes') updateNotesCount(document.getElementById('contact-notes-count'));
     validateChangedField(event.target.name);
   });
   form.addEventListener('click', function (event) {

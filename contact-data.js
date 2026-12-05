@@ -78,7 +78,7 @@
   var contactFields = {
     name: { label: 'お名前', max: 50 }, email: { label: 'メールアドレス', max: 254 },
     company: { label: '会社・お店の名前', max: 100 }, url: { label: '現在のサイトURL', max: 500 },
-    phone: { label: '電話番号', max: 30 }, notes: { label: '補足したいこと', max: 1000 },
+    phone: { label: '電話番号', max: 30 }, notes: { label: '補足したいこと', max: 5000 },
     area: { label: 'ご相談の地域', max: 30, options: ['秋田県内（訪問も相談したい）', '県外・オンラインを希望'] },
     referral: { label: 'Lilacを知ったきっかけ', max: 30, options: ['Instagram', 'Google検索', '紹介・口コミ', '名刺・QRコード', 'その他'] }
   };
@@ -124,8 +124,11 @@
       }
       value[key] = typeof raw === 'string' ? raw.trim() : '';
       if (typeof raw !== 'string') errors[key] = field.label + 'の入力を確認してください。';
-      else if (raw.length > field.max) errors[key] = field.label + 'は' + field.max + '文字以内で入力してください。';
-      else if (UNSAFE.test(raw) || (key !== 'notes' && LINE_BREAK.test(value[key]))) errors[key] = field.label + 'に使えない文字が含まれています。';
+      else if (raw.length > field.max) {
+        var label = key === 'notes' && mode === 'quick' ? 'ご相談内容' : field.label;
+        var excess = key === 'notes' ? '（あと' + (raw.length - field.max) + '字減らしてください）' : '';
+        errors[key] = label + 'は' + field.max + '文字以内で入力してください' + excess + '。';
+      } else if (UNSAFE.test(raw) || (key !== 'notes' && LINE_BREAK.test(value[key]))) errors[key] = field.label + 'に使えない文字が含まれています。';
     });
     if (!value.name) errors.name = 'お名前を入力してください。';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) errors.email = 'メールアドレスを例の形式で入力してください（例：you@example.com）。';

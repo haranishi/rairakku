@@ -128,6 +128,58 @@ test('必須だけで保存し、完了から新しい相談を始める', async
   await expect(page.locator('#quick-submit')).toBeEnabled();
 });
 
+test('長い相談文を切らず、超過した字数を示して修正後に全文を送る', async ({ page, browserName }) => {
+  await cloud(page);
+  const sent = [];
+  await page.route('**/api/contact', route => {
+    const body = route.request().postDataJSON();
+    sent.push(body.contact.notes);
+    return route.fulfill({ status: 201, json: { received: true, mode: 'cloud', id: body.id } });
+  });
+  await page.goto('/index.html?skip-loader#contact');
+  await fill(page);
+  await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
+  await page.evaluate(() => window.quickChallenge.callback('fixture-challenge'));
+
+  const notes = page.locator('#quick-notes'), count = page.locator('#quick-notes-count');
+  const error = page.locator('#quick-notes-error');
+  await expect(count).toHaveText('0 / 5000文字');
+  await notes.focus();
+  const pasted = 'あ'.repeat(3000);
+  if (browserName === 'chromium') {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(page.url()).origin });
+    await page.evaluate(text => navigator.clipboard.writeText(text), pasted);
+    await notes.press('ControlOrMeta+v');
+  } else {
+    // WebKitのモバイル環境では、同じ長文を1回の入力操作で挿入する。
+    await page.keyboard.insertText(pasted);
+  }
+  await expect(notes).toHaveValue(pasted);
+  await expect(count).toHaveText('3000 / 5000文字');
+  const full = pasted + 'い'.repeat(2000);
+  await page.keyboard.insertText('い'.repeat(2000));
+  await expect(count).toHaveText('5000 / 5000文字');
+  await expect(count).not.toHaveClass(/is-over-limit/);
+  await expect(error).toBeEmpty();
+
+  await page.keyboard.insertText('末');
+  await expect(count).toHaveText('5001 / 5000文字');
+  await expect(count).toHaveClass(/is-over-limit/);
+  await page.locator('#quick-submit').click();
+  await expect(error).toHaveText('ご相談内容は5000文字以内で入力してください（あと1字減らしてください）。');
+  await expect(notes).toBeFocused();
+  await expect(notes).toHaveValue(full + '末');
+  expect(sent).toEqual([]);
+  await notes.press('Backspace');
+  await expect(count).not.toHaveClass(/is-over-limit/);
+  await expect(error).toBeEmpty();
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done')).toBeVisible();
+  expect(sent).toEqual([full]);
+  await page.locator('#quick-reset').click();
+  await expect(count).toHaveText('0 / 5000文字');
+});
+
 test('お店のリンクは、複数を正規化して保存し、同じものは1つにまとめる', async ({ page, baseURL }) => {
   await open(page); await fill(page);
   await page.locator('#quick-links').fill(' https://example.invalid/shop?utm=1#top \n\nhttps://www.instagram.com/shop.lk/\nhttps://example.invalid/shop ');
