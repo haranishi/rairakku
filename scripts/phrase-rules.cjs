@@ -41,4 +41,6 @@ const NOWRAP_EXTRA = ['（5ページまで）。', '（税込）〜に、', '（
   // WebKit は word-break: keep-all でも、数字のカンマの後ろ（3,｜000）で折る。金額はまとめて折らない。
   '6,000円', '8,000円', '19,800円', '5,500円'];
 const NOWRAP_TERMS = [...PROTECTED.filter(word => /[・／]/.test(word)), ...NOWRAP_EXTRA];
-module.exports = { PROTECTED, NO_START, NO_BREAK_BEFORE_CHARS, NO_BREAK_AFTER_CHARS, BANNED_PAIRS, NOWRAP_TERMS };
+// ファイルごとの保護語。/lp-b・ホームの出力を変えずに、新しい /lp だけで語の途中の改行（「まと|まった」「た|たき台」）を防ぐ。
+const PROTECTED_BY_FILE = { 'lp.html': ['まとまった', 'たたき台'] };
+module.exports = { PROTECTED_BY_FILE, PROTECTED, NO_START, NO_BREAK_BEFORE_CHARS, NO_BREAK_AFTER_CHARS, BANNED_PAIRS, NOWRAP_TERMS };

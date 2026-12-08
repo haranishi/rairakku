@@ -35,8 +35,12 @@ test('S3: トップの本文から、ホームページ制作の案内ページ�
   const links = all(home, n => n.tagName === 'a' && attr(n, 'href') === 'lp.html').map(norm);
   assert.ok(links.some(t => t.includes('秋田のホームページ制作')), JSON.stringify(links));
 });
-test('S4: 案内ページのH1は1つで、地域と「ホームページ制作」を含む', () => {
+test('S4: 案内ページのH1は1つで「ホームページ制作」を含み、本文・FAQ・フッターに地域の案内を残す', () => {
   const h1 = all(lp, n => n.tagName === 'h1');
   assert.equal(h1.length, 1);
-  assert.match(norm(h1[0]), /秋田・由利本荘のホームページ制作/);
+  assert.match(norm(h1[0]), /ホームページ制作/);
+  assert.doesNotMatch(norm(h1[0]), /^秋田/);
+  const body = norm(all(lp, n => n.tagName === 'body')[0]);
+  assert.ok(body.includes('秋田県内'));
+  assert.ok(body.includes('秋田県由利本荘市'));
 });

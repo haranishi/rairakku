@@ -8,7 +8,7 @@ import { expect } from '@playwright/test';
 export async function floatingCtaScenario(page) {
   const fab = page.locator('.floating-cta');
   const scrollTo = y => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), y);
-  const ctaBottom = await page.locator('.lp-draft-steps').evaluate(el => el.getBoundingClientRect().bottom + window.scrollY);
+  const ctaBottom = await page.locator('.hero__cta').evaluate(el => el.getBoundingClientRect().bottom + window.scrollY);
   await expect(fab).toHaveClass(/is-hidden/);
   await scrollTo(Math.max(0, ctaBottom - 300));   // 主CTAがまだ画面に見えている（ヒーローの途中）
   await expect(fab).toHaveClass(/is-hidden/);

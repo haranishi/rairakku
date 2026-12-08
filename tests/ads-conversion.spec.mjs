@@ -28,12 +28,9 @@ async function sendQuickForm(page) {
 
 test('ホームページ案の申し込みが受け付けられると、広告へは draft だけを1回送る', async ({ page }) => {
   await page.goto('/lp.html?skip-loader&mo=off#draft');
-  await page.getByRole('radio', { name: 'ホームページ', exact: true }).click();
-  await page.locator('#draft-next').click();
-  await page.locator('#draft-industry').selectOption('0');
-  await page.locator('#draft-service').fill('個人情報にあたる店名');
-  await page.locator('#draft-form button[type="submit"]').click();
   await expect(page.locator('#quick-notes')).toHaveValue(/^【無料のホームページ案の申し込み】/);
+  await page.locator('.lpa-form-extra summary').click();
+  await page.locator('#quick-company').fill('個人情報にあたる店名');
   await sendQuickForm(page);
   await expect(page.locator('#quick-done')).toBeVisible();
   const { events, conversions } = await recorded(page);
@@ -53,11 +50,7 @@ test('かんたん相談が受け付けられると、広告へは consult を1�
 
 test('ホームページ案の見出しを消して送ると、案ではなく相談として数える', async ({ page }) => {
   await page.goto('/lp.html?skip-loader&mo=off#draft');
-  await page.getByRole('radio', { name: 'ホームページ', exact: true }).click();
-  await page.locator('#draft-next').click();
-  await page.locator('#draft-industry').selectOption('0');
-  await page.locator('#draft-service').fill('食堂');
-  await page.locator('#draft-form button[type="submit"]').click();
+  await expect(page.locator('#quick-notes')).toHaveValue(/^【無料のホームページ案の申し込み】/);
   await page.locator('#quick-notes').fill('見出しを消して、自分の言葉だけにした。');
   await sendQuickForm(page);
   await expect(page.locator('#quick-done')).toBeVisible();
