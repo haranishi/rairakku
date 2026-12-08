@@ -35,7 +35,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 <script>(function(){try{if(localStorage.getItem('lilac-motion')==='stopped')return}catch(e){}if(!/static|mo=(reduced|off)/.test(location.search)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('mo-pre')})()</script>
 <link rel="stylesheet" href="styles.css?v=23" />
 <link rel="stylesheet" href="motion.css?v=3" />
-<link rel="stylesheet" href="contact.css?v=5" />
+<link rel="stylesheet" href="contact.css?v=6" />
 <!-- JSが無いときは、暗い上の見た目のヘッダーを固定しない（明るい章の上で白文字が読めなくなるため、ヒーローと一緒に流す）。 -->
 <noscript><style>.site-header{position:absolute}</style></noscript>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -44,7 +44,7 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
   <meta name="theme-color" content="#16181a" />
   <script defer src="ads-config.js"></script>
   <script defer src="analytics.js?v=2"></script>
-  <script defer src="site-events.js?v=3"></script>
+  <script defer src="site-events.js?v=4"></script>
   <link rel="canonical" href="https://rairakku.com/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Lilac（ライラック）" />
@@ -442,12 +442,23 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
             <p class="wizard-badge quick-badge bx">QUICK CONTACT · かんたん相談</p>
             <div id="quick-fields">
               <h3 class="wizard-title bx" id="quick-title">1分で<wbr>送れる、<wbr>かんたん相談。</h3>
+              <fieldset class="quick-purpose" data-purpose-ui>
+                <legend class="bx">ご用件を選んでください</legend>
+                <div class="wizard-options">
+                  <label class="wizard-option"><input type="radio" name="purpose" value="0" checked><span>まずは相談したい</span></label>
+                  <label class="wizard-option"><input type="radio" name="purpose" value="1"><span>見積もりを依頼したい</span></label>
+                  <label class="wizard-option"><input type="radio" name="purpose" value="2"><span>オンラインで話したい</span></label>
+                  <label class="wizard-option"><input type="radio" name="purpose" value="3" aria-describedby="quick-sales-note"><span>営業・ご提案のご連絡<small class="quick-purpose__note bx">（当方へ<wbr>営業・ご提案の<wbr>方）</small></span></label>
+                </div>
+              </fieldset>
+              <p class="bx quick-sales-note" id="quick-sales-note" data-purpose-only="sales" hidden>営業・サービスの<wbr>ご提案は、<wbr>こちらで<wbr>受け付けています。<wbr>内容を<wbr>確認し、<wbr>必要な<wbr>場合だけ、<wbr>こちらから<wbr>ご連絡します。<wbr>すべてに<wbr>お返事できるとは<wbr>限りません。<wbr>お客様としての<wbr><span class="nb">ご相談・お見積もり</span>は、ほかの<wbr>ご用件を<wbr>選んでください。</p>
               <p class="bx quick-lead">必須は、<strong>業種</strong>・<strong>お名前</strong>・<strong>メールアドレス</strong>の3つだけ。ほかは<wbr>空欄や<wbr><span class="nb">「未定」の</span><wbr>ままで<wbr>送れます。</p>
               <div class="wizard-field"><label for="quick-company">お店・会社の名前<span class="quick-opt">（任意）</span></label><input type="text" id="quick-company" name="company" autocomplete="organization" maxlength="100" placeholder="例）みどり食堂" aria-describedby="quick-company-error"><p class="wizard-field-error" id="quick-company-error"></p></div>
               <div class="wizard-field"><label for="quick-industry">業種（必須）</label><select id="quick-industry" name="industry" required aria-describedby="quick-industry-error"><option value="">選択してください</option><option value="0">飲食店・カフェ・バー</option><option value="1">美容・サロン・治療院</option><option value="2">教室・スクール</option><option value="3">宿泊・観光・レジャー</option><option value="4">小売・EC</option><option value="5">クリニック・医療</option><option value="6">士業・コンサル・BtoB</option><option value="7">その他・個人</option></select><p class="wizard-field-error" id="quick-industry-error"></p></div>
               <div class="wizard-field"><label for="quick-deliverable">ご希望<span class="quick-opt">（任意）</span></label><select id="quick-deliverable" name="deliverable" aria-describedby="quick-deliverable-error"><option value="6" selected>相談して決めたい（未定でOK）</option><option value="0">ホームページ（複数ページ）</option><option value="1">1ページのLP</option><option value="2">予約・問い合わせの仕組み</option><option value="3">Webアプリ・業務システム</option><option value="4">自動化・データ集計</option><option value="5">今あるサイトのリニューアル</option></select><p class="wizard-field-error" id="quick-deliverable-error"></p></div>
               <div class="wizard-field"><label for="quick-name">お名前（必須）</label><input type="text" id="quick-name" name="name" autocomplete="name" maxlength="50" placeholder="例）山田 太郎" required aria-describedby="quick-name-error"><p class="wizard-field-error" id="quick-name-error"></p></div>
               <div class="wizard-field"><label for="quick-email">メールアドレス（必須）</label><input type="email" id="quick-email" name="email" autocomplete="email" maxlength="254" placeholder="例）you@example.com" required aria-describedby="quick-email-error"><p class="wizard-field-error" id="quick-email-error"></p></div>
+              <div class="wizard-field" data-purpose-only="online" hidden><label for="quick-slots">ご希望の日時（必須）</label><input type="text" id="quick-slots" name="slots" maxlength="300" placeholder="例）12/15 午後、12/16 夜" aria-describedby="quick-slots-note quick-slots-error"><p class="wizard-note bx" id="quick-slots-note">いつでも<wbr>大丈夫です。<wbr>候補を2〜3つ<wbr>書いていただくと、<wbr>日程が<wbr>スムーズに<wbr>決まります。<wbr>日程は、<wbr>メールで<wbr>ご連絡して<wbr>決めます。</p><p class="wizard-field-error" id="quick-slots-error"></p></div>
               <div class="wizard-field"><label for="quick-links">お店のリンク<span class="quick-opt">（任意）</span></label><textarea id="quick-links" name="links" maxlength="600" autocomplete="off" autocapitalize="off" spellcheck="false" rows="3" placeholder="ホームページ・Instagram・Googleマップなど。複数あれば1行に1つずつ。" aria-describedby="quick-links-error"></textarea><p class="wizard-field-error" id="quick-links-error"></p></div>
               <div class="wizard-field"><label for="quick-notes">ご相談内容<span class="quick-opt">（任意）</span></label><textarea id="quick-notes" name="notes" placeholder="今のサイトやInstagramのURL、困っていることなど。空欄でも送れます。" aria-describedby="quick-notes-count quick-notes-error" rows="4"></textarea><p class="wizard-count" id="quick-notes-count"></p><p class="wizard-field-error" id="quick-notes-error"></p></div>
               <input type="text" name="website" hidden tabindex="-1" autocomplete="off">
@@ -467,6 +478,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
                 <p class="bx" id="quick-done-mail" hidden>ご相談内容を<wbr>保存しました。<wbr>確認メールが<wbr>見当たらない<wbr>場合は、<wbr>迷惑メールフォルダも<wbr>ご確認ください。<wbr>再送は<wbr>不要です。<wbr>担当の<wbr>西原より、2営業日以内に<wbr>ご返信します。<wbr>この<wbr>時点では<wbr>予約・契約は<wbr>確定しません。</p>
                 <p class="bx" id="quick-done-nomail" hidden>ご相談内容を<wbr>保存しました。<wbr>自動返信メールは<wbr>送信していません。<wbr>担当の<wbr>西原より、2営業日以内に<wbr>ご返信します。<wbr>この<wbr>時点では<wbr>予約・契約は<wbr>確定しません。</p>
                 <p class="bx" id="quick-done-local" hidden>メールは<wbr>送信していません。<wbr>予約も<wbr>行われません。<wbr>このPC内の<wbr>確認用データとして<wbr>保存しています。</p>
+                <p class="bx" id="quick-done-online" data-purpose-only="online" hidden>日程は、<wbr>いただいた<wbr>ご希望の<wbr>日時を<wbr>もとに、<wbr>メールで<wbr>ご連絡して<wbr>決めます。<wbr>この<wbr>時点では<wbr>日程は<wbr>確定していません。</p>
+                <p class="bx" id="quick-done-sales" data-purpose-only="sales" hidden>ご連絡を<wbr>受け付けました。<wbr>内容を<wbr>確認し、<wbr>必要な<wbr>場合だけ、<wbr>こちらから<wbr>ご連絡します。<wbr>すべてに<wbr>お返事できるとは<wbr>限りません。<wbr>自動返信メールは<wbr>送りません。</p>
               </div>
               <p id="quick-receipt" class="wizard-note"></p>
               <button type="button" id="quick-reset" class="wizard-link">新しい相談を入力する</button>
@@ -529,8 +542,8 @@ html:has(#loader) body:not(.is-loaded)>:not(#loader){visibility:hidden;animation
 
 <script src="app.js?v=17"></script>
 <script src="motion.js?v=3"></script>
-<script src="contact-data.js?v=6"></script>
+<script src="contact-data.js?v=7"></script>
 <script src="contact.js?v=7"></script>
-<script src="contact-quick.js?v=4"></script>
+<script src="contact-quick.js?v=5"></script>
 </body>
 </html>

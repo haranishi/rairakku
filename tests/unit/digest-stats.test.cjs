@@ -143,6 +143,8 @@ test('件数だけを返し、自由記述のきっかけは未回答にまと�
   assert.deepEqual(body.windows.yesterday, {
     from: '2026-12-03T15:00:00.000Z', to: '2026-12-04T15:00:00.000Z', total: 1,
     by_referral: { ...zeros(), Instagram: 1 }, by_form: { quick: 1, standard: 0 },
+    // contact-purpose 仕様: 各窓に by_purpose を含める（purpose なしの行は consult）
+    by_purpose: { consult: 1, estimate: 0, online: 0, sales: 0 },
   });
   assert.equal(body.windows.last7.total, 3);
   assert.equal(body.windows.last7.by_referral.Instagram, 1);
@@ -156,6 +158,7 @@ test('件数だけを返し、自由記述のきっかけは未回答にまと�
   assert.deepEqual(body.windows.since, {
     from: '2026-12-04T15:00:00.000Z', to: NOW.toISOString(), total: 1,
     by_referral: { ...zeros(), 未回答: 1 }, by_form: { quick: 1, standard: 0 },
+    by_purpose: { consult: 1, estimate: 0, online: 0, sales: 0 },
   });
   const text = JSON.stringify(body);
   for (const marker of ['Alice', 'Bob', 'Carol', 'alice@', 'old@', 'https://evil.example', 'name', 'email', 'payload']) {
@@ -187,4 +190,23 @@ test('since の不正は認証のあとで同じ400', async t => {
   assert.deepEqual(await future.json(), { error: 'invalid_since' });
   assert.deepEqual(await bogus.json(), { error: 'invalid_since' });
   assert.equal(db.queries.length, 0);
+});
+
+test('by_purposeは4種すべてを持ち、total・by_referral・by_formは営業を除き、purposeなしはconsultに数える', async t => {
+  const db = await storage(t);
+  const at = '2026-12-03T16:00:00.000Z';
+  await db.insert('legacy', at, { form: 'quick', answers: { industry: 0, deliverable: 6 }, contact: { referral: '' } });
+  await db.insert('p0', at, { form: 'quick', answers: { purpose: 0, industry: 0, deliverable: 6 }, contact: { referral: '' } });
+  await db.insert('p1', at, { form: 'quick', answers: { purpose: 1, industry: 0, deliverable: 0 }, contact: { referral: '' } });
+  await db.insert('p2', at, { form: 'quick', answers: { purpose: 2, industry: 0, deliverable: 0 }, contact: { referral: '' } });
+  await db.insert('p3a', at, { form: 'quick', answers: { purpose: 3 }, contact: { referral: 'Instagram' } });
+  await db.insert('p3b', at, { form: 'quick', answers: { purpose: 3 }, contact: { referral: '' } });
+  const response = await stats.handleDigestStats({ request: get('/api/digest-stats', auth), env: env() }, { createClient: db.createClient, now: NOW });
+  assert.equal(response.status, 200);
+  const { yesterday } = (await response.json()).windows;
+  assert.equal(yesterday.total, 4, '営業2件を除いた4件だけ');
+  assert.deepEqual(yesterday.by_purpose, { consult: 2, estimate: 1, online: 1, sales: 2 });
+  assert.deepEqual(yesterday.by_form, { quick: 4, standard: 0 });
+  assert.equal(yesterday.by_referral.Instagram, 0, '営業のreferralは数えない');
+  assert.equal(yesterday.by_referral['未回答'], 4);
 });

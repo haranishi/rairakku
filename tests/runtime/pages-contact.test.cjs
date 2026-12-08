@@ -378,3 +378,45 @@ for (const runtime of ['workerd', 'Node']) test(`Slack の送り先は、新規�
   await new Promise(resolve => setTimeout(resolve, 1200));
   assert.equal(chats.length, 2, 'Slack は二重投稿を避けるため、失敗しても再送しない');
 });
+
+for (const runtime of ['workerd', 'Node']) test(`4用件の保存・通知（営業は自動返信なし）・ダイジェスト集計 (${runtime})`, async t => {
+  const { dispatch, db, state, sent, mailEvents, bindings } = await openRuntime(runtime, t, {
+    CONTACT_SOURCE_PER_HOUR: '20', CONTACT_NOTIFY_PER_DAY: '20', DIGEST_STATS_TOKEN: DIGEST_TOKEN,
+  });
+  const origin = 'https://contact.example.invalid';
+  const submit = payload => dispatch(origin + '/api/contact', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': '192.0.2.15' },
+    body: JSON.stringify(payload),
+  });
+  const base = () => ({ id: randomUUID(), form: 'quick', website: '', consent: true, policyVersion: '2026-09-17-cloud', turnstileToken: 'fixture-token' });
+
+  // 1. オンライン相談（slots 保存、通知に載せ自動返信に載せない）
+  const online = { ...base(), answers: { purpose: 2, industry: 1, deliverable: 6 }, contact: { name: 'Online', email: 'onl@example.invalid', company: '', slots: '12/15午後', notes: '' } };
+  assert.equal((await submit(online)).status, 201);
+  // 2. 営業（業種なし通過、自動返信なし）
+  const sales = { ...base(), answers: { purpose: 3 }, contact: { name: 'Sales', email: 'sales@example.invalid', company: '営業株式会社', notes: 'ご提案' } };
+  assert.equal((await submit(sales)).status, 201);
+  // 3. 旧形式（purpose なし -> answers に purpose を足さない）
+  const legacy = { ...base(), answers: { industry: 0, deliverable: 0 }, contact: { name: 'Legacy', email: 'leg@example.invalid', company: '', notes: '' } };
+  assert.equal((await submit(legacy)).status, 201);
+  // 4. 不正な purpose は 422
+  assert.equal((await submit({ ...base(), answers: { purpose: 9, industry: 0, deliverable: 0 }, contact: { name: 'Bad', email: 'bad@example.invalid', company: '', notes: '' } })).status, 422);
+
+  if (state.fixtureError) throw state.fixtureError;
+  // online(2通) + sales(1通: 自動返信なし) + legacy(2通) = 計5通
+  await waitForCount(sent, 5, mailEvents, 'sent');
+  assert.equal(sent.length, 5);
+  assert.equal(sent.some(m => m.to[0].email === 'sales@example.invalid'), false, '営業には自動返信を送らない');
+  const onlineReply = sent.find(m => m.to[0].email === 'onl@example.invalid');
+  assert.ok(onlineReply && !onlineReply.textContent.includes('12/15午後'));
+  const legacyRow = JSON.parse(db.prepare('SELECT payload_json FROM contact_submissions WHERE id = ?').get(legacy.id).payload_json);
+  assert.equal('purpose' in legacyRow.answers, false);
+  const salesRow = JSON.parse(db.prepare('SELECT payload_json FROM contact_submissions WHERE id = ?').get(sales.id).payload_json);
+  assert.deepEqual(salesRow.answers, { purpose: 3 });
+
+  const statsRes = await dispatch(origin + `/api/digest-stats?since=${jstDate()}`, { headers: { authorization: `Bearer ${DIGEST_TOKEN}` } });
+  assert.equal(statsRes.status, 200);
+  const { since } = (await statsRes.json()).windows;
+  assert.equal(since.total, 2, '営業を除いた2件');
+  assert.deepEqual(since.by_purpose, { consult: 1, estimate: 0, online: 1, sales: 1 });
+});

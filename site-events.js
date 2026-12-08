@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  var names = ['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error', 'need_select'];
+  var names = ['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error', 'vendor_pitch_success', 'need_select'];
   var steps = ['intent', 'industry', 'role', 'current', 'pain', 'deliverable', 'goal', 'theme', 'timing', 'budget', 'summary', 'contact'];
   var places = ['header', 'footer', 'floating', 'body', 'email', 'phone', 'instagram'];
   var pages = ['start', 'lp', 'lp-b', 'index', 'works', 'services', 'about', 'blog', 'news', 'legal', 'privacy', '404', 'privacy-mozaiker', 'privacy-sonomama-code'];
@@ -26,7 +26,7 @@
       if (payload.need_id) { params.need_id = payload.need_id; params.need_kind = payload.need_kind; }
       if (payload.step) params.step = payload.step;
       if (payload.placement) params.placement = payload.placement;
-      if (event === 'quick_success' && details && ['draft', 'consult'].includes(details.lead)) params.lead_kind = details.lead;
+      if (event === 'quick_success' && details && ['draft', 'consult', 'estimate', 'online'].includes(details.lead)) params.lead_kind = details.lead;
       window.LilacAnalytics.event(event, params);
       if (typeof window.LilacAnalytics.conversion === 'function') {
         if (event === 'quick_success') window.LilacAnalytics.conversion(params.lead_kind === 'draft' ? 'draft' : 'consult');

@@ -442,8 +442,8 @@ test('U7: ビルド・ローカル配信・計測・サイトマップへの登�
   const server = read('scripts/local-server.mjs');
   assert.match(server, /\['lp\.html', 'lp\.css', 'lp-draft\.js', 'lp-b\.html', 'lp-b\.css'\]\.forEach\(f => files\.add\(f\)\);\nconst pages/);
   const scripts = elements(lp, 'script').map(n => attr(n, 'src')).filter(Boolean);
-  assert.ok(scripts.includes('contact-quick.js?v=4'));
-  assert.ok(scripts.indexOf('lp-draft.js?v=6') > scripts.indexOf('contact-quick.js?v=4'));
+  assert.ok(scripts.includes('contact-quick.js?v=5'));
+  assert.ok(scripts.indexOf('lp-draft.js?v=6') > scripts.indexOf('contact-quick.js?v=5'));
   assert.match(read('sitemap.xml'), /<loc>https:\/\/rairakku\.com\/lp<\/loc>/);
   assert.match(read('site-events.js'), /var pages = \[[^\]]*'lp'/);
   assert.match(read('scripts/phrase-wrap.mjs'), /DEFAULT_FILES = \['index.html', 'lp.html', 'start.html', 'lp-b.html'\]/);
@@ -465,15 +465,19 @@ test('U8: 必須の主張と特商法へのリンクが残る', () => {
 });
 // なぜ必要か: 「かんたん相談」のフォームは、ページを開いた時点（JS前）から画面にある静的なHTMLで、ホームとLPに同じものが2つある。
 // 片方だけ直すと、項目・必須・文字数・自動入力・説明文がずれ、サーバーの検査（contact-data.js）と食い違う。
-// LPは、ホームページ制作に絞った訴求なので、「ご希望」の選択肢から Webアプリ・自動化の2つだけを外す（D2）。それ以外は、ホームと一字一句同じにする。
-test('U10: LPのかんたん相談フォームは、ホームのものから「Webアプリ」「自動化」の2択を除いただけ', () => {
+// LPは、ホームページ制作に絞った訴求なので、「ご希望」の選択肢から Webアプリ・自動化の2つだけを外す（D2）。
+// またホームだけに置いた「ご用件」の部品（data-purpose-ui / data-purpose-only）も除いて比較する（REQ-contact-purpose-2026-12）。それ以外は、ホームと一字一句同じにする。
+test('U10: LPのかんたん相談フォームは、ホームのものから「Webアプリ」「自動化」の2択と「ご用件」部品を除いただけ', () => {
   const OMIT = new Set(['Webアプリ・業務システム', '自動化・データ集計']);
   const form = doc => one(doc, n => attr(n, 'id') === 'contact-quick');
+  const isPurposeOnly = n => n.attrs?.some(a => a.name === 'data-purpose-ui' || a.name === 'data-purpose-only');
   const ser = n => n.nodeName === '#text' ? n.value.replace(/\s+/g, ' ')
     : n.nodeName === '#comment' ? ''
-      : n.tagName === 'option' && OMIT.has(text(n).trim()) ? ''
-        : `<${n.tagName}${(n.attrs || []).map(a => ` ${a.name}="${a.value}"`).join('')}>${(n.childNodes || []).map(ser).join('')}</${n.tagName}>`;
-  const [lpForm, homeForm] = [ser(form(lp)), ser(form(home))];
+      : isPurposeOnly(n) ? ''
+        : n.tagName === 'option' && OMIT.has(text(n).trim()) ? ''
+          : `<${n.tagName}${(n.attrs || []).map(a => ` ${a.name}="${a.value}"`).join('')}>${(n.childNodes || []).map(ser).join('')}</${n.tagName}>`;
+  const clean = s => s.replace(/> +</g, '> <');
+  const [lpForm, homeForm] = [clean(ser(form(lp))), clean(ser(form(home)))];
   assert.ok(lpForm.length > 3000, 'フォームが空');
   assert.equal(lpForm, homeForm);
   const labels = all(form(lp), n => n.tagName === 'option').map(text);

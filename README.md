@@ -23,6 +23,8 @@ npm run build
 ## 件数だけの集計
 `GET /api/digest-stats` は、32文字以上の `DIGEST_STATS_TOKEN` を Bearer で照合できた相手に、日本時間の件数だけを返します。個人情報は返しません。`since` は日本時間の日付です。
 
+営業・ご提案のご連絡（フォームの「ご用件」で営業を選んだもの）は、相談の数字をゆがめないよう、`total`・`by_referral`・`by_form` に含めません。用件ごとの件数は `by_purpose`（`consult`・`estimate`・`online`・`sales`）で見ます。用件のない古い受付は `consult` に数えます。
+
 ## 気をつけること
 - 日本語の改行位置は `npm run phrase` で整えます。`npm run phrase:check` で確かめます
 - 画像に焼き込んだ文字は、文章の検索では見つかりません。連絡先や掲げる言葉を変えたら、画像も目で確かめます

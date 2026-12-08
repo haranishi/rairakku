@@ -90,6 +90,7 @@ const FREE_TEXT = [
   ['会社・お店の名前', 'company', FIELD_LIMIT],
   ['現在のサイトURL', 'url', FIELD_LIMIT],
   ['ご相談の地域', 'area', FIELD_LIMIT],
+  ['ご希望の日時', 'slots', FIELD_LIMIT],
   ['お店のリンク', 'links', NOTES_LIMIT],
   ['補足', 'notes', NOTES_LIMIT],
 ];
@@ -119,12 +120,21 @@ export function chatMessage(submission, { detail = 'summary', kind = 'rill' } = 
   const recommendation = submission.recommendation || {};
   const required = text => ({ text, required: true });
   const optional = text => ({ text, required: false });
+  const purpose = ['consult', 'estimate', 'online', 'sales'][submission.answers?.purpose] || 'consult';
+  const headings = {
+    consult: `📩 ${bold(kind, '新しい相談が届きました')}`,
+    estimate: `📩 ${bold(kind, '新しい見積もり依頼が届きました')}`,
+    online: `📩 ${bold(kind, '新しいオンライン相談の申し込みが届きました')}`,
+    sales: `📨 ${bold(kind, '営業のご連絡が届きました（返信は必要な場合だけ）')}`,
+  };
   const items = [
-    required(`📩 ${bold(kind, '新しい相談が届きました')}`),
+    required(headings[purpose]),
     required(`入口: ${submission.form === 'quick' ? 'かんたん相談' : '相談フォーム'}`),
     required(`相談のテーマ: ${plain(submission.theme, slack)}`),
-    required(`提案内容: ${plain(recommendation.name, slack)}（${plain(recommendation.plan, slack)} / ${plain(recommendation.price, slack)} / ${plain(recommendation.period, slack)}）`),
   ];
+  if (purpose !== 'sales') {
+    items.push(required(`提案内容: ${plain(recommendation.name, slack)}（${plain(recommendation.plan, slack)} / ${plain(recommendation.price, slack)} / ${plain(recommendation.period, slack)}）`));
+  }
   if (contact.referral) items.push(required(`きっかけ: ${plain(contact.referral, slack)}`));
   const memo = Object.entries(submission.memo || {});
   if (memo.length) {
