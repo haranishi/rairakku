@@ -84,8 +84,10 @@ test('390pxの全長が現行LP以下に収まる', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const height = () => page.evaluate(() => document.documentElement.scrollHeight);
-  await open(page, 'lp.html');
-  await expect(page.locator('#wizard-start')).toBeEnabled();
+  await page.goto('/lp.html?skip-loader');
+  await expect(page.locator('#loader')).toHaveCount(0);
+  await expect(page.locator('#quick-submit')).toBeEnabled();
+  await page.evaluate(() => document.fonts.ready);
   const currentHeight = await height();
   await open(page);
   await expect(page.locator('#wizard-start')).toBeEnabled();

@@ -61,6 +61,7 @@ function contextFor(block, target) {
   collect(block);
   return { text, offset };
 }
+let fileProtected = [];
 function phrase(text, context, base) {
   let offset = 0;
   return parser.parse(text).map((part, i) => {
@@ -68,7 +69,7 @@ function phrase(text, context, base) {
     offset += part.length;
     if (!i) return part;
     const before = text[pos - 1], after = text[pos];
-    const protectedWord = rules.PROTECTED.some(word => {
+    const protectedWord = [...rules.PROTECTED, ...fileProtected].some(word => {
       for (let at = context.indexOf(word); at !== -1; at = context.indexOf(word, at + 1)) {
         if (at < base + pos && base + pos < at + word.length) return true;
       }
@@ -84,6 +85,7 @@ function phrase(text, context, base) {
 }
 for (const file of files.length ? files : DEFAULT_FILES) {
   const original = await readFile(file, 'utf8');
+  fileProtected = rules.PROTECTED_BY_FILE?.[file] || [];
   const removals = [];
   visit(original, (node, blocks) => {
     if (node.tagName === 'wbr' && blocks.length && node.sourceCodeLocation) {
