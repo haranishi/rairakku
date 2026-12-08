@@ -383,7 +383,8 @@ test('U4: FAQ・価格・パンくずが構造化データと一致', () => {
 
 test('U5: メタデータ・言語・見出し・画像寸法（R9・R10）', () => {
   const meta = key => attr(one(lp, n => n.tagName === 'meta' && (attr(n, 'property') === key || attr(n, 'name') === key)), 'content');
-  const title = 'ホームページ制作｜Lilac（ライラック）';
+  // 地域名は先頭に出さない（最初の画面と同じ考え方）。末尾には、今の公開版と同じく「秋田・由利本荘」を残して、検索結果の見え方を変えない。
+  const title = 'ホームページ制作｜Lilac（ライラック）秋田・由利本荘';
   assert.equal(text(one(lp, n => n.tagName === 'title')), title);
   for (const key of ['og:title', 'twitter:title']) assert.equal(meta(key), title);
   const description = '制作費0円・月額6,000円（税込）からのホームページ制作 Lilac（ライラック）。文章・写真・デザインの直しは回数無制限、ドメイン代は別。最低契約期間なし。ホームページ案の無料作成を受け付けています。全国オンライン・秋田県内は対面対応。';
