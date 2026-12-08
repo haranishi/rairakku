@@ -89,6 +89,16 @@
 .quick-form #quick-challenge-status{margin:8px 0 0}
 .quick-form #quick-receipt{overflow-wrap:anywhere}
 .quick-form [hidden]{display:none}
+/* ご用件の選択欄は、タイトルの直下に置く。選んだときに増減する文（営業の注意・必須の案内）はこの欄の下に出し、押したカードが動かないようにする。 */
+.quick-purpose{border:0;padding:0;margin:0;min-width:0}
+.quick-purpose legend{font-size:.78rem;font-weight:500;padding:0;margin:0 0 10px}
+/* 2列は、カードの文字が窮屈にならない幅（枠の内側が約370px以上）のときだけ。390pxのスマホ（内側308px）では1列で、少し詰めて縦の長さを抑える。 */
+.quick-purpose .wizard-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.quick-purpose .wizard-option{min-height:48px;padding:10px 14px}
+.quick-purpose__note{display:block;font-size:.72rem;color:var(--ink-3);font-weight:400;line-height:1.5;margin-top:2px}
+.quick-purpose ~ .quick-lead{margin-top:16px}
+.quick-sales-note{margin:14px 0 0;padding:12px 14px;border:1px solid #dac8a8;border-radius:12px;background:#faf4e8;font-size:.78rem;line-height:1.8;color:var(--ink)}
+.quick-form #quick-slots-note{margin:4px 0 0}
 .quick-assure{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:18px 0 0}
 .quick-assure li{padding:3px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.55);font-size:.72rem;line-height:1.8;color:var(--ink-3);white-space:nowrap}
 .contact-main:has(#contact-wizard[data-state="active"],#contact-wizard[data-state="done"]) .quick-form{display:none}

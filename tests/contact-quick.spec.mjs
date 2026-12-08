@@ -118,7 +118,8 @@ test('必須だけで保存し、完了から新しい相談を始める', async
   await expect(page.locator('#quick-done')).toContainText('メールは送信していません');
   const stored = JSON.parse(await readFile(storage(baseURL, id), 'utf8'));
   expect(stored.form).toBe('quick');
-  expect(stored.answers).toEqual({ industry: 1, deliverable: 6 });
+  // ホームは既定のご用件（0: まずは相談したい）を含めて送信する（REQ-contact-purpose-2026-12）
+  expect(stored.answers).toEqual({ purpose: 0, industry: 1, deliverable: 6 });
   expect(stored.contact).toEqual({ name: 'Quick Name', email: 'quick@example.invalid', company: '', url: '', phone: '', notes: '', area: '', referral: '', links: '' });
   expect(stored.consent).toBe(true);
   await page.locator('#quick-reset').click();
@@ -368,10 +369,12 @@ for (const width of [320, 390, 768, 980, 1440]) {
       return {
         overflow: document.documentElement.scrollWidth > innerWidth,
         aside: rect('.contact-aside'), quick: rect('#contact-quick'), wizard: rect('#contact-wizard'), channels: rect('.contact-channels'),
-        // チェックボックスは18pxの小さな箱でよい。押せる範囲は、箱を含む同意の行全体（label）で測る。
-        inputs: [...document.querySelectorAll('#contact-quick input:not([hidden]):not([type="checkbox"]),#contact-quick select,#contact-quick textarea')].map(node => ({
-          id: node.id, font: parseFloat(getComputedStyle(node).fontSize), height: node.getBoundingClientRect().height,
-        })),
+        // チェックボックスとご用件のラジオボタンは18pxの小さな箱でよい。押せる範囲は label 全体で測る。隠れた欄（online用のslots）も除く。
+        inputs: [...document.querySelectorAll('#contact-quick input:not([hidden]):not([type="checkbox"]):not([type="radio"]),#contact-quick select,#contact-quick textarea')]
+          .filter(node => !node.closest('[hidden]'))
+          .map(node => ({
+            id: node.id, font: parseFloat(getComputedStyle(node).fontSize), height: node.getBoundingClientRect().height,
+          })),
         consentRow: document.querySelector('#contact-quick .wizard-consent').getBoundingClientRect().height,
         buttonHeight: document.querySelector('#quick-submit').getBoundingClientRect().height,
       };
@@ -516,3 +519,115 @@ test('PC幅: 左の列は長いフォームの横で追従し、画面の高さ�
   await page.setViewportSize({ width: 1440, height: 700 });
   expect(await side.evaluate(el => getComputedStyle(el).position)).toBe('static');
 });
+
+test('ご用件4種（相談・見積もり・オンライン・営業）の切り替え・送信・完了文・非表示欄の除外', async ({ page }) => {
+  await cloud(page, true, true);
+  const sent = [];
+  await page.route('**/api/contact', async route => {
+    const body = route.request().postDataJSON();
+    sent.push(body);
+    await route.fulfill({ status: 201, json: { received: true, mode: 'cloud', id: body.id } });
+  });
+  await page.goto('/index.html?skip-loader#contact');
+
+  // 共通の入力を入れてから用件を切り替えても値が残り、隠れた欄の値は送られない
+  await page.locator('#quick-company').fill('テスト株式会社');
+  await page.locator('#quick-industry').selectOption('1');
+  await page.locator('#quick-name').fill('山田 太郎');
+  await page.locator('#quick-email').fill('yamada@example.invalid');
+  await page.locator('#quick-notes').fill('共通の本文');
+  await page.locator('#quick-consent').check();
+
+  // 1. 見積もり依頼（purpose=1）
+  await page.locator('input[name="purpose"][value="1"]').check();
+  await expect(page.locator('#quick-submit')).toHaveText('無料で見積もりを依頼する');
+  await expect(page.locator('#quick-notes')).toHaveAttribute('placeholder', '作りたいもの・ページ数・希望の時期・ご予算の目安など。未定でも大丈夫です。');
+  await expect(page.locator('#quick-slots')).toBeHidden();
+  await expect(page.locator('.quick-assure')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
+  await page.evaluate(() => window.quickChallenge.callback('fixture-challenge'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done-title')).toHaveText('見積もりのご依頼を受け付けました。');
+  expect(sent[0].answers).toEqual({ purpose: 1, industry: 1, deliverable: 6 });
+  expect('slots' in sent[0].contact).toBe(false);
+
+  // 2. オンライン相談（purpose=2）: slots 必須・入力維持・完了文に日程調整の一文
+  await page.locator('#quick-reset').click();
+  await page.locator('input[name="purpose"][value="2"]').check();
+  await expect(page.locator('#quick-submit')).toHaveText('オンライン相談を申し込む');
+  await expect(page.locator('#quick-slots')).toBeVisible();
+  await page.locator('#quick-industry').selectOption('2');
+  await page.locator('#quick-name').fill('オンライン 太郎');
+  await page.locator('#quick-email').fill('online@example.invalid');
+  await page.locator('#quick-consent').check();
+  await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
+  await page.evaluate(() => window.quickChallenge.callback('fixture-challenge'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-slots-error')).toHaveText('ご希望の日時を入力してください。');
+  await expect(page.locator('#quick-slots')).toBeFocused();
+  await page.locator('#quick-slots').fill('12/15（火）午後、12/16（水）19時以降');
+
+  // 一度営業へ切り替えて戻っても入力が残ることを確認
+  await page.locator('input[name="purpose"][value="3"]').check();
+  await expect(page.locator('#quick-name')).toHaveValue('オンライン 太郎');
+  await expect(page.locator('#quick-industry')).toBeHidden();
+  await expect(page.locator('#quick-deliverable')).toBeHidden();
+  await expect(page.locator('#quick-slots')).toBeHidden();
+  await expect(page.locator('.quick-assure')).toBeHidden();
+  await expect(page.locator('.quick-sales-note')).toBeVisible();
+  await expect(page.locator('.wizard-consent')).toContainText('ご提案の確認とお返事の判断のために情報を利用することと');
+  await expect(page.locator('#quick-submit')).toHaveText('営業のご連絡を送る');
+
+  // オンラインに戻して送信
+  await page.locator('input[name="purpose"][value="2"]').check();
+  await expect(page.locator('#quick-slots')).toHaveValue('12/15（火）午後、12/16（水）19時以降');
+  await expect(page.locator('#quick-industry')).toHaveValue('2');
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done-title')).toHaveText('オンライン相談のお申し込みを受け付けました。');
+  await expect(page.locator('#quick-done-online')).toBeVisible();
+  await expect(page.locator('#quick-done-online')).toContainText('この時点では日程は確定していません');
+  expect(sent[1].answers).toEqual({ purpose: 2, industry: 2, deliverable: 6 });
+  expect(sent[1].contact.slots).toBe('12/15（火）午後、12/16（水）19時以降');
+
+  // 3. 営業（purpose=3）: 業種/ご希望/slots は隠れて送信されない、会社名・ご提案の内容必須、2営業日の表示なし
+  await page.locator('#quick-reset').click();
+  await page.locator('input[name="purpose"][value="2"]').check();
+  await page.locator('#quick-slots').fill('隠れるはずの日時');
+  await page.locator('#quick-industry').selectOption('3');
+  await page.locator('input[name="purpose"][value="3"]').check();
+  await page.locator('#quick-name').fill('営業 太郎');
+  await page.locator('#quick-email').fill('sales@example.invalid');
+  await page.locator('#quick-consent').check();
+  await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
+  await page.evaluate(() => window.quickChallenge.callback('fixture-challenge'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-company-error')).toHaveText('会社名を入力してください。');
+  await expect(page.locator('#quick-notes-error')).toHaveText('ご提案の内容を入力してください。');
+  await page.locator('#quick-company').fill('サンプル営業株式会社');
+  await page.locator('#quick-notes').fill('サービスのご提案です。');
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done-title')).toHaveText('ご連絡を受け付けました。');
+  await expect(page.locator('#quick-done-sales')).toBeVisible();
+  await expect(page.locator('#quick-done-sales')).toContainText('自動返信メールは送りません');
+  await expect(page.locator('#quick-done-mail')).toBeHidden();
+  expect(sent[2].answers).toEqual({ purpose: 3 });
+  expect('slots' in sent[2].contact).toBe(false);
+});
+
+for (const width of [320, 390, 1440]) {
+  test(`ご用件UIは${width}pxで崩れず横スクロールなし（オンライン・営業切替込み）`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page);
+    for (const value of ['0', '2', '3']) {
+      await page.locator(`input[name="purpose"][value="${value}"]`).check();
+      const layout = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        options: [...document.querySelectorAll('.quick-purpose .wizard-option')].map(el => el.getBoundingClientRect()),
+      }));
+      expect(layout.overflow, `width=${width} purpose=${value}`).toBe(false);
+      expect(layout.options).toHaveLength(4);
+      // 押せる範囲は、サイトの基準（同意の行と同じ48px）以上。カードは縦の長さを抑えるため56pxから48pxに詰めた。
+      for (const rect of layout.options) expect(rect.height).toBeGreaterThanOrEqual(48);
+    }
+  });
+}

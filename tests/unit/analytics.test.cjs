@@ -167,15 +167,19 @@ test('完了したフォームに応じて広告ラベルを選び、GA4 の lea
   const { sandbox } = run('site-events.js', { before(s) {
     s.LilacAnalytics = { event: (event, params) => events.push([event, { ...params }]), conversion: kind => conversions.push(kind) };
   } });
-  for (const lead of ['draft', 'consult', '不正値', undefined]) sandbox.LilacMetrics.track('quick_success', { lead });
+  for (const lead of ['draft', 'consult', 'estimate', 'online', 'sales', '不正値', undefined]) sandbox.LilacMetrics.track('quick_success', { lead });
+  sandbox.LilacMetrics.track('vendor_pitch_success', { lead: 'draft' });
   sandbox.LilacMetrics.track('wizard_success', { lead: 'draft' });
   sandbox.LilacMetrics.track('quick_error', { lead: 'consult' });
   assert.deepEqual(events, [
     ['quick_success', { site_page: 'lp', lead_kind: 'draft' }], ['quick_success', { site_page: 'lp', lead_kind: 'consult' }],
-    ['quick_success', { site_page: 'lp' }], ['quick_success', { site_page: 'lp' }],
+    ['quick_success', { site_page: 'lp', lead_kind: 'estimate' }], ['quick_success', { site_page: 'lp', lead_kind: 'online' }],
+    ['quick_success', { site_page: 'lp' }], ['quick_success', { site_page: 'lp' }], ['quick_success', { site_page: 'lp' }],
+    ['vendor_pitch_success', { site_page: 'lp' }],
     ['wizard_success', { site_page: 'lp' }], ['quick_error', { site_page: 'lp' }],
   ]);
-  assert.deepEqual(conversions, ['draft', 'consult', 'consult', 'consult', 'consult']);
+  // 営業（vendor_pitch_success）では広告の完了計測（conversion）を呼ばない
+  assert.deepEqual(conversions, ['draft', 'consult', 'consult', 'consult', 'consult', 'consult', 'consult', 'consult']);
 });
 
 test('ホームページ案の挿入見出しと、送信した notes を判定する文字列が一致する', () => {
@@ -189,7 +193,7 @@ test('analytics.js は、主なページだけが、site-events.js より前に�
     const html = read(`${page}.html`);
     assert.match(html, /<script defer src="ads-config\.js"><\/script>\s*<script defer src="analytics\.js\?v=2"><\/script>/);
     assert.equal(html.split('ads-config.js').length - 1, 1);
-    const a = html.indexOf('<script defer src="analytics.js?v=2"></script>'), b = html.indexOf('<script defer src="site-events.js?v=3"></script>');
+    const a = html.indexOf('<script defer src="analytics.js?v=2"></script>'), b = html.indexOf('<script defer src="site-events.js?v=4"></script>');
     assert.ok(a > 0 && b > a, `${page}: analytics.js を site-events.js の前に読む`);
     assert.equal(html.split('analytics.js').length - 1, 1, `${page}: 1回だけ`);
   }
@@ -211,4 +215,17 @@ test('analytics.js を、公開物・ローカルサーバーの一覧に入れ�
   for (const phrase of ['Google アナリティクス 4', 'Do Not Track', 'Global Privacy Control', '14か月', 'Google シグナル', 'オプトアウト', 'モザイカー・そのままコード', '個人サイト（rairakku.com/lab/）も、当サイトの一部として、上に書いた Google アナリティクスを同じ条件で使います']) assert.ok(policy.includes(phrase), `privacy.html §5 に「${phrase}」`);
   assert.doesNotMatch(policy, /外部アクセス解析サービスへの送信は行いません/, '古い約束が残っていない');
   assert.ok(read('analytics.js').includes('G-8HNY6JM9BG'));
+  // contact-purpose 仕様: ローカルの許可イベントとプライバシーポリシーの追記
+  assert.match(read('scripts/local-server.mjs'), /'vendor_pitch_success'/);
+  for (const phrase of [
+    'オンライン相談をお申し込みの場合は、ご希望の日時',
+    '営業・ご提案のご連絡をいただく場合は、会社名、お名前、メールアドレス、ご提案の内容、資料やサイトのURL',
+    'Google Meet などのビデオ通話サービス',
+    '完了したときの「ご用件」の種類（相談・見積もり・オンライン相談・営業のどれか。選ばれたことだけで、入力した文章は含みません）',
+    '（営業・ご提案のご連絡の完了は、送りません）',
+    '営業・ご提案のご連絡でお預かりした情報は、当方の営業や広告、第三者への提供には使いません。',
+    '営業・ご提案のご連絡には、確認メールを送りません。',
+    'オンライン相談の日程は、フォームでいただいたご希望の日時をもとに、メールで調整します。',
+    '2026年12月8日',
+  ]) assert.ok(policy.includes(phrase), `privacy.html に「${phrase}」`);
 });

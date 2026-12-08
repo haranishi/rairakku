@@ -76,3 +76,67 @@ for (const status of [422, 500]) {
     expect(successes(events)).toEqual([]);
   });
 }
+
+test('ホームの営業送信は vendor_pitch_success のみを送り、広告の完了計測は呼ばない', async ({ page }) => {
+  await page.goto('/index.html?skip-loader&mo=off#contact');
+  await page.locator('input[name="purpose"][value="3"]').check();
+  await page.locator('#quick-company').fill('テスト営業株式会社');
+  await page.locator('#quick-name').fill('営業 太郎');
+  await page.locator('#quick-email').fill('sales@example.invalid');
+  await page.locator('#quick-notes').fill('ご提案の内容');
+  await page.locator('#quick-consent').check();
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done')).toBeVisible();
+  const { events, conversions } = await recorded(page);
+  expect(conversions).toEqual([]);
+  expect(successes(events)).toEqual([]);
+  expect(events.filter(([name]) => name === 'vendor_pitch_success')).toEqual([['vendor_pitch_success', { site_page: 'index' }]]);
+});
+
+test('quick_start は入力欄を触った最初の1回だけ。営業の入力とラジオを押しただけでは数えない', async ({ page }) => {
+  await page.goto('/index.html?skip-loader&mo=off#contact');
+  const starts = async () => (await recorded(page)).events.filter(([name]) => name === 'quick_start');
+  await page.locator('input[name="purpose"][value="3"]').check();
+  await page.locator('#quick-company').fill('テスト営業株式会社');
+  await page.locator('#quick-name').fill('営業 太郎');
+  expect(await starts()).toEqual([]);
+  // 見積もりへ切り替えただけでは数えない。次に入力欄を触った時点で、1回だけ数える
+  await page.locator('input[name="purpose"][value="1"]').check();
+  expect(await starts()).toEqual([]);
+  await page.locator('#quick-email').fill('quick@example.invalid');
+  expect(await starts()).toEqual([['quick_start', { site_page: 'index' }]]);
+  await page.locator('#quick-name').fill('山田 太郎');
+  expect(await starts()).toHaveLength(1);
+});
+
+for (const [value, kind] of [['1', 'estimate'], ['2', 'online']]) {
+  test(`ホームの${kind}は lead_kind に用件名を載せ、広告は consult を送る`, async ({ page }) => {
+    await page.goto('/index.html?skip-loader&mo=off#contact');
+    await page.locator(`input[name="purpose"][value="${value}"]`).check();
+    if (value === '2') await page.locator('#quick-slots').fill('12/15午後');
+    await sendQuickForm(page);
+    await expect(page.locator('#quick-done')).toBeVisible();
+    const { events, conversions } = await recorded(page);
+    expect(conversions).toEqual(['consult']);
+    expect(successes(events)).toEqual([['quick_success', { site_page: 'index', lead_kind: kind }]]);
+  });
+}
+
+test('LP・LP-Bの送信本文は従来どおり purpose を含まない', async ({ page }) => {
+  for (const path of ['/lp.html?skip-loader&mo=off#contact', '/lp-b.html?skip-loader&mo=off#contact']) {
+    const sent = [];
+    await page.unroute('**/api/contact');
+    await page.route('**/api/contact', route => {
+      const body = route.request().postDataJSON();
+      sent.push(body);
+      return route.fulfill({ status: 201, json: { received: true, mode: 'local', id: body.id } });
+    });
+    await page.goto(path);
+    await sendQuickForm(page);
+    await expect(page.locator('#quick-done')).toBeVisible();
+    expect(sent).toHaveLength(1);
+    expect(sent[0].answers).toEqual({ industry: 1, deliverable: 6 });
+    expect('purpose' in sent[0].answers).toBe(false);
+    expect('slots' in sent[0].contact).toBe(false);
+  }
+});

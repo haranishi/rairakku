@@ -26,10 +26,28 @@ export function mailConfiguration(env) {
 // （宛先も入力欄に書けるため）。お名前も同じ。50文字あれば誘導文とURLを書けるので、挨拶にも宛名にも使わない。
 // メールアドレスも同じ（victim+好きな文字@gmail.com のように、宛先の中に文字を仕込める）。受信者は自分のアドレスを知っている。
 // 自動返信に残るのは、選択肢で決まる内容・サーバーが決めた提案・受付番号だけ。
+function purposeKey(submission) {
+  return ['consult', 'estimate', 'online', 'sales'][submission.answers?.purpose] || 'consult';
+}
+
 function lines(submission, { freeText }) {
   const c = submission.contact;
+  const purpose = purposeKey(submission);
+  if (purpose === 'sales') {
+    return [
+      `受付番号: ${submission.id}`,
+      '入口: かんたん相談（短いフォーム）',
+      '',
+      ...(freeText ? [`会社名: ${c.company}`, `お名前: ${c.name}`, `メールアドレス: ${c.email}`] : []),
+      ...(freeText && c.links ? ['サービス資料・サイトのURL:', ...c.links.split('\n').map(link => `  ${link}`)] : []),
+      '',
+      '— ご入力の内容 —',
+      ...Object.entries(submission.memo).map(([label, value]) => `${label}: ${value}`),
+      ...(freeText && c.notes ? ['', '— ご提案の内容 —', c.notes] : []),
+    ].join('\n');
+  }
   const optional = [
-    ...(freeText ? [['会社・お店の名前', c.company], ['現在のサイトURL', c.url], ['電話番号', c.phone]] : []),
+    ...(freeText ? [['会社・お店の名前', c.company], ['現在のサイトURL', c.url], ['電話番号', c.phone], ['ご希望の日時', c.slots]] : []),
     ['ご相談の地域', c.area], ['Lilacを知ったきっかけ', c.referral],
   ].filter(([, value]) => value);
   return [
@@ -53,12 +71,28 @@ function lines(submission, { freeText }) {
 // Brevoは message.headers に空オブジェクトを渡すと400を返す。使わない項目は
 // キーごと省く。
 function notification(config, submission) {
+  const purpose = purposeKey(submission);
+  const subjects = {
+    consult: `【相談】${submission.contact.name} 様 / ${submission.recommendation.plan} / ${submission.theme}`,
+    estimate: `【見積もり】${submission.contact.name} 様 / ${submission.recommendation.plan} / ${submission.theme}`,
+    online: `【オンライン相談】${submission.contact.name} 様 / ${submission.recommendation.plan} / ${submission.theme}`,
+    sales: `【営業】${submission.contact.company}（${submission.contact.name} 様）`,
+  };
+  const openings = {
+    consult: 'サイトのフォームから相談が届きました。',
+    estimate: 'サイトのフォームから見積もり依頼が届きました。',
+    online: 'サイトのフォームからオンライン相談の申し込みが届きました。',
+    sales: 'サイトのフォームから営業・ご提案のご連絡が届きました（自動返信は送っていません）。',
+  };
+  const closing = purpose === 'sales'
+    ? 'このメールに返信すると、先方へ直接返信できます（返信は必要な場合だけで構いません）。'
+    : 'このメールに返信すると、相談者へ直接返信できます。';
   return {
     sender: { name: 'Lilac お問い合わせ', email: config.from },
     to: [{ email: config.to }],
     replyTo: { email: submission.contact.email, name: submission.contact.name },
-    subject: `【相談】${submission.contact.name} 様 / ${submission.recommendation.plan} / ${submission.theme}`,
-    textContent: `サイトのフォームから相談が届きました。\n\n${lines(submission, { freeText: true })}\n\nこのメールに返信すると、相談者へ直接返信できます。\n`,
+    subject: subjects[purpose],
+    textContent: `${openings[purpose]}\n\n${lines(submission, { freeText: true })}\n\n${closing}\n`,
   };
 }
 
@@ -72,15 +106,27 @@ function summaryNotification(config, counts) {
 }
 
 function autoReply(config, submission) {
+  const purpose = purposeKey(submission);
+  const subjects = {
+    consult: `ご相談を受け付けました（受付番号 ${submission.id}）｜Lilac`,
+    estimate: `見積もりのご依頼を受け付けました（受付番号 ${submission.id}）｜Lilac`,
+    online: `オンライン相談のお申し込みを受け付けました（受付番号 ${submission.id}）｜Lilac`,
+  };
+  const openings = {
+    consult: 'ご相談ありがとうございます。以下の内容で受け付けました。',
+    estimate: '見積もりのご依頼ありがとうございます。以下の内容で受け付けました。',
+    online: 'オンライン相談のお申し込みありがとうございます。以下の内容で受け付けました。',
+  };
   return {
     sender: { name: 'Lilac（ライラック）', email: config.from },
     // 宛先の表示名（To: "○○" <...>）も受信ソフトに表示される文字列なので、お名前は付けない。
     to: [{ email: submission.contact.email }],
     replyTo: { email: config.to, name: 'Lilac（ライラック）' },
-    subject: `ご相談を受け付けました（受付番号 ${submission.id}）｜Lilac`,
+    subject: subjects[purpose] || subjects.consult,
     textContent: [
-      'ご相談ありがとうございます。以下の内容で受け付けました。',
+      openings[purpose] || openings.consult,
       '担当の西原より、2営業日以内にこのメールへ返信します。',
+      ...(purpose === 'online' ? ['オンライン相談の日程は、ご希望の日時をもとに、メールで調整します。'] : []),
       'この時点では予約・契約は確定していません。',
       '',
       lines(submission, { freeText: false }),
@@ -109,9 +155,10 @@ async function send(config, message, fetcher) {
 // plan（mail-guard.mjs）で止めた分は送らない。止めたことだけをログに残す。
 // 例外は外へ投げない（受付は成立済みのため）。返り値は検証用。
 export async function notifySubmission(config, submission, fetcher = fetch, plan = NOTIFY_ONLY) {
+  const sales = purposeKey(submission) === 'sales';
   const parts = [
     ['notify', plan.notify, () => notification(config, submission)],
-    ['auto_reply', plan.autoReply, () => autoReply(config, submission)],
+    ['auto_reply', plan.autoReply && !sales, () => autoReply(config, submission)],
   ];
   if (plan.summary) parts.push(['summary', true, () => summaryNotification(config, plan.summary)]);
   const active = parts.filter(([, enabled]) => enabled);

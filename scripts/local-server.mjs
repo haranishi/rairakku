@@ -20,7 +20,7 @@ const files = new Set(['index.html', 'works.html', 'services.html', 'about.html'
 const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.mp4': 'video/mp4', '.webm': 'video/webm', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const rates = new Map();
-const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error', 'need_select']);
+const events = new Set(['page_view', 'contact_click', 'wizard_start', 'wizard_step', 'wizard_exit', 'wizard_success', 'wizard_error', 'quick_start', 'quick_success', 'quick_error', 'vendor_pitch_success', 'need_select']);
 const steps = new Set([...Object.keys(data.questions), 'theme', 'summary', 'contact']);
 ['start.html', 'start.css', 'start.js'].forEach(f => files.add(f));
 ['lp.html', 'lp.css', 'lp-draft.js', 'lp-b.html', 'lp-b.css'].forEach(f => files.add(f));
@@ -44,10 +44,13 @@ function validateContact(body) {
       !(body.form === 'quick' ? data.validQuickAnswers(body.answers) : data.validAnswers(body.answers))) fail(422);
   const quick = body.form === 'quick';
   if (quick && (Array.isArray(body) || typeof body.id !== 'string' || body.website !== '')) fail(422);
-  const validated = data.validateContactFields(body.contact, body.consent, quick ? 'quick' : undefined);
+  const hasPurpose = quick && body.answers.purpose !== undefined;
+  const purpose = hasPurpose ? data.purposes[body.answers.purpose] : 'consult';
+  const validated = data.validateContactFields(body.contact, body.consent, quick ? 'quick' : undefined, purpose);
   if (Object.keys(validated.errors).length) fail(422);
   const contact = validated.value;
-  const answers = Object.fromEntries((quick ? data.quickRoute : data.route(body.answers)).filter(k => data.questions[k]).map(k => [k, body.answers[k]]));
+  const keys = quick ? (hasPurpose ? data.quickRouteFor(purpose) : data.quickRoute) : data.route(body.answers);
+  const answers = Object.fromEntries(keys.filter(k => data.questions[k]).map(k => [k, body.answers[k]]));
   const memo = Object.fromEntries(Object.entries(answers).map(([key, value]) => [data.questions[key].label, (Array.isArray(value) ? value : [value]).map(i => data.questions[key].options[i]).join('、')]));
   return { id: quick ? body.id.toLowerCase() : body.id, receivedAt: new Date().toISOString(), mode: 'local', consent: true, policyVersion: '2026-09-17-local', answers, contact, memo, theme: quick ? data.quickTheme(answers) : data.theme(answers), recommendation: quick ? data.quickRecommendation(answers) : data.recommendation(answers), ...(quick ? { form: 'quick' } : {}) };
 }

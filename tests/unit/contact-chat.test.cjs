@@ -473,3 +473,31 @@ test('メールが無くてもチャットは送る。上限の集計は両方�
   assert.equal(mailCalls.length, 1);
   assert.ok(mailCalls[0].body.textContent.startsWith(chatCalls[0].body.text));
 });
+
+test('チャットの1行目は4用件で切り替わり、営業は提案内容を出さず、fullだけご希望の日時を載せる', () => {
+  const cases = [
+    [0, '📩 **新しい相談が届きました**', '📩 *新しい相談が届きました*'],
+    [1, '📩 **新しい見積もり依頼が届きました**', '📩 *新しい見積もり依頼が届きました*'],
+    [2, '📩 **新しいオンライン相談の申し込みが届きました**', '📩 *新しいオンライン相談の申し込みが届きました*'],
+    [3, '📨 **営業のご連絡が届きました（返信は必要な場合だけ）**', '📨 *営業のご連絡が届きました（返信は必要な場合だけ）*'],
+  ];
+  for (const [purpose, rillHead, slackHead] of cases) {
+    const item = {
+      ...submission({ form: 'quick', contact: { slots: 'SLOT-SECRET <!channel>' } }),
+      answers: { purpose },
+    };
+    const rillSummary = chat.chatMessage(item, { detail: 'summary', kind: 'rill' });
+    const slackSummary = chat.chatMessage(item, { detail: 'summary', kind: 'slack' });
+    assert.equal(rillSummary.split('\n')[0], rillHead, `rill purpose=${purpose}`);
+    assert.equal(slackSummary.split('\n')[0], slackHead, `slack purpose=${purpose}`);
+    assert.equal(rillSummary.includes('提案内容:'), purpose !== 3, `提案内容 purpose=${purpose}`);
+    assert.equal(rillSummary.includes('SLOT-SECRET'), false, 'summaryに希望日時を入れない');
+    assert.equal(slackSummary.includes('SLOT-SECRET'), false, 'slack summaryに希望日時を入れない');
+  }
+  const onlineItem = {
+    ...submission({ form: 'quick', contact: { slots: '12/15午後 <!channel>' } }),
+    answers: { purpose: 2 },
+  };
+  assert.ok(chat.chatMessage(onlineItem, { detail: 'full', kind: 'rill' }).includes('ご希望の日時: `12/15午後 <!channel>`'));
+  assert.ok(chat.chatMessage(onlineItem, { detail: 'full', kind: 'slack' }).includes('ご希望の日時: `12/15午後 &lt;!channel&gt;`'));
+});

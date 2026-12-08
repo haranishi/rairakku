@@ -1,7 +1,9 @@
 /* Shared, public vocabulary. No credentials or contact details belong here. */
 (function (root) {
   'use strict';
+  var purposes = ['consult', 'estimate', 'online', 'sales'];
   var questions = {
+    purpose: { title: 'ご用件を選んでください。', label: 'ご用件', options: ['まずは相談したい', '見積もりを依頼したい', 'オンラインで話したい', '営業・ご提案のご連絡'] },
     intent: { title: '今日は、どちらに近いですか？', label: 'ご相談の入口', options: ['作りたいものが決まっている', '困りごとはあるが、何を頼めばいいか分からない', 'なんとなく相談してみたい'] },
     industry: { title: 'どんなお仕事ですか？', label: '業種', options: ['飲食店・カフェ・バー', '美容・サロン・治療院', '教室・スクール', '宿泊・観光・レジャー', '小売・EC', 'クリニック・医療', '士業・コンサル・BtoB', 'その他・個人'] },
     role: { title: 'お仕事での立場を教えてください。', label: 'お立場', options: ['オーナー・代表（自分で決められる）', '担当者（社内で相談して決める）', '個人・その他'] },
@@ -78,7 +80,8 @@
   var contactFields = {
     name: { label: 'お名前', max: 50 }, email: { label: 'メールアドレス', max: 254 },
     company: { label: '会社・お店の名前', max: 100 }, url: { label: '現在のサイトURL', max: 500 },
-    phone: { label: '電話番号', max: 30 }, notes: { label: '補足したいこと', max: 5000 },
+    phone: { label: '電話番号', max: 30 }, slots: { label: 'ご希望の日時', max: 300 },
+    notes: { label: '補足したいこと', max: 5000 },
     area: { label: 'ご相談の地域', max: 30, options: ['秋田県内（訪問も相談したい）', '県外・オンラインを希望'] },
     referral: { label: 'Lilacを知ったきっかけ', max: 30, options: ['Instagram', 'Google検索', '紹介・口コミ', '名刺・QRコード', 'その他'] }
   };
@@ -99,24 +102,39 @@
       return url.origin + url.pathname;
     } catch (e) { return ''; }
   }
-  function validateLinks(raw) {
+  // label は、画面の欄の名前に合わせる（営業のときだけ「サービス資料・サイトのURL」。ほかは今までどおり「お店のリンク」）。
+  function validateLinks(raw, label) {
+    label = label || 'お店のリンク';
     if (raw === undefined || raw === '') return { value: '', error: '' };
-    if (typeof raw !== 'string') return { value: '', error: 'お店のリンクの入力を確認してください。' };
-    if (raw.length > LINKS.text) return { value: '', error: 'お店のリンクは' + LINKS.text + '文字以内で入力してください。' };
-    if (UNSAFE.test(raw) || /[\u2028\u2029]/.test(raw)) return { value: '', error: 'お店のリンクに使えない文字が含まれています。' };
+    if (typeof raw !== 'string') return { value: '', error: label + 'の入力を確認してください。' };
+    if (raw.length > LINKS.text) return { value: '', error: label + 'は' + LINKS.text + '文字以内で入力してください。' };
+    if (UNSAFE.test(raw) || /[\u2028\u2029]/.test(raw)) return { value: '', error: label + 'に使えない文字が含まれています。' };
     var found = [], lines = raw.split(/\r\n|\r|\n/).map(function (line) { return line.trim(); }).filter(Boolean);
     for (var i = 0; i < lines.length; i++) {
       var link = normalizeLink(lines[i]);
-      if (!link) return { value: '', error: 'お店のリンクは、https:// から始まる形で、1行に1つずつ入力してください。' };
+      if (!link) return { value: '', error: label + 'は、https:// から始まる形で、1行に1つずつ入力してください。' };
       if (!found.includes(link)) found.push(link);
     }
-    if (found.length > LINKS.count) return { value: '', error: 'お店のリンクは' + LINKS.count + 'つまでです。' };
+    if (found.length > LINKS.count) return { value: '', error: label + 'は' + LINKS.count + 'つまでです。' };
     return { value: found.join('\n'), error: '' };
   }
-  function validateContactFields(input, consent, mode) {
+  function validateContactFields(input, consent, mode, purposeKey) {
+    var purpose = mode === 'quick' && purposes.includes(purposeKey) ? purposeKey : 'consult';
     var value = {}, errors = {};
     Object.keys(contactFields).forEach(function (key) {
       var field = contactFields[key], raw = input && input[key];
+      if (key === 'slots') {
+        if (mode === 'quick' && purpose === 'online') {
+          value.slots = typeof raw === 'string' ? raw.trim() : '';
+          if (raw === undefined || raw === '' || (typeof raw === 'string' && !value.slots)) errors.slots = 'ご希望の日時を入力してください。';
+          else if (typeof raw !== 'string') errors.slots = field.label + 'の入力を確認してください。';
+          else if (raw.length > field.max) errors.slots = field.label + 'は' + field.max + '文字以内で入力してください。';
+          else if (UNSAFE.test(raw) || LINE_BREAK.test(value.slots)) errors.slots = field.label + 'に使えない文字が含まれています。';
+        } else if (raw !== undefined && raw !== '') {
+          errors.slots = field.label + 'の入力を確認してください。';
+        }
+        return;
+      }
       if (mode === 'quick' && ['url', 'phone', 'area', 'referral'].includes(key)) {
         value[key] = '';
         if (raw !== undefined && raw !== '') errors[key] = field.label + 'の入力を確認してください。';
@@ -125,12 +143,16 @@
       value[key] = typeof raw === 'string' ? raw.trim() : '';
       if (typeof raw !== 'string') errors[key] = field.label + 'の入力を確認してください。';
       else if (raw.length > field.max) {
-        var label = key === 'notes' && mode === 'quick' ? 'ご相談内容' : field.label;
+        var label = key === 'notes' && mode === 'quick' ? (purpose === 'sales' ? 'ご提案の内容' : 'ご相談内容') : field.label;
         var excess = key === 'notes' ? '（あと' + (raw.length - field.max) + '字減らしてください）' : '';
         errors[key] = label + 'は' + field.max + '文字以内で入力してください' + excess + '。';
       } else if (UNSAFE.test(raw) || (key !== 'notes' && LINE_BREAK.test(value[key]))) errors[key] = field.label + 'に使えない文字が含まれています。';
     });
     if (!value.name) errors.name = 'お名前を入力してください。';
+    if (mode === 'quick' && purpose === 'sales') {
+      if (!value.company) errors.company = '会社名を入力してください。';
+      if (!value.notes) errors.notes = 'ご提案の内容を入力してください。';
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) errors.email = 'メールアドレスを例の形式で入力してください（例：you@example.com）。';
     if (mode !== 'quick' && !contactFields.area.options.includes(value.area)) errors.area = 'ご相談の地域を選んでください。';
     if (value.referral && !contactFields.referral.options.includes(value.referral)) errors.referral = '知ったきっかけを選択肢から選んでください。';
@@ -143,7 +165,7 @@
       } catch (e) { errors.url = '公開されている http / https のサイトURLを入力してください。'; }
     }
     if (mode === 'quick') {
-      var links = validateLinks(input && input.links);
+      var links = validateLinks(input && input.links, purpose === 'sales' ? 'サービス資料・サイトのURL' : undefined);
       value.links = links.value;
       if (links.error) errors.links = links.error;
     }
@@ -162,20 +184,35 @@
     return ['新しいお客さんと出会う入口をつくる', '予約・問い合わせを自動で受け付ける仕組みをつくる', '手作業を減らし、本業に集中できる仕組みをつくる', 'お店・会社の魅力が伝わる見せ方を整える', '数字から、次の改善が分かる仕組みをつくる', 'いつでも相談できる伴走相手を見つける'][answers.goal];
   }
   var quickRoute = ['industry', 'deliverable'];
+  function quickRouteFor(purposeKey) {
+    return purposeKey === 'sales' ? ['purpose'] : ['purpose', 'industry', 'deliverable'];
+  }
   function validQuickAnswers(answers) {
     if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return false;
-    return quickRoute.every(function (key) {
+    var keys;
+    if (answers.purpose === undefined) {
+      keys = quickRoute;
+    } else {
+      if (!Number.isInteger(answers.purpose) || answers.purpose < 0 || answers.purpose >= purposes.length) return false;
+      keys = quickRouteFor(purposes[answers.purpose]);
+    }
+    return keys.every(function (key) {
       var value = answers[key];
       return Number.isInteger(value) && value >= 0 && value < questions[key].options.length;
     });
   }
   function quickTheme(answers) {
-    return 'かんたん相談：' + questions.deliverable.options[answers.deliverable];
+    if (answers && answers.purpose === 3) return '営業・ご提案のご連絡';
+    var prefix = answers && answers.purpose === 1 ? '見積もり依頼：' : answers && answers.purpose === 2 ? 'オンライン相談：' : 'かんたん相談：';
+    return prefix + questions.deliverable.options[answers.deliverable];
   }
   function quickRecommendation(answers) {
+    if (answers && answers.purpose === 3) {
+      return { kind: 'sales', name: '営業・ご提案のご連絡', plan: '営業', price: '-', period: '-', description: '', notes: [] };
+    }
     return recommendation(answers.deliverable === 6 ? { intent: 2 } : { intent: 0, deliverable: answers.deliverable });
   }
-  var data = { questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields, quickRoute: quickRoute, validQuickAnswers: validQuickAnswers, quickTheme: quickTheme, quickRecommendation: quickRecommendation };
+  var data = { purposes: purposes, questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields, quickRoute: quickRoute, quickRouteFor: quickRouteFor, validQuickAnswers: validQuickAnswers, quickTheme: quickTheme, quickRecommendation: quickRecommendation };
   if (typeof module !== 'undefined' && module.exports) module.exports = data;
   else root.LilacContactData = data;
 })(typeof window === 'undefined' ? globalThis : window);

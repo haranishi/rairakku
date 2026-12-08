@@ -373,3 +373,112 @@ test('waitUntil があれば送信の完了を待たずに受付番号を返す'
   assert.equal(pending.length, 1, '送信は waitUntil に預ける');
   release(); await Promise.all(pending);
 });
+
+// --- ご用件（purpose）の保存と通知 -------------------------------------------
+test('4用件の正規化・保存形・拒否条件、および旧形式（purposeなし）の完全互換', async t => {
+  const base = quickPayload();
+  // 旧形式（purposeなし）は answers に purpose を足さず、contact に slots も入らない
+  const legacy = api.normalizeSubmission(base);
+  assert.equal('purpose' in legacy.answers, false);
+  assert.equal('slots' in legacy.contact, false);
+  // 相談（purpose: 0）
+  const consult = api.normalizeSubmission({ ...base, answers: { purpose: 0, industry: 1, deliverable: 6 } });
+  assert.deepEqual(consult.answers, { purpose: 0, industry: 1, deliverable: 6 });
+  assert.equal(consult.memo['ご用件'], 'まずは相談したい');
+  assert.equal(consult.theme, 'かんたん相談：その他・相談して決めたい');
+  assert.equal('slots' in consult.contact, false);
+  // 見積もり（purpose: 1）
+  const estimate = api.normalizeSubmission({ ...base, answers: { purpose: 1, industry: 0, deliverable: 0 } });
+  assert.deepEqual(estimate.answers, { purpose: 1, industry: 0, deliverable: 0 });
+  assert.equal(estimate.memo['ご用件'], '見積もりを依頼したい');
+  assert.equal(estimate.theme, '見積もり依頼：ホームページ（複数ページ）');
+  // オンライン（purpose: 2）
+  const online = api.normalizeSubmission({
+    ...base,
+    answers: { purpose: 2, industry: 2, deliverable: 2 },
+    contact: { ...base.contact, slots: ' 12/15（火）午後、12/16（水）19時以降 ' },
+  });
+  assert.deepEqual(online.answers, { purpose: 2, industry: 2, deliverable: 2 });
+  assert.equal(online.memo['ご用件'], 'オンラインで話したい');
+  assert.equal(online.contact.slots, '12/15（火）午後、12/16（水）19時以降');
+  assert.equal(online.theme, 'オンライン相談：予約・問い合わせの仕組み');
+  // 営業（purpose: 3）: 業種なしでも通り、余分な回答は落とす
+  const sales = api.normalizeSubmission({
+    ...base,
+    answers: { purpose: 3, industry: 1, deliverable: 6 },
+    contact: { name: 'Sales Person', email: 'sales@example.invalid', company: '株式会社テスト', notes: 'サービスのご提案です。' },
+  });
+  assert.deepEqual(sales.answers, { purpose: 3 });
+  assert.deepEqual(sales.memo, { ご用件: '営業・ご提案のご連絡' });
+  assert.equal(sales.theme, '営業・ご提案のご連絡');
+  assert.deepEqual(sales.recommendation, {
+    kind: 'sales', name: '営業・ご提案のご連絡', plan: '営業', price: '-', period: '-', description: '', notes: [],
+  });
+  assert.equal('slots' in sales.contact, false);
+  // 不正な組み合わせは 422
+  const badCases = [
+    { ...base, answers: { purpose: 0 } }, // 相談で業種なし
+    { ...base, answers: { purpose: 1 } }, // 見積もりで業種なし
+    { ...base, answers: { purpose: 2, industry: 1, deliverable: 6 } }, // オンラインで slots なし
+    { ...base, answers: { purpose: 0, industry: 1, deliverable: 6 }, contact: { ...base.contact, slots: '12/15' } }, // 相談に slots
+    { ...base, answers: { purpose: 3 }, contact: { name: 'A', email: 'a@example.invalid', company: '', notes: '提案' } }, // 営業で会社名なし
+    { ...base, answers: { purpose: 3 }, contact: { name: 'A', email: 'a@example.invalid', company: 'A社', notes: '' } }, // 営業で提案なし
+    { ...base, answers: { purpose: 4, industry: 1, deliverable: 6 } }, // 不正な purpose
+    { ...base, answers: { purpose: '3' } }, // 文字列 purpose
+    { ...base, answers: { purpose: null, industry: 1, deliverable: 6 } }, // null purpose
+  ];
+  for (const bad of badCases) {
+    assert.throws(() => api.normalizeSubmission(bad), error => error.status === 422 && error.code === 'invalid_submission');
+  }
+});
+
+test('用件ごとのメール件名・本文・自動返信の送り分け（営業は自動返信なし、オンラインは自動返信に日時を載せない）', async t => {
+  t.mock.method(console, 'warn', () => {});
+  const client = await database(t);
+  const { deps, sent } = mailDependencies(client);
+  const settings = { ...mailEnv(), CONTACT_SOURCE_PER_HOUR: '10' };
+
+  // 1. 見積もり
+  const estBody = {
+    ...quickPayload(), id: randomUUID(),
+    answers: { purpose: 1, industry: 0, deliverable: 0 },
+    contact: { name: 'Estimate User', email: 'est@example.invalid', company: '', notes: '見積もり希望' },
+  };
+  assert.equal((await api.handleContact({ request: request(estBody), env: settings }, deps)).status, 201);
+  assert.equal(sent.length, 2);
+  assert.ok(sent[0].message.subject.startsWith('【見積もり】'));
+  assert.ok(sent[0].message.textContent.includes('見積もり依頼が届きました'));
+  assert.ok(sent[1].message.subject.includes('見積もりのご依頼を受け付けました'));
+
+  // 2. オンライン相談
+  sent.length = 0;
+  const onlBody = {
+    ...quickPayload(), id: randomUUID(),
+    answers: { purpose: 2, industry: 1, deliverable: 6 },
+    contact: { name: 'Online User', email: 'onl@example.invalid', company: '', slots: 'SLOT-MARKER 12/15午後', notes: '' },
+  };
+  assert.equal((await api.handleContact({ request: request(onlBody), env: settings }, deps)).status, 201);
+  assert.equal(sent.length, 2);
+  assert.ok(sent[0].message.subject.startsWith('【オンライン相談】'));
+  assert.ok(sent[0].message.textContent.includes('ご希望の日時: SLOT-MARKER 12/15午後'));
+  assert.ok(sent[1].message.subject.includes('オンライン相談のお申し込みを受け付けました'));
+  assert.ok(sent[1].message.textContent.includes('オンライン相談の日程は、ご希望の日時をもとに、メールで調整します。'));
+  assert.equal(sent[1].message.textContent.includes('SLOT-MARKER'), false, '自動返信に希望日時（自由記述）を載せない');
+  // 項目の行（「ご希望の日時: …」）は載せない。案内文の「ご希望の日時をもとに」は載せてよい。
+  assert.equal(sent[1].message.textContent.includes('ご希望の日時:'), false);
+
+  // 3. 営業（通知のみ、自動返信は送らない）
+  sent.length = 0;
+  const salesBody = {
+    ...quickPayload(), id: randomUUID(),
+    answers: { purpose: 3 },
+    contact: { name: '営業 太郎', email: 'sales@example.invalid', company: 'サンプル営業株式会社', notes: 'ご提案の本文', links: 'https://example.invalid/deck' },
+  };
+  assert.equal((await api.handleContact({ request: request(salesBody), env: settings }, deps)).status, 201);
+  assert.equal(sent.length, 1, '営業は運営通知だけで自動返信を送らない');
+  assert.equal(sent[0].message.to[0].email, 'owner@example.invalid');
+  assert.equal(sent[0].message.subject, '【営業】サンプル営業株式会社（営業 太郎 様）');
+  assert.ok(sent[0].message.textContent.includes('営業・ご提案のご連絡が届きました'));
+  assert.ok(sent[0].message.textContent.includes('— ご提案の内容 —'));
+  assert.ok(sent[0].message.textContent.includes('ご提案の本文'));
+});

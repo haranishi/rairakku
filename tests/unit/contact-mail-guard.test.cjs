@@ -417,3 +417,13 @@ test('宛先別・全体の自動返信上限を上書きでき、不正な設�
   }
   assert.deepEqual(names(sent), ['notify', 'auto_reply', 'notify', 'auto_reply', 'notify']);
 });
+
+test('営業（purpose=3）は初回アドレスでも自動返信せず reasons に sales を返す。日次通知上限は従来どおり', () => {
+  const sales = { id: 'me', answers: { purpose: 3 }, contact: { email: 'sales@example.invalid' } };
+  assert.deepEqual(guard.planMail([row('me', 'sales@example.invalid', 0)], sales, NOW), {
+    notify: true, autoReply: false, reasons: ['sales'],
+  });
+  assert.deepEqual(guard.planMail([row('me', 'sales@example.invalid', 0), ...many(120)], sales, NOW), {
+    notify: false, autoReply: false, reasons: ['daily_limit'],
+  });
+});

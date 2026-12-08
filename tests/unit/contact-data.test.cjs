@@ -215,3 +215,91 @@ test('お店のリンクは、相談メモ（第3引数なし）では見ない'
   assert.deepEqual(result.errors, {});
   assert.equal('links' in result.value, false);
 });
+
+// ---- ご用件（purpose）とご希望の日時（slots） ----
+test('ご用件の語彙・経路・テーマ・提案は4用件で設計どおり', () => {
+  assert.deepEqual(data.purposes, ['consult', 'estimate', 'online', 'sales']);
+  assert.equal(data.questions.purpose.label, 'ご用件');
+  assert.deepEqual(data.questions.purpose.options, [
+    'まずは相談したい', '見積もりを依頼したい', 'オンラインで話したい', '営業・ご提案のご連絡',
+  ]);
+  assert.deepEqual(data.quickRoute, ['industry', 'deliverable']);
+  for (const key of ['consult', 'estimate', 'online']) {
+    assert.deepEqual(data.quickRouteFor(key), ['purpose', 'industry', 'deliverable'], key);
+  }
+  assert.deepEqual(data.quickRouteFor('sales'), ['purpose']);
+  assert.equal(data.quickTheme({ purpose: 0, deliverable: 0 }), 'かんたん相談：ホームページ（複数ページ）');
+  assert.equal(data.quickTheme({ purpose: 1, deliverable: 0 }), '見積もり依頼：ホームページ（複数ページ）');
+  assert.equal(data.quickTheme({ purpose: 2, deliverable: 6 }), 'オンライン相談：その他・相談して決めたい');
+  assert.equal(data.quickTheme({ purpose: 3 }), '営業・ご提案のご連絡');
+  assert.deepEqual(data.quickRecommendation({ purpose: 3 }), {
+    kind: 'sales', name: '営業・ご提案のご連絡', plan: '営業', price: '-', period: '-', description: '', notes: [],
+  });
+  for (const purpose of [0, 1, 2]) {
+    assert.deepEqual(data.quickRecommendation({ purpose, deliverable: 2 }), data.quickRecommendation({ deliverable: 2 }));
+  }
+});
+
+test('validQuickAnswersは用件なし旧形式と4用件を区別し、営業は業種なしを通し不正値を拒む', () => {
+  assert.equal(data.validQuickAnswers({ industry: 0, deliverable: 6 }), true);
+  for (const purpose of [0, 1, 2]) {
+    assert.equal(data.validQuickAnswers({ purpose, industry: 0, deliverable: 6 }), true);
+    assert.equal(data.validQuickAnswers({ purpose }), false);
+    assert.equal(data.validQuickAnswers({ purpose, industry: 0 }), false);
+    assert.equal(data.validQuickAnswers({ purpose, deliverable: 6 }), false);
+  }
+  assert.equal(data.validQuickAnswers({ purpose: 3 }), true);
+  assert.equal(data.validQuickAnswers({ purpose: 3, industry: '無視される余分な値' }), true);
+  for (const bad of [-1, 4, 0.5, '0', null, NaN, []]) {
+    assert.equal(data.validQuickAnswers({ purpose: bad, industry: 0, deliverable: 6 }), false, String(bad));
+  }
+});
+
+test('4用件の連絡先検証: オンラインはslots必須、営業は会社名とご提案内容必須、それ以外はslots拒否', () => {
+  // consult / estimate: 必須は name・email のみ、slots は含まれず値があればエラー
+  for (const purpose of ['consult', 'estimate']) {
+    const ok = data.validateContactFields(quickContact(), true, 'quick', purpose);
+    assert.deepEqual(ok.errors, {}, purpose);
+    assert.equal('slots' in ok.value, false, purpose);
+    for (const badSlot of ['12/15午後', ' ', null, 0]) {
+      assert.ok(data.validateContactFields({ ...quickContact(), slots: badSlot }, true, 'quick', purpose).errors.slots, `${purpose}: ${String(badSlot)}`);
+    }
+  }
+  // online: slots 必須、前後空白トリム、300字・1行・制御文字なし
+  for (const empty of [undefined, '', '   ']) {
+    assert.equal(data.validateContactFields({ ...quickContact(), slots: empty }, true, 'quick', 'online').errors.slots, 'ご希望の日時を入力してください。');
+  }
+  const onlineOk = data.validateContactFields({ ...quickContact(), slots: '  12/15（火）午後  ' }, true, 'quick', 'online');
+  assert.deepEqual(onlineOk.errors, {});
+  assert.equal(onlineOk.value.slots, '12/15（火）午後');
+  assert.ok(data.validateContactFields({ ...quickContact(), slots: 'あ'.repeat(301) }, true, 'quick', 'online').errors.slots);
+  for (const bad of ['12/15\n12/16', '12/15\t午後', '12/15\u0000', '12/15\u202e', '12/15\u2066']) {
+    assert.ok(data.validateContactFields({ ...quickContact(), slots: bad }, true, 'quick', 'online').errors.slots, JSON.stringify(bad));
+  }
+  // sales: company と notes が必須、slots があるとエラー、5000字超過は「ご提案の内容」
+  const salesEmpty = data.validateContactFields(quickContact(), true, 'quick', 'sales');
+  assert.equal(salesEmpty.errors.company, '会社名を入力してください。');
+  assert.equal(salesEmpty.errors.notes, 'ご提案の内容を入力してください。');
+  const salesOk = data.validateContactFields({ ...quickContact(), company: 'テスト株式会社', notes: 'ご提案の内容です。' }, true, 'quick', 'sales');
+  assert.deepEqual(salesOk.errors, {});
+  assert.equal('slots' in salesOk.value, false);
+  assert.ok(data.validateContactFields({ ...quickContact(), company: 'A社', notes: '提案', slots: '12/15' }, true, 'quick', 'sales').errors.slots);
+  const salesOver = data.validateContactFields({ ...quickContact(), company: 'A社', notes: 'あ'.repeat(5001) }, true, 'quick', 'sales');
+  assert.equal(salesOver.errors.notes, 'ご提案の内容は5000文字以内で入力してください（あと1字減らしてください）。');
+  // 相談メモ（mode なし）: slots が未指定・空なら通って value に入らず、値があれば拒否
+  const wizardOk = data.validateContactFields(contact(), true);
+  assert.deepEqual(wizardOk.errors, {});
+  assert.equal('slots' in wizardOk.value, false);
+  assert.ok(data.validateContactFields({ ...contact(), slots: '12/15午後' }, true).errors.slots);
+});
+
+test('営業では欄の名前どおり「サービス資料・サイトのURL」でエラーを返し、ほかは今までの「お店のリンク」のまま', () => {
+  const input = { name: 'A', email: 'a@example.invalid', company: 'X社', notes: '提案', links: 'not a url' };
+  assert.equal(data.validateContactFields(input, true, 'quick', 'sales').errors.links, 'サービス資料・サイトのURLは、https:// から始まる形で、1行に1つずつ入力してください。');
+  const consult = data.validateContactFields(input, true, 'quick', 'consult').errors.links;
+  assert.equal(consult, 'お店のリンクは、https:// から始まる形で、1行に1つずつ入力してください。');
+  assert.equal(data.validateContactFields(input, true, 'quick').errors.links, consult);
+  const many = { ...input, links: Array.from({ length: 6 }, (_, i) => 'https://example.invalid/' + i).join('\n') };
+  assert.equal(data.validateContactFields(many, true, 'quick', 'sales').errors.links, 'サービス資料・サイトのURLは5つまでです。');
+  assert.equal(data.validateContactFields(many, true, 'quick', 'estimate').errors.links, 'お店のリンクは5つまでです。');
+});

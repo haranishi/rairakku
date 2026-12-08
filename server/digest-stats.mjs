@@ -14,16 +14,18 @@ const REFERRALS = Object.freeze([...data.contactFields.referral.options, '未回
 
 const COUNT_BEFORE = `SELECT COALESCE(json_extract(payload_json, '$.contact.referral'), '') AS referral,
   COALESCE(json_extract(payload_json, '$.form'), '') AS form,
+  COALESCE(json_extract(payload_json, '$.answers.purpose'), 0) AS purpose,
   COUNT(*) AS total
   FROM contact_submissions
   WHERE received_at >= ? AND received_at < ?
-  GROUP BY referral, form`;
+  GROUP BY referral, form, purpose`;
 const COUNT_UNTIL = `SELECT COALESCE(json_extract(payload_json, '$.contact.referral'), '') AS referral,
   COALESCE(json_extract(payload_json, '$.form'), '') AS form,
+  COALESCE(json_extract(payload_json, '$.answers.purpose'), 0) AS purpose,
   COUNT(*) AS total
   FROM contact_submissions
   WHERE received_at >= ? AND received_at <= ?
-  GROUP BY referral, form`;
+  GROUP BY referral, form, purpose`;
 
 function jstParts(now) {
   const shifted = new Date(now.getTime() + JST_MS);
@@ -78,18 +80,26 @@ function emptyReferral() {
   return Object.fromEntries(REFERRALS.map(key => [key, 0]));
 }
 
+function emptyPurpose() {
+  return Object.fromEntries(data.purposes.map(key => [key, 0]));
+}
+
 function bucket(rows) {
   const by_referral = emptyReferral();
   const by_form = { quick: 0, standard: 0 };
+  const by_purpose = emptyPurpose();
   let total = 0;
   for (const row of rows) {
     const count = Number(row.total) || 0;
+    const purpose = data.purposes[Number(row.purpose)] || 'consult';
+    by_purpose[purpose] += count;
+    if (purpose === 'sales') continue;
     total += count;
     const referral = data.contactFields.referral.options.includes(row.referral) ? row.referral : '未回答';
     by_referral[referral] += count;
     by_form[row.form === 'quick' ? 'quick' : 'standard'] += count;
   }
-  return { total, by_referral, by_form };
+  return { total, by_referral, by_form, by_purpose };
 }
 
 function presentedToken(request) {

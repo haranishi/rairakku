@@ -66,8 +66,8 @@ test('新しいスクリプトを公開一覧とページに含める', async ()
   const { nodes } = await markup();
   const scripts = nodes.filter(node => node.tagName === 'script').map(node => attr(node, 'src'));
   const wizard = scripts.indexOf('contact.js?v=7');
-  assert.ok(wizard >= 0 && scripts.indexOf('contact-quick.js?v=4') > wizard);
-  assert.ok(scripts.includes('contact-data.js?v=6'));
+  assert.ok(wizard >= 0 && scripts.indexOf('contact-quick.js?v=5') > wizard);
+  assert.ok(scripts.includes('contact-data.js?v=7'));
   assert.match(readFileSync(path.join(root, 'scripts/build-dist.sh'), 'utf8'), /\bcontact-quick\.js\b/);
   assert.match(readFileSync(path.join(root, 'scripts/local-server.mjs'), 'utf8'), /'contact-quick\.js'/);
   for (const src of scripts.filter(src => src && !src.includes('://'))) assert.ok(existsSync(path.join(root, src.split('?')[0])), src);
@@ -85,5 +85,38 @@ test('どのページのかんたん相談でも、ご相談内容に maxlength 
     assert.equal(attr(notes, 'aria-describedby'), 'quick-notes-count quick-notes-error', file);
     assert.equal(attr(byId('quick-notes-count'), 'class'), 'wizard-count', file);
     assert.equal(attr(byId('quick-notes-count'), 'aria-live'), undefined, file);
+  }
+});
+
+test('ホームだけに「ご用件」の4択とオンライン希望日時欄があり、既定は0（相談）', async () => {
+  const { nodes, byId } = await markup('index.html');
+  const fieldset = nodes.find(node => node.tagName === 'fieldset' && attr(node, 'data-purpose-ui') !== undefined);
+  assert.ok(fieldset, 'ご用件の fieldset[data-purpose-ui] がある');
+  const radios = nodes.filter(node => node.tagName === 'input' && attr(node, 'type') === 'radio' && attr(node, 'name') === 'purpose');
+  assert.deepEqual(radios.map(node => attr(node, 'value')), ['0', '1', '2', '3']);
+  assert.equal(attr(radios[0], 'checked'), '');
+  for (const radio of radios.slice(1)) assert.equal(attr(radio, 'checked'), undefined);
+  const labels = nodes.filter(node => node.tagName === 'label' && (attr(node, 'class') || '').includes('wizard-option'));
+  assert.equal(labels.length, 4);
+  assert.equal(text(labels[0]), 'まずは相談したい');
+  assert.equal(text(labels[1]), '見積もりを依頼したい');
+  assert.equal(text(labels[2]), 'オンラインで話したい');
+  assert.equal(text(labels[3]), '営業・ご提案のご連絡（当方へ営業・ご提案の方）');
+  // 営業を選ぶと注意文が増え、用件ごとに必須の案内も変わる。これらが選択欄より上にあると、押したカードが下へ動く。
+  const salesNote = nodes.find(node => attr(node, 'class')?.split(' ').includes('quick-sales-note'));
+  const lead = nodes.find(node => attr(node, 'class')?.split(' ').includes('quick-lead'));
+  assert.ok(salesNote && lead);
+  assert.ok(nodes.indexOf(fieldset) < nodes.indexOf(salesNote) && nodes.indexOf(salesNote) < nodes.indexOf(lead), 'ご用件の欄 → 営業の注意文 → 必須の案内の順');
+  // 読み上げで営業のラジオに来たとき、選ぶ前に注意文が聞こえるよう、ラジオに結んでおく。
+  const describedBy = attr(radios[3], 'aria-describedby');
+  assert.ok(describedBy && (attr(byId(describedBy), 'class') || '').includes('quick-sales-note'), '営業のラジオに注意文を結ぶ');
+  const slots = byId('quick-slots');
+  assert.ok(slots);
+  assert.equal(attr(slots, 'maxlength'), '300');
+  assert.equal(attr(slots, 'required'), undefined, '既定（相談）では必須にしない');
+  assert.ok(byId('quick-slots-error'));
+  for (const file of ['lp.html', 'lp-b.html', 'start.html']) {
+    const other = await markup(file);
+    assert.equal(other.nodes.some(node => attr(node, 'data-purpose-ui') !== undefined || attr(node, 'name') === 'purpose'), false, `${file} にご用件を出さない`);
   }
 });

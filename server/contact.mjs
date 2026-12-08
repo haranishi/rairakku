@@ -84,9 +84,12 @@ export function normalizeSubmission(body) {
       (body.form !== undefined && body.form !== 'quick') ||
       !(body.form === 'quick' ? data.validQuickAnswers(body.answers) : data.validAnswers(body.answers))) reject(422, 'invalid_submission');
   const quick = body.form === 'quick';
-  const result = data.validateContactFields(body.contact, body.consent, quick ? 'quick' : undefined);
+  const hasPurpose = quick && body.answers.purpose !== undefined;
+  const purpose = hasPurpose ? data.purposes[body.answers.purpose] : 'consult';
+  const result = data.validateContactFields(body.contact, body.consent, quick ? 'quick' : undefined, purpose);
   if (Object.keys(result.errors).length) reject(422, 'invalid_submission');
-  const answers = Object.fromEntries((quick ? data.quickRoute : data.route(body.answers)).filter(key => data.questions[key]).map(key =>
+  const keys = quick ? (hasPurpose ? data.quickRouteFor(purpose) : data.quickRoute) : data.route(body.answers);
+  const answers = Object.fromEntries(keys.filter(key => data.questions[key]).map(key =>
     [key, Array.isArray(body.answers[key]) ? [...body.answers[key]].sort((a, b) => a - b) : body.answers[key]]));
   const memo = Object.fromEntries(Object.entries(answers).map(([key, value]) =>
     [data.questions[key].label, (Array.isArray(value) ? value : [value]).map(index => data.questions[key].options[index]).join('、')]));

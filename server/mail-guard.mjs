@@ -39,6 +39,7 @@ export function planMail(rows, submission, now = new Date(), limits = LIMITS) {
   const start = hoursBefore(now, limits.windowHours);
   const recent = rows.filter(row => row.received_at >= start);
   if (recent.length > limits.notifyPerDay) return { notify: false, autoReply: false, reasons: ['daily_limit'] };
+  if (submission.answers?.purpose === 3) return { notify: true, autoReply: false, reasons: ['sales'] };
   if (recent.length > limits.autoReplyPerDay) return { notify: true, autoReply: false, reasons: ['daily_limit'] };
   const key = addressKey(submission.contact.email);
   const same = recent.filter(row => row.id !== submission.id && addressKey(row.email) === key);
