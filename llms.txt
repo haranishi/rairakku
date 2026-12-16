@@ -21,6 +21,27 @@
 - [サービス](https://rairakku.com/services): Webサイト・LP制作、Webアプリ・システム開発、業務自動化・分析。
 - [制作事例](https://rairakku.com/works): Webアプリ・予約システム・施設サイトなどの制作事例。
 - [わたしについて](https://rairakku.com/about): 代表 西原 一輝のプロフィール。できること・できないこと。
+- [モザイカー](https://rairakku.com/mozaiker): YouTubeコメント欄の誹謗中傷を端末内で判定し、読む前にモザイク表示。Chrome Web Storeで公開したら、Xで知らせます。
+- [そのままコード](https://rairakku.com/sonomama-code): 開いているページを1クリックで二次元コードに。中身は生のURL全文で、短縮もリダイレクトも外部通信もしません。
+- [代表 西原 一輝の研究と開発](https://rairakku.com/lab/): 秋田県立大学で外来種と生物モニタリングを研究。
+- [代表の公式SNSリンク集](https://rairakku.com/lab/links/): 西原一輝のInstagram・X・GitHub・Zenn・note・YouTubeと、メールの窓口。
+- [100日チャレンジ](https://rairakku.com/100days/): 1日1個、Webアプリを作って公開する実験と記録。
+
+## テキスト版（Markdown）
+
+- [公開ページの全文](https://rairakku.com/llms-full.txt)
+- [トップページ](https://rairakku.com/index.md)
+- [ホームページ制作の案内・料金・無料相談](https://rairakku.com/lp.md)
+- [サービス](https://rairakku.com/services.md)
+- [制作事例](https://rairakku.com/works.md)
+- [わたしについて](https://rairakku.com/about.md)
+- [モザイカー](https://rairakku.com/mozaiker.md)
+- [そのままコード](https://rairakku.com/sonomama-code.md)
+- [西原 一輝の研究と開発](https://rairakku.com/lab/index.md)
+- [西原 一輝の歩み](https://rairakku.com/lab/about/index.md)
+- [SNSリンク集](https://rairakku.com/lab/links/index.md)
+- [研究・開発の取り組み](https://rairakku.com/lab/projects/index.md)
+- [ザリダス](https://rairakku.com/lab/projects/zaridasu/index.md)
 
 ## 運営者と規約
 

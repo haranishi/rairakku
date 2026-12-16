@@ -6,6 +6,7 @@
 <title>そのままコード｜開いてるページを、そのまま二次元コードに（無料のChrome拡張）</title>
 <meta name="description" content="開いているページを1クリックで二次元コードに。中身は生のURL全文で、短縮もリダイレクトも外部通信もしません。権限は activeTab のみ・アカウント不要・無料のChrome拡張。">
 <link rel="canonical" href="https://rairakku.com/sonomama-code">
+<link rel="alternate" type="text/markdown" href="https://rairakku.com/sonomama-code.md">
 <meta name="theme-color" content="#0B110E">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABEUlEQVR4nO2ZUQ7DIAiGKfEW//2Pxjls9mCyNDEiSlpo/6dlKnZ8SMEdtdZKgcUUXKV9AGA2IiKmddiwZx4CFm/2PNi+19qShT3zEdDE58hj13EtERj2zEtgp6xZSqPwBNjD6C+WV3L8jD4Cjz3EsnDwemtH6VQMe+YjgI2H7+rxERmLwhM4vobmZjEFF1O2HwBFGTCa0xufKTGgnJs/C2GyPfSy8V4CTf/xqG0NtR7HAqG8BPCw2EfHVl4CntKQgZJeHgK44XK36dVZqHhc7u7shTFYm4/Ajstd7XwoYj99FmIKruJhdBQaO0sMpuAqHkZn/8GxlOz5CYhD++fxQmMKruMJxdyK8hCIKr77AVZ1AuyArpt+JWqVAAAAAElFTkSuQmCC">
 <meta property="og:type" content="website">
@@ -154,6 +155,8 @@ footer .legal a{color:var(--sub)}
   section{padding:80px 0}
 }
 </style>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"そのままコード","description":"開いているページを1クリックで二次元コードに。中身は生のURL全文で、短縮もリダイレクトも外部通信もしません。権限は activeTab のみ・アカウント不要・無料のChrome拡張。","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","isAccessibleForFree":true,"url":"https://rairakku.com/sonomama-code","author":{"@id":"https://rairakku.com/#business"},"installUrl":"https://chromewebstore.google.com/detail/lebhdoldgdkghblnkhkaeklogohoaajm"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ホーム","item":"https://rairakku.com/"},{"@type":"ListItem","position":2,"name":"そのままコード","item":"https://rairakku.com/sonomama-code"}]}</script>
 </head>
 <body>
 
@@ -177,7 +180,7 @@ footer .legal a{color:var(--sub)}
       <a class="cta2" href="#try">先に、その場で試す ↓</a>
     </div>
   </div>
-  <div class="heroqr">
+  <div class="heroqr" data-ai="skip">
     <div class="qframe"><canvas id="heroQr" width="640" height="640" aria-label="rairakku.com への二次元コード"></canvas></div>
     <p class="cap">読み取れます（作者のサイトに飛びます）<br>点線の外側が、読み取りに必要な余白</p>
   </div>
@@ -188,13 +191,13 @@ footer .legal a{color:var(--sub)}
   <h2>拡張と同じエンジンが、<br>このページで動いています</h2>
   <div class="grid">
     <div>
-      <div class="field">
+      <div class="field" data-ai="skip">
         <input type="url" id="url" value="https://rairakku.com/works/?utm_source=flyer&utm_medium=print&utm_campaign=2026aki" aria-label="二次元コードにするURL" spellcheck="false">
       </div>
       <p class="warn" id="warn"></p>
-      <p class="plabel">このコードの中身（全文）</p>
-      <div class="payload" id="payload"></div>
-      <p class="meta" id="meta"></p>
+      <p class="plabel" data-ai="skip">このコードの中身（全文）</p>
+      <div class="payload" data-ai="skip" id="payload"></div>
+      <p class="meta" data-ai="skip" id="meta"></p>
       <p class="promise">短縮なし・リダイレクトなし・<em>通信なし</em></p>
       <p class="note">この生成はすべてページ内で完結しています。疑ってください——開発者ツールのNetworkタブを開いたまま打ち替えても、リクエストは1件も飛びません。拡張本体も同じ作りです。</p>
     </div>
