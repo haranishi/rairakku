@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
 import { brotliCompressSync, constants as zlibConstants } from 'node:zlib';
+import { canonicalLink, collectPages, llmsFull, markdownType } from './build-ai-files.mjs';
 
 const brotliCache = new Map();
 
@@ -134,6 +135,16 @@ const server = http.createServer(async (req, res) => {
       return reply(res, 201, { received: true, mode: 'local', id: receipt.id });
     }
     if (!['GET', 'HEAD'].includes(req.method)) return reply(res, 405, { error: 'method_not_allowed' });
+    if (pathname === '/llms-full.txt' || pathname.endsWith('.md')) {
+      const publicPages = collectPages(root);
+      const page = publicPages.find(p => p.mdPath === pathname);
+      if (!page && pathname !== '/llms-full.txt') return reply(res, 404, { error: 'not_found' });
+      const text = page ? page.markdown : llmsFull(publicPages);
+      res.setHeader('Content-Type', page ? markdownType : 'text/plain; charset=utf-8');
+      if (page) res.setHeader('Link', canonicalLink(page));
+      res.setHeader('Content-Length', Buffer.byteLength(text));
+      return req.method === 'HEAD' ? res.end() : res.end(text);
+    }
     let relative = pathname === '/' ? 'index.html' : pathname.slice(1);
     const mounted = pathname === '/lab' || pathname.startsWith('/lab/');
     if (mounted) {

@@ -66,18 +66,28 @@ test('L2b プランの中身と条件の言い回しは、LPにある句だけ',
   }
 });
 
-test('L3 載せたURLはすべて公開ページを指す', () => {
-  const urls = [...llms.matchAll(/\]\((https?:[^)\s]+)\)/g)].map(match => match[1]);
-  assert.ok(urls.length >= 5, 'リンクが少なすぎる');
-  const sitemap = read('sitemap.xml');
-  for (const url of urls) {
-    assert.ok(url.startsWith(`${ORIGIN}/`), `正式なオリジン以外のURLがある: ${url}`);
+test('L3 載せたURLはすべて公開ページを指す', async () => {
+  const { collectPages } = await import('../../scripts/build-ai-files.mjs');
+  const pages = collectPages(root);
+  const urls = [...llms.matchAll(/\]\(([^)]*)\)/g)].map(match => match[1]);
+  const allowed = new Set([ORIGIN + '/100days/', ORIGIN + '/llms-full.txt']);
+  const sitemap = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+  for (const url of [...sitemap, ORIGIN + '/legal', ORIGIN + '/privacy']) {
+    assert.ok(url.startsWith(ORIGIN + '/'), url);
     const pathname = url.slice(ORIGIN.length);
-    const file = pathname === '/' ? 'index.html' : `${pathname.slice(1)}.html`;
-    assert.ok(existsSync(path.join(root, file)), `${url} に対応するファイル ${file} が無い`);
-    if (!['/legal', '/privacy'].includes(pathname)) {
-      assert.ok(sitemap.includes(`<loc>${url}</loc>`), `${url} が sitemap.xml に無い（非公開のページを案内していないか）`);
-    }
+    const file = pathname === '/' ? 'index.html' : pathname.slice(1) + '.html';
+    assert.ok(existsSync(path.join(root, file)), file);
+    allowed.add(url);
+  }
+  for (const { canonical, mdPath } of pages) {
+    if (canonical.startsWith(ORIGIN + '/lab/')) allowed.add(canonical);
+    allowed.add(ORIGIN + mdPath);
+    assert.ok(urls.includes(ORIGIN + mdPath), mdPath);
+  }
+  for (const url of urls) assert.ok(allowed.has(url), '対象外のURLがある ' + url);
+  for (const name of ['/', '/lp', '/about', '/services', '/works', '/legal', '/privacy', '/mozaiker',
+    '/sonomama-code', '/lab/', '/lab/links/', '/100days/', '/llms-full.txt']) {
+    assert.ok(urls.includes(ORIGIN + name), name);
   }
 });
 

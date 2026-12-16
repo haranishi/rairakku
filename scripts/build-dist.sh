@@ -20,6 +20,7 @@ if [ -d lab ]; then
 fi
 # _headers は雛形のコピーではなく、CSP にインラインスクリプトのハッシュを差し込んで作る。
 node scripts/build-headers.mjs dist
+node scripts/build-ai-files.mjs dist
 cp cloudflare/_routes.json dist/_routes.json
 cp lp.css lp-b.css lp-draft.js dist/
 cp start.css start.js dist/

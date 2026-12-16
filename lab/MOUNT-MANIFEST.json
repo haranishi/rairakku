@@ -79,8 +79,8 @@
     },
     {
       "path": "about/index.html",
-      "bytes": 26117,
-      "sha256": "87ee776a4575ac07c9bb0addb4178db08f1f12d8c94f1f76d0a32fc5055dcefc"
+      "bytes": 26207,
+      "sha256": "efb966adb794ed9d8d9933f6319eaf4970c9508d0710bc2fbfaf0df18085da97"
     },
     {
       "path": "favicon.svg",
@@ -104,13 +104,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 32852,
-      "sha256": "6d359531461194c23cebb7af9aea8c4994f50f5723067702bd7ad9607327a523"
+      "bytes": 32936,
+      "sha256": "41e0681baaf0ab629743b1312f6da14fc2cf4ae9b5610fa251606c941c76d7c0"
     },
     {
       "path": "links/index.html",
-      "bytes": 8601,
-      "sha256": "e78061199f75d97e530e0a42850ee9f700e23f4b5f9908ae0c04c2c9c253b3dc"
+      "bytes": 9452,
+      "sha256": "13f1789897613304f2e5f7b0a25d2e98f7ee20822903855132016937bdd9a2c5"
     },
     {
       "path": "og-v3.png",
@@ -119,13 +119,13 @@
     },
     {
       "path": "projects/index.html",
-      "bytes": 11439,
-      "sha256": "402ab6db0a44b0dea43719dd5c4450eb874efc76115a205597cab0cd56e6b858"
+      "bytes": 12517,
+      "sha256": "61f0dfbfd0f99ed6e1c863065ece0ebcf4642f096d81acdaa887278ec39d2ccd"
     },
     {
       "path": "projects/zaridasu/index.html",
-      "bytes": 15043,
-      "sha256": "4fc6767e97ca38dd754945b40065bea8085b1dd9bef4fc7172e3996f7b075979"
+      "bytes": 16106,
+      "sha256": "fe1f271a97479c99e9ecd292f56a201686e79efb12515b46a551fa853fee5371"
     },
     {
       "path": "sitemap.xml",
