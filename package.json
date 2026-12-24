@@ -30,7 +30,7 @@
     "@playwright/test": "^1.62.1",
     "budoux": "0.9.3",
     "miniflare": "5.20261208.1",
-    "parse5": "8.0.1",
+    "parse5": "8.1.1",
     "wrangler": "^4.151.1"
   },
   "dependencies": {
@@ -39,6 +39,9 @@
   "overrides": {
     "miniflare": {
       "undici": "7.30.1"
+    },
+    "htmlparser2@10.1.0": {
+      "domutils": "4.1.2"
     }
   }
 }
