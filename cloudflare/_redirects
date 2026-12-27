@@ -1,0 +1,4 @@
+# TikTok の自己紹介に文字で書く短い住所（リンク欄が使えないため）。
+# 手で打って来た人を、流入元の目印つきの /lp へ送って TikTok 経由として数える。
+/tt /lp?utm_source=tiktok&utm_medium=social&utm_campaign=profile 302
+/tt/ /lp?utm_source=tiktok&utm_medium=social&utm_campaign=profile 302

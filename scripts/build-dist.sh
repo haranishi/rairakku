@@ -22,6 +22,7 @@ fi
 node scripts/build-headers.mjs dist
 node scripts/build-ai-files.mjs dist
 cp cloudflare/_routes.json dist/_routes.json
+cp cloudflare/_redirects dist/_redirects
 cp lp.css lp-b.css lp-draft.js dist/
 cp start.css start.js dist/
 find dist -name '.DS_Store' -delete
