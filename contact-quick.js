@@ -91,7 +91,7 @@
   // 送れないあいだのボタンの文。「停止」と書くのは、サーバーが受け付けていないと答えたとき（stopped）だけ。
   var waitingLabels = { checking: '準備しています…', slow: '通信に時間がかかっています…', stopped: '現在、フォームの送信を停止しています', unreachable: '受付に接続できませんでした' };
   var connection = 'checking', localReady = false, cloudReady = false, cloudConfig = {}, checking = false, sending = false, finished = false;
-  var started = false, validationShown = false, focused = false, requestId = null;
+  var started = false, validationShown = false, focused = false, requestId = null, previousPayload = null;
   var challengeToken = '', challengeId = null, challengeLoading = null, challengeGeneration = 0, mounting = false;
   var loopback = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   function node(id) { return document.getElementById('quick-' + id); }
@@ -198,14 +198,12 @@
   function changed(event) {
     if (sending || finished) return;
     if (hasPurpose && event.target.name === 'purpose') {
-      requestId = null;
       applyPurpose();
       // ラジオを押しただけでは「入力の開始」に数えない（開始は、入力欄を触った最初の1回。今までと同じ基準）。
       if (validationShown) showErrors(read());
       return;
     }
     if (!keys.includes(event.target.name)) return;
-    requestId = null;
     if (event.target.name === 'notes') updateNotesCount();
     trackStart();
     if (validationShown) showErrors(read());
@@ -218,7 +216,7 @@
   });
   node('reconnect').addEventListener('click', function () { checkConnection(); });
   node('reset').addEventListener('click', function () {
-    form.reset(); finished = false; started = false; validationShown = false; requestId = null;
+    form.reset(); finished = false; started = false; validationShown = false; requestId = null; previousPayload = null;
     applyPurpose();
     updateNotesCount();
     error.textContent = ''; status.textContent = '';
@@ -261,17 +259,21 @@
     var controls = Array.from(node('fields').querySelectorAll('input,select,textarea,button'));
     controls.forEach(function (control) { control.disabled = true; });
     submit.textContent = '送信しています…';
-    requestId = requestId || crypto.randomUUID();
+    // 同意の入れ直しや安全確認の更新では番号を変えない。検査後の送信内容だけを比較する。
+    var payload = { form: 'quick', website: form.elements.website.value, consent: form.elements.consent.checked,
+      answers: result.answers, contact: result.value, policyVersion: cloudConfig.policyVersion };
+    var content = JSON.stringify(payload);
+    if (content !== previousPayload) { requestId = crypto.randomUUID(); previousPayload = content; }
     var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 15000);
     try {
       var response = await fetch('/api/contact', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
-        body: JSON.stringify({ id: requestId, form: 'quick', website: form.elements.website.value, consent: form.elements.consent.checked, answers: result.answers, contact: result.value, ...(cloudReady ? { turnstileToken: challengeToken, policyVersion: cloudConfig.policyVersion } : {}) }),
+        body: JSON.stringify({ id: requestId, ...payload, ...(cloudReady ? { turnstileToken: challengeToken } : {}) }),
       });
       if (!response.ok) { var failure = new Error('not accepted'); failure.status = response.status; throw failure; }
       var receipt = await response.json();
       if (receipt.received !== true || receipt.mode !== (localReady ? 'local' : 'cloud') || receipt.id !== requestId) throw new Error('invalid receipt');
-      finished = true; removeChallenge();
+      finished = true; previousPayload = null; removeChallenge();
       var purpose = currentPurpose();
       var purposeKey = purpose ? purpose.key : 'consult';
       if (hasPurpose && purposeKey === 'sales') {

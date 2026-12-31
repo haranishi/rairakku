@@ -202,6 +202,20 @@ test('analytics.js は、主なページだけが、site-events.js より前に�
   for (const page of EXCLUDED) assert.doesNotMatch(read(`${page}.html`), /analytics\.js|ads-config\.js/, page);
 });
 
+test('GA4の説明に、案の申し込み・お悩みの番号と分類・相談メモの段階・リンクの位置と種類を含める', () => {
+  const ga = read('privacy.html').match(/<p>当サイト（rairakku\.com）では、[^<]*Google アナリティクス 4[^<]*<\/p>/)?.[0] || '';
+  assert.match(ga, /ホームページ案の申し込み/);
+  assert.match(ga, /「お悩み」[^。]*番号と分類/);
+  assert.match(ga, /相談メモ[^。]*段階/);
+  assert.match(ga, /連絡先リンク[^。]*位置[^。]*種類/);
+});
+
+test('Google 広告の説明に、計測を有効にしている期間と広告経由の方に限ることを明記する', () => {
+  const ads = read('privacy.html').match(/Google 広告の効果測定：[^。]+/)?.[0] || '';
+  assert.match(ads, /計測を有効にしている期間に限り/);
+  assert.match(ads, /Google 広告をクリックして当サイトに来られた方/);
+});
+
 test('analytics.js を、公開物・ローカルサーバーの一覧に入れ、CSPのGA4の許可先とプライバシーポリシーを一致させる', () => {
   assert.match(read('scripts/build-dist.sh'), /\banalytics\.js\b/);
   assert.match(read('scripts/local-server.mjs'), /'analytics\.js'/);

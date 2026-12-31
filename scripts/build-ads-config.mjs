@@ -34,6 +34,11 @@ function setting(name, pattern) {
 // 本人が広告の計測を許可した日。ID とラベルがそろっていても、これが無ければ有効にしない（許可が出るまで本番では動かさない約束）。
 const approvalKey = 'GOOGLE_ADS_APPROVED_ON';
 const approvedOn = setting(approvalKey, /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+// 2月30日などは Date が翌月に繰り上げるため、UTC の日付に戻して照合する。
+if (approvedOn && new Date(approvedOn).toISOString().slice(0, 10) !== approvedOn) {
+  console.error(`ads-config: ${approvalKey} が実在しない日付です。`);
+  process.exit(1);
+}
 if (approvedOn > new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })) {
   console.error(`ads-config: ${approvalKey} が未来の日付です。許可が出た日を書いてください。`);
   process.exit(1);

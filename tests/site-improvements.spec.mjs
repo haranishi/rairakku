@@ -150,6 +150,34 @@ test('本番モード: 通信失敗後は再認証し、同じ受付番号で安
   expect(sent[0].turnstileToken).not.toBe(sent[1].turnstileToken);
 });
 
+test('受付の再接続後、Turnstileの読み込み失敗中や期限切れには保存できると案内しない', async ({ page }) => {
+  await page.route('**/api/runtime', route => route.fulfill({ json: { mode: 'cloud', ready: false } }));
+  await summary(page); await fillContact(page);
+  await page.route('**/api/runtime', route => route.fulfill({ json: {
+    mode: 'cloud', ready: true, turnstileSiteKey: '0xFixtureNotARealSiteKey', policyVersion: '2026-09-17-cloud',
+  } }));
+  // 外部スクリプトは beforeEach で遮断済み。失敗の後、手動で安全確認をやり直す。
+  await page.locator('#wizard-reconnect').click();
+  await expect(page.locator('#contact-challenge-status')).toContainText('読み込めませんでした');
+  const notice = page.locator('#wizard-connection-note');
+  const status = page.locator('#wizard-status');
+  await expect(page.locator('#wizard-next')).toBeDisabled();
+  for (const node of [notice, status]) await expect(node).not.toContainText('保存できます');
+  await page.evaluate(() => {
+    window.turnstile = {
+      render(target, options) { window.testChallenge = options; return 'fixture-widget'; },
+      remove() { window.testChallenge = null; },
+    };
+  });
+  await page.locator('#wizard-challenge-retry').click();
+  await page.evaluate(() => window.testChallenge.callback('fixture-token'));
+  await expect(page.locator('#wizard-next')).toBeEnabled();
+  for (const node of [notice, status]) await expect(node).toContainText('保存できます');
+  await page.evaluate(() => window.testChallenge['expired-callback']());
+  await expect(page.locator('#wizard-next')).toBeDisabled();
+  for (const node of [notice, status]) await expect(node).not.toContainText('保存できます');
+});
+
 test('本番モード: 未設定・認証切れ・不正な受付応答は成功にしない', async ({ page }) => {
   await cloudRuntime(page, false);
   await summary(page); await fillContact(page);

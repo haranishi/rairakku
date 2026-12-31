@@ -70,10 +70,24 @@
       box.append(notice, reconnect);
     }
   }
+  function connectedMessage() {
+    return localReady || challengeToken ? '接続できました。入力内容はそのまま保存できます。' : '受付に接続できました。';
+  }
+  function setChallengeToken(token) {
+    challengeToken = token;
+    if (!cloudReady) return;
+    var next = form.querySelector('#wizard-next'), notice = form.querySelector('#wizard-connection-note');
+    if (next) next.disabled = sending || !token;
+    // 再接続後の案内も、送信ボタンと一緒に切り替える。送信結果の読み上げは残す。
+    if (notice) {
+      notice.textContent = connectedMessage();
+      if (!sending) status.textContent = notice.textContent;
+    }
+  }
   function removeChallenge() {
     challengeGeneration++;
     if (challengeId !== null && window.turnstile) window.turnstile.remove(challengeId);
-    challengeId = null; challengeToken = '';
+    challengeId = null; setChallengeToken('');
   }
   function loadChallenge() {
     if (window.turnstile) return Promise.resolve();
@@ -92,14 +106,14 @@
     var target = form.querySelector('#contact-challenge');
     var generation = challengeGeneration;
     if (!target || !cloudReady) return;
+    var message = form.querySelector('#contact-challenge-status');
+    message.textContent = '安全確認を読み込んでいます…';
     try {
       await loadChallenge();
       if (!target.isConnected || generation !== challengeGeneration) return;
-      var message = form.querySelector('#contact-challenge-status');
       function update(token, text) {
         if (!target.isConnected || generation !== challengeGeneration) return;
-        challengeToken = token; message.textContent = text;
-        var next = form.querySelector('#wizard-next'); if (next) next.disabled = sending || !token;
+        setChallengeToken(token); message.textContent = text;
       }
       challengeId = window.turnstile.render(target, {
         sitekey: cloudConfig.turnstileSiteKey, action: 'contact', theme: 'light', size: 'compact', 'response-field': false,
@@ -108,7 +122,7 @@
         'error-callback': function () { update('', '安全確認に接続できません。下の「安全確認をやり直す」をお試しください。'); },
       });
     } catch (e) {
-      if (target.isConnected && generation === challengeGeneration) form.querySelector('#contact-challenge-status').textContent = '安全確認を読み込めませんでした。通信環境をご確認のうえ、やり直してください。';
+      if (target.isConnected && generation === challengeGeneration) message.textContent = '安全確認を読み込めませんでした。通信環境をご確認のうえ、やり直してください。';
     }
   }
   function nextButton(label) {
@@ -312,7 +326,7 @@
     if (action === 'edit') { editing = true; move(control.dataset.value); }
     if (action === 'change-theme') { editing = false; move('goal'); }
     if (action === 'reconnect') checkConnection(true);
-    if (action === 'challenge-retry') { removeChallenge(); form.querySelector('#wizard-next').disabled = true; mountChallenge(); }
+    if (action === 'challenge-retry') { removeChallenge(); mountChallenge(); }
     if (action === 'restart') { answers = {}; Object.keys(values).forEach(function (key) { values[key] = ''; }); consent = false; requestId = null; finished = false; started = false; current = 'intent'; validationShown = false; status.textContent = ''; render(true); }
   });
   form.addEventListener('submit', async function (event) {
@@ -355,7 +369,7 @@
       status.textContent = '保存が完了しませんでした。入力内容は残っています。';
       error.tabIndex = -1; error.focus(); track('wizard_error');
       controls.forEach(function (item) { item.disabled = false; }); submit.textContent = localReady ? 'もう一度、このPCに保存' : 'もう一度、相談を送信する';
-      if (cloudReady) { removeChallenge(); submit.disabled = true; mountChallenge(); }
+      if (cloudReady) { removeChallenge(); mountChallenge(); }
     } finally { clearTimeout(timeout); sending = false; form.removeAttribute('aria-busy'); }
   });
   window.addEventListener('pagehide', function () { if (started && !finished) track('wizard_exit'); });
@@ -369,7 +383,7 @@
     localReady = connection === 'local'; cloudReady = connection === 'cloud'; cloudConfig = cloudReady ? result.runtime : {};
     showConnection();
     if (!retry) return;
-    status.textContent = ready() ? '接続できました。入力内容はそのまま保存できます。' : connection === 'stopped' ? '現在、フォームの送信は停止中です。時間をおいて再度お試しいただくか、メールをご利用ください。' : loopback ? '接続できませんでした。npm run dev でローカルサーバーを起動してから、もう一度お試しください。' : '接続できませんでした。時間をおいて再度お試しいただくか、メールをご利用ください。';
+    status.textContent = ready() ? connectedMessage() : connection === 'stopped' ? '現在、フォームの送信は停止中です。時間をおいて再度お試しいただくか、メールをご利用ください。' : loopback ? '接続できませんでした。npm run dev でローカルサーバーを起動してから、もう一度お試しください。' : '接続できませんでした。時間をおいて再度お試しいただくか、メールをご利用ください。';
     var box = form.querySelector('#wizard-connection');
     if (!box) return; // 待つ間に、ほかの画面へ移っていた
     var notice = form.querySelector('#wizard-connection-note') || note('');

@@ -49,6 +49,16 @@ test('許可日でない値と未来の日付は受け付けず、値を表示�
   }
 });
 
+test('許可日は実在する日だけを使い、うるう年の2月29日を受け付ける', t => {
+  for (const date of ['2026-02-30', '2025-02-29', '2024-02-30', '2026-04-31']) {
+    const result = build(t, { ...prepared, GOOGLE_ADS_APPROVED_ON: date });
+    assert.equal(result.status, 1, date);
+    assert.match(result.stderr, /^ads-config: GOOGLE_ADS_APPROVED_ON [^\d]+\n$/);
+    assert.equal(result.output, null);
+  }
+  expectConfig(build(t, { ...prepared, GOOGLE_ADS_APPROVED_ON: '2024-02-29' }), { id, labels });
+});
+
 test('広告設定は正式名と別名のどちらでも生成でき、同じ設定元では正式名を優先する', t => {
   const aliases = Object.fromEntries(Object.entries(variables).map(([k, v]) => ['NEXT_PUBLIC_' + k, v]));
   for (const env of [variables, aliases, { ...variables, NEXT_PUBLIC_GOOGLE_ADS_ID: 'AW-987654321' }]) {

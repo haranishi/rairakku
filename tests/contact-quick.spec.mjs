@@ -259,6 +259,29 @@ test('503でも入力と受付番号を保ち再送できる', async ({ page }) 
   expect(sent[0]).toEqual(sent[1]);
 });
 
+test('保存後に応答を失い、同意を入れ直して再認証しても、同じ内容なら同じ受付番号で送る', async ({ page }) => {
+  await cloud(page);
+  const sent = [];
+  await page.route('**/api/contact', route => {
+    const body = route.request().postDataJSON();
+    sent.push(body);
+    if (sent.length === 1) return route.abort('connectionreset');
+    return route.fulfill({ status: 200, json: { received: true, mode: 'cloud', id: body.id } });
+  });
+  await page.goto('/index.html?skip-loader#contact'); await fill(page);
+  await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
+  await page.evaluate(() => window.quickChallenge.callback('first-token'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-error')).toContainText('受付を確認できません');
+  await page.locator('#quick-consent').uncheck();
+  await page.locator('#quick-consent').check();
+  await expect.poll(() => page.evaluate(() => window.quickRenders.length)).toBe(2);
+  await page.evaluate(() => window.quickChallenge.callback('new-token'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done')).toBeVisible();
+  expect(sent[1]).toEqual({ ...sent[0], turnstileToken: 'new-token' });
+});
+
 test('失敗のあとに入力を変えると、受付番号が作り直される', async ({ page }) => {
   const sent = [];
   await page.route('**/api/contact', async route => {
@@ -662,6 +685,18 @@ test('メールアドレスの検査は、このブラウザの標準の検査�
     // 標準の検査は、日本語ドメインを英数字に直してから見るブラウザがある。ここでは英数字の書き方だけを比べる。
     expect(await judge(list)).toEqual(list.map(email => ({ email, browser, site })));
   }
+});
+
+test('日本語ドメインは送信前に英数字に変換し、受付にも同じアドレスが残る', async ({ page, baseURL }) => {
+  await open(page); await fill(page);
+  await page.locator('#quick-email').fill('Info@例え.jp');
+  let body;
+  page.on('request', request => { if (request.url().endsWith('/api/contact')) body = request.postDataJSON(); });
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-email-error')).toBeEmpty();
+  await expect(page.locator('#quick-done')).toBeVisible();
+  expect(body.contact.email).toBe('Info@xn--r8jz45g.jp');
+  expect(JSON.parse(await readFile(storage(baseURL, body.id), 'utf8')).contact.email).toBe(body.contact.email);
 });
 
 test('書き間違えたメールアドレスは、送る前に欄の下で知らせる', async ({ page }) => {

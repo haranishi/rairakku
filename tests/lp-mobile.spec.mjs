@@ -219,7 +219,7 @@ for (const width of [320, 375, 430, 768, 1024, 1440]) test(`E1c: ${width}pxで�
   const notes = await page.evaluate(selectors => selectors.map(selector => {
     const found = [...document.querySelectorAll(selector)];
     return { selector, visible: found.length > 0 && found.every(el => el.getClientRects().length > 0), smallest: Math.min(...found.map(el => parseFloat(getComputedStyle(el).fontSize))) };
-  }), ['.lpa-fv__tax', '.lpa-fv__note', '.lpa-lead', '.price-card .amount small', '.lp-price-mark', '.lpa-pricing__chips li', '.lpa-pricing__details dd', '#compare .lp-sub', '.lp-compare-mark', '.lp-flow__note', '.lpa-form-note']);
+  }), ['.lpa-fv__tax', '.lpa-fv__note', '.lpa-lead', '.price-card .amount small', '.lpa-plan__list li', '.lp-price-mark', '.lpa-pricing__chips li', '.lpa-pricing__details dd', '#compare .lp-sub', '.lp-compare-mark', '.lp-flow__note', '.lpa-form-note']);
   for (const note of notes) {
     expect(note.visible, note.selector).toBe(true);
     expect(note.smallest, note.selector).toBeGreaterThanOrEqual(13);
@@ -250,6 +250,22 @@ for (const width of [320, 390, 768, 1024, 1280]) test(`公開の流れに直接�
     expect(box.x + box.width).toBeLessThanOrEqual(width + 1);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+});
+
+test('FAQのキーボードフォーカス枠は開閉しても親の内側に収まる', async ({ page }) => {
+  await open(page, '&mo=off#faq');
+  const summary = page.locator('.lp-faq__item > summary').first();
+  await summary.focus();
+  for (const key of ['Enter', 'Space']) {
+    await page.keyboard.press(key);
+    await expect(summary).toBeFocused();
+    const ring = await summary.evaluate(node => {
+      const style = getComputedStyle(node);
+      return { width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset) };
+    });
+    expect(ring.width).toBeGreaterThan(0);
+    expect(ring.width + ring.offset).toBeLessThanOrEqual(0);
+  }
 });
 
 test('対面相談・乗り換えのFAQをキーボードで開閉できる', async ({ page }) => {

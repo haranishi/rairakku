@@ -90,7 +90,22 @@
   // 正規表現は \u エスケープだけで書く（方向制御文字そのものをソースに書かない）。
   var UNSAFE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
   var LINE_BREAK = /[\t\r\n\u2028\u2029]/;
-  // ブラウザ標準（HTML の input type="email"）と同じ検査。違いは、ドメインに「.」を1つ以上求めることだけ（name@gmail のような書きかけを止める）。
+  // 日本語ドメインをそのまま渡すブラウザでも、送信・保存・返信先を同じ英数字表記にする。
+  function normalizeEmail(email) {
+    var at = email.indexOf('@'), domain = email.slice(at + 1);
+    if (at < 1 || !/[^\x00-\x7f]/.test(domain)) return email;
+    // URL がパスやポートを読み捨てたり、全角の点を区切りに変えたりする前に、各ラベルを確認する。
+    var labels = domain.split('.');
+    if (labels.length < 2 || !labels.every(function (label) {
+      return /^[\p{L}\p{N}][\p{L}\p{M}\p{N}-]*$/u.test(label) && !label.endsWith('-');
+    })) return email;
+    try {
+      var ascii = new URL('https://' + domain).hostname;
+      // Punycode への変換だけを使い、全角数字が IP アドレスに展開された場合などは通さない。
+      return /(^|\.)xn--/.test(ascii) ? email.slice(0, at + 1) + ascii : email;
+    } catch (e) { return email; }
+  }
+  // 英数字表記を HTML の input type="email" と同様に検査し、ドメインには「.」を1つ以上求める。
   // @ より前の「..」や末尾の「.」は、昔の携帯電話のアドレスに実在し、標準の検査も通すので弾かない。
   var EMAIL = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
   // 短いフォームの「お店のリンク」。ホームページ・Instagram・Googleマップなどを、1行に1つずつ書いてもらう。
@@ -156,7 +171,9 @@
       if (!value.company) errors.company = '会社名を入力してください。';
       if (!value.notes) errors.notes = 'ご提案の内容を入力してください。';
     }
+    if (!errors.email) value.email = normalizeEmail(value.email);
     if (!EMAIL.test(value.email)) errors.email = 'メールアドレスは、半角で例の形式のとおりに入力してください（例：you@example.com）。';
+    else if (value.email.length > contactFields.email.max) errors.email = 'メールアドレスは' + contactFields.email.max + '文字以内で入力してください。';
     if (mode !== 'quick' && !contactFields.area.options.includes(value.area)) errors.area = 'ご相談の地域を選んでください。';
     if (value.referral && !contactFields.referral.options.includes(value.referral)) errors.referral = '知ったきっかけを選択肢から選んでください。';
     if (value.phone && (!/^[0-9+()\-\s]{6,30}$/.test(value.phone) || value.phone.replace(/\D/g, '').length < 6)) errors.phone = '電話番号は半角数字で入力してください。ハイフン・括弧・＋も使えます。';

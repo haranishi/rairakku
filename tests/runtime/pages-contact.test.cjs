@@ -86,6 +86,10 @@ async function openRuntime(runtime, t, extraBindings = {}) {
   db.exec(await readFile('migrations/001_contact_submissions.sql', 'utf8'));
   const state = { dbCalls: 0, challengeCalls: 0, challengeOK: true, dbOK: true, chatStatus: 201, fixtureError: undefined };
   const sent = [], chats = [], mailEvents = new EventEmitter(), chatEvents = new EventEmitter();
+  // workerd は通知の完了を待たずに受付番号を返す。通知済みの再送は書き込み後に試す。
+  const dbEvents = new EventEmitter();
+  const notification = db.prepare("SELECT json_extract(payload_json, '$._notified') AS notified FROM contact_submissions WHERE id = ?");
+  const waitForNotification = id => waitUntil(() => notification.get(id)?.notified, dbEvents, 'batch');
   const statements = new Map();
   const bindings = { ...baseBindings, ...extraBindings };
   function runStatement(stmt) {
@@ -140,15 +144,16 @@ async function openRuntime(runtime, t, extraBindings = {}) {
         }
         return { type: 'ok', response: { type: 'batch', result: { step_results: steps, step_errors: steps.map(() => null) } } };
       });
+      dbEvents.emit('batch');
       return Response.json({ baton: null, base_url: null, results });
       } catch (error) { state.fixtureError = error; return new Response('fixture failed', { status: 500 }); }
     },
   });
-  return { dispatch, db, state, sent, chats, mailEvents, chatEvents, bindings };
+  return { dispatch, db, state, sent, chats, mailEvents, chatEvents, bindings, waitForNotification };
 }
 
 for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real web SDK → local SQL (${runtime}, all external requests intercepted)`, async t => {
-  const { dispatch, db, state, sent, mailEvents, bindings } = await openRuntime(runtime, t);
+  const { dispatch, db, state, sent, mailEvents, bindings, waitForNotification } = await openRuntime(runtime, t);
   const origin = 'https://contact.example.invalid';
   const config = await dispatch(origin + '/api/runtime');
   assert.equal((await config.json()).ready, true);
@@ -160,12 +165,13 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
   if (state.fixtureError) throw state.fixtureError;
   assert.equal(first.status, 201, JSON.stringify({ dbCalls: state.dbCalls, challengeCalls: state.challengeCalls }));
   assert.deepEqual(await first.json(), { received: true, mode: 'cloud', id: body.id });
+  await waitForNotification(body.id);
   assert.equal((await submit()).status, 200);
   assert.equal((await submit({ ...body, contact: { ...body.contact, notes: 'changed' } })).status, 409);
   assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 1);
-  assert.equal(state.dbCalls, 4);
+  assert.equal(state.dbCalls, 5); // 保存・通知制限・通知済みの更新・再送・衝突
   state.challengeOK = false;
-  assert.equal((await submit()).status, 403); assert.equal(state.dbCalls, 4);
+  assert.equal((await submit()).status, 403); assert.equal(state.dbCalls, 5);
   state.challengeOK = true; state.dbOK = false;
   const failed = await submit({ ...body, id: randomUUID() });
   assert.equal(failed.status, 503);
@@ -187,6 +193,7 @@ for (const runtime of ['workerd', 'Node']) test(`compiled Pages routes → real 
   assert.equal(limited.status, 429);
   assert.equal(limited.headers.get('retry-after'), '3600');
   assert.equal((await limited.json()).error, 'source_rate_limited');
+  await waitForNotification(quick.id);
   assert.equal((await submit(quick)).status, 200);
   assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 2);
   assert.equal((await submit(extra, '192.0.2.2')).status, 201);
@@ -235,7 +242,7 @@ test('3バイト文字で全欄を埋めた場合もJSON本文が32768バイト�
 });
 
 for (const runtime of ['workerd', 'Node']) test(`上限の相談文を保存・通知し、超過した本文は拒否する (${runtime})`, async t => {
-  const { dispatch, db, sent, mailEvents, bindings } = await openRuntime(runtime, t);
+  const { dispatch, db, sent, mailEvents, bindings, waitForNotification } = await openRuntime(runtime, t);
   const origin = 'https://contact.example.invalid';
   const post = body => dispatch(origin + '/api/contact', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body,
@@ -250,6 +257,7 @@ for (const runtime of ['workerd', 'Node']) test(`上限の相談文を保存・�
       assert.ok(json.includes('\\r\\n'));
     }
     assert.equal((await post(json)).status, 201);
+    await waitForNotification(body.id);
     assert.equal((await post(json)).status, 200);
     const row = db.prepare('SELECT payload_json FROM contact_submissions WHERE id = ?').get(body.id);
     assert.equal(JSON.parse(row.payload_json).contact.notes, body.contact.notes);
@@ -299,7 +307,7 @@ const CHAT_TOKEN = 'rwh_fixture_do_not_log';
 const DIGEST_TOKEN = 'fixture-digest-token-32chars-min';
 
 for (const runtime of ['workerd', 'Node']) test(`チャットは新規の1回だけ、失敗しても受付とメールは残る。件数の口は401 (${runtime})`, async t => {
-  const { dispatch, state, sent, chats, mailEvents, chatEvents } = await openRuntime(runtime, t, {
+  const { dispatch, state, sent, chats, mailEvents, chatEvents, waitForNotification } = await openRuntime(runtime, t, {
     CONTACT_SOURCE_PER_HOUR: '20', CONTACT_NOTIFY_PER_DAY: '20',
     CHAT_WEBHOOK_URL: CHAT_URL, CHAT_WEBHOOK_TOKEN: CHAT_TOKEN, DIGEST_STATS_TOKEN: DIGEST_TOKEN,
   });
@@ -336,6 +344,7 @@ for (const runtime of ['workerd', 'Node']) test(`チャットは新規の1回だ
   assert.equal(chats[0].body.client_id, body.id);
   assert.equal(chats[0].body.text.includes('Fixture'), false);
   assert.equal(chats[0].body.text.includes('fixture@example.invalid'), false);
+  await waitForNotification(body.id);
   assert.equal((await submit(body)).status, 200);
   await new Promise(resolve => setTimeout(resolve, 800));
   assert.equal(chats.length, 1, '再送ではチャットしない');
@@ -368,7 +377,7 @@ for (const runtime of ['workerd', 'Node']) test(`チャットは新規の1回だ
 const SLACK_FIXTURE_URL = ['https://hooks.slack.com/services', 'T00000000', 'B00000000', 'X'.repeat(24)].join('/');
 
 for (const runtime of ['workerd', 'Node']) test(`Slack の送り先は、新規の1回だけ・認証なし・再送なしで、失敗しても受付とメールは残る (${runtime})`, async t => {
-  const { dispatch, state, sent, chats, mailEvents, chatEvents } = await openRuntime(runtime, t, {
+  const { dispatch, state, sent, chats, mailEvents, chatEvents, waitForNotification } = await openRuntime(runtime, t, {
     CONTACT_SOURCE_PER_HOUR: '20', CONTACT_NOTIFY_PER_DAY: '20', CHAT_WEBHOOK_URL: SLACK_FIXTURE_URL,
   });
   state.chatStatus = 200;
@@ -388,6 +397,7 @@ for (const runtime of ['workerd', 'Node']) test(`Slack の送り先は、新規�
   assert.equal(chats[0].body.text.includes('Fixture'), false);
   assert.equal(chats[0].body.text.includes('fixture@example.invalid'), false);
   assert.equal(/[<>]/.test(chats[0].body.text), false, 'Slack の本文に生の < > を残さない');
+  await waitForNotification(body.id);
   assert.equal((await submit(body)).status, 200);
   await new Promise(resolve => setTimeout(resolve, 800));
   assert.equal(chats.length, 1, '再送ではチャットしない');
@@ -417,7 +427,7 @@ for (const runtime of ['workerd', 'Node']) test(`4用件の保存・通知（営
   const base = () => ({ id: randomUUID(), form: 'quick', website: '', consent: true, policyVersion: '2026-09-17-cloud', turnstileToken: 'fixture-token' });
 
   // 1. オンライン相談（slots 保存、通知に載せ自動返信に載せない）
-  const online = { ...base(), answers: { purpose: 2, industry: 1, deliverable: 6 }, contact: { name: 'Online', email: 'onl@example.invalid', company: '', slots: '12/15午後', notes: '' } };
+  const online = { ...base(), answers: { purpose: 2, industry: 1, deliverable: 6 }, contact: { name: 'Online', email: 'onl@例え.invalid', company: '', slots: '12/15午後', notes: '' } };
   assert.equal((await submit(online)).status, 201);
   // 2. 営業（業種なし通過、自動返信なし）
   const sales = { ...base(), answers: { purpose: 3 }, contact: { name: 'Sales', email: 'sales@example.invalid', company: '営業株式会社', notes: 'ご提案' } };
@@ -433,7 +443,7 @@ for (const runtime of ['workerd', 'Node']) test(`4用件の保存・通知（営
   await waitForCount(sent, 5, mailEvents, 'sent');
   assert.equal(sent.length, 5);
   assert.equal(sent.some(m => m.to[0].email === 'sales@example.invalid'), false, '営業には自動返信を送らない');
-  const onlineReply = sent.find(m => m.to[0].email === 'onl@example.invalid');
+  const onlineReply = sent.find(m => m.to[0].email === 'onl@xn--r8jz45g.invalid');
   assert.ok(onlineReply && !onlineReply.textContent.includes('12/15午後'));
   const legacyRow = JSON.parse(db.prepare('SELECT payload_json FROM contact_submissions WHERE id = ?').get(legacy.id).payload_json);
   assert.equal('purpose' in legacyRow.answers, false);

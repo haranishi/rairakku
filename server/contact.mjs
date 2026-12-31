@@ -142,21 +142,39 @@ export async function saveSubmission(client, submission, now = new Date(), { key
   }
   // 同じ主DBの書き込みで枠を検査して保存する。再送と内容の衝突は満枠でも従来どおり判別する。
   const recovering = attemptId !== undefined && sourceLimit === undefined;
-  const receiptColumns = recovering ? 'payload_hash, payload_json' : 'payload_hash';
+  // 通常は通知の印だけを取り出す。照合失敗後は JSON 関数に頼らず、保存した試行も確かめる。
+  const receiptColumns = recovering ? 'payload_json' : "json_extract(payload_json, '$._notified') AS notified";
   const results = await client.batch([
     { sql: `INSERT INTO contact_submissions (id, received_at, payload_hash, policy_version, payload_json)
         SELECT ?, ?, ?, ?, ? WHERE ${allowed} ON CONFLICT(id) DO NOTHING`, args },
-    { sql: `SELECT ${receiptColumns} FROM contact_submissions WHERE id = ?`, args: [submission.id] },
+    { sql: `SELECT payload_hash, received_at, ${receiptColumns} FROM contact_submissions WHERE id = ?`, args: [submission.id] },
   ], 'write');
   const saved = results[1].rows[0];
   if (!saved) {
-    if (sourceLimit !== undefined && results[0].rowsAffected === 0) return 429;
+    if (sourceLimit !== undefined && results[0].rowsAffected === 0) return { status: 429, shouldNotify: false };
     throw new Error('missing_receipt');
   }
   if (saved.payload_hash !== hash) reject(409, 'id_conflict');
   // 書き込み済みで応答だけが失われた場合、自分が保存した行だけを新規受付として引き継ぐ。
-  if (results[0].rowsAffected === 1 || (recovering && JSON.parse(saved.payload_json)?._attempt === attemptId)) return 201;
-  return 200;
+  const recovered = recovering ? JSON.parse(saved.payload_json) : null;
+  const created = results[0].rowsAffected === 1 || (recovering && recovered?._attempt === attemptId);
+  const notified = recovering ? recovered?._notified : saved.notified;
+  const age = now.getTime() - Date.parse(saved.received_at);
+  return { status: created ? 201 : 200, shouldNotify: !notified && (created || (age >= 0 && age <= 24 * HOUR)) };
+}
+
+async function recordNotification(client, id, jobs) {
+  const results = await Promise.allSettled(jobs);
+  // 自動返信や件数の集計だけでは、運営にこの受付が届いたことにはならない。
+  if (!results.some(result => result.status === 'fulfilled' && result.value.sent.includes('notify'))) return;
+  try {
+    await client.batch([{
+      sql: "UPDATE contact_submissions SET payload_json = json_set(payload_json, '$._notified', 1) WHERE id = ?",
+      args: [id],
+    }], 'write');
+  } catch {
+    console.error(JSON.stringify({ event: 'notify_mark_failed' }));
+  }
 }
 
 export async function handleContact({ request, env, waitUntil }, dependencies = {}) {
@@ -179,26 +197,26 @@ export async function handleContact({ request, env, waitUntil }, dependencies = 
     });
     const now = new Date(), limits = guardLimits(env);
     const attemptId = crypto.randomUUID();
-    let keys, status, guardFailed = false;
+    let keys, receipt, guardFailed = false;
     try {
       keys = await sourceKeys(request, env.TURNSTILE_SECRET_KEY, now);
-      status = await saveSubmission(client, submission, now, { keys, sourceLimit: limits.sourcePerHour, attemptId });
+      receipt = await saveSubmission(client, submission, now, { keys, sourceLimit: limits.sourcePerHour, attemptId });
     } catch (error) {
       if (error instanceof ContactError) throw error;
       // 件数の照合ができなくても、保存が確認できた新規受付は運営へ届ける。
       guardFailed = true;
       console.error(JSON.stringify({ event: 'source_guard_failed' }));
-      status = await saveSubmission(client, submission, now, { keys, attemptId });
+      receipt = await saveSubmission(client, submission, now, { keys, attemptId });
     }
+    const { status, shouldNotify } = receipt;
     if (status === 429) return reply(429, {
       error: 'source_rate_limited', message: '同じネットワークからの受付が続いています。1時間ほど待ってからもう一度お試しください。',
     }, { 'Retry-After': String(HOUR / 1000) });
-    // 201 は新規保存。200 は同じ内容の再送で、行は増えていない。再送のたびに
-    // 相談者へ自動返信やチャットが届くのを避けるため、新規のときだけ送る。
+    // 保存後に応答を失った場合も、未通知の再送には新規と同じ送信制限を適用する。
     // メールとチャットは独立。片方の設定が無くても、ある方は送る。
     const fetcher = dependencies.fetch || fetch;
-    const mail = status === 201 ? mailConfiguration(env) : null;
-    const chat = status === 201 ? chatConfiguration(env) : null;
+    const mail = shouldNotify ? mailConfiguration(env) : null;
+    const chat = shouldNotify ? chatConfiguration(env) : null;
     // 保存はできたのに運営へメールが届かない状態。気づけるように、足りない設定の名前だけを残す。
     if (status === 201 && !mail) console.error(JSON.stringify({ event: 'mail_unconfigured', missing: missingMailSettings(env) }));
     if (mail || chat) {
@@ -206,9 +224,13 @@ export async function handleContact({ request, env, waitUntil }, dependencies = 
       const jobs = [];
       if (mail) jobs.push(notifySubmission(mail, submission, fetcher, plan));
       if (chat) jobs.push(notifyChat(chat, submission, plan, fetcher));
-      // 送信の完了を待たずに受付番号を返す。どちらの成否も受付を左右しない。
-      const sending = Promise.all(jobs.map(job => Promise.resolve(job).then(() => {}, () => {})));
-      if (waitUntil) waitUntil(sending); else await sending;
+      const sending = recordNotification(client, submission.id, jobs);
+      if (waitUntil) {
+        // 受付番号は先に返し、印の書き込みが終わってから接続を閉じる。
+        const pendingClient = client;
+        waitUntil(sending.finally(() => pendingClient.close()));
+        client = null;
+      } else await sending;
     }
     return reply(status, { received: true, mode: 'cloud', id: submission.id });
   } catch (error) {
