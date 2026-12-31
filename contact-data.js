@@ -90,6 +90,9 @@
   // 正規表現は \u エスケープだけで書く（方向制御文字そのものをソースに書かない）。
   var UNSAFE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
   var LINE_BREAK = /[\t\r\n\u2028\u2029]/;
+  // ブラウザ標準（HTML の input type="email"）と同じ検査。違いは、ドメインに「.」を1つ以上求めることだけ（name@gmail のような書きかけを止める）。
+  // @ より前の「..」や末尾の「.」は、昔の携帯電話のアドレスに実在し、標準の検査も通すので弾かない。
+  var EMAIL = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
   // 短いフォームの「お店のリンク」。ホームページ・Instagram・Googleマップなどを、1行に1つずつ書いてもらう。
   // 公開されている http / https のURLだけを受け、? 以降と # 以降は保存しない（相談メモのURL欄と同じ決まり）。
   var LINKS = { text: 600, line: 300, count: 5 };
@@ -153,7 +156,7 @@
       if (!value.company) errors.company = '会社名を入力してください。';
       if (!value.notes) errors.notes = 'ご提案の内容を入力してください。';
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) errors.email = 'メールアドレスを例の形式で入力してください（例：you@example.com）。';
+    if (!EMAIL.test(value.email)) errors.email = 'メールアドレスは、半角で例の形式のとおりに入力してください（例：you@example.com）。';
     if (mode !== 'quick' && !contactFields.area.options.includes(value.area)) errors.area = 'ご相談の地域を選んでください。';
     if (value.referral && !contactFields.referral.options.includes(value.referral)) errors.referral = '知ったきっかけを選択肢から選んでください。';
     if (value.phone && (!/^[0-9+()\-\s]{6,30}$/.test(value.phone) || value.phone.replace(/\D/g, '').length < 6)) errors.phone = '電話番号は半角数字で入力してください。ハイフン・括弧・＋も使えます。';

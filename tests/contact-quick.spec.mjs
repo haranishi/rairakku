@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import addresses from './email-addresses.cjs';
 
 for (const [code, message] of [[429, '1時間ほど待って'], [422, '各項目を確認'], [409, '同じ受付番号'], [403, '安全確認ができませんでした']]) {
   test('クラウドの' + code + 'で入力を残し安全確認をやり直す', async ({ page }) => {
@@ -648,6 +649,32 @@ test('ご用件4種（相談・見積もり・オンライン・営業）の切�
   await expect(page.locator('#quick-done-mail')).toBeHidden();
   expect(sent[2].answers).toEqual({ purpose: 3 });
   expect('slots' in sent[2].contact).toBe(false);
+});
+
+test('メールアドレスの検査は、このブラウザの標準の検査と同じ結果になる', async ({ page }) => {
+  await open(page);
+  const judge = list => page.evaluate(emails => emails.map(email => {
+    const input = Object.assign(document.createElement('input'), { type: 'email', value: email });
+    const errors = window.LilacContactData.validateContactFields({ name: 'A', email }, true, 'quick').errors;
+    return { email, browser: input.checkValidity(), site: !errors.email };
+  }), list);
+  for (const [list, browser, site] of [[addresses.accepted, true, true], [addresses.rejected, false, false], [addresses.stricter, true, false]]) {
+    // 標準の検査は、日本語ドメインを英数字に直してから見るブラウザがある。ここでは英数字の書き方だけを比べる。
+    expect(await judge(list)).toEqual(list.map(email => ({ email, browser, site })));
+  }
+});
+
+test('書き間違えたメールアドレスは、送る前に欄の下で知らせる', async ({ page }) => {
+  const sent = [];
+  await page.route('**/api/contact', route => { sent.push(1); return route.abort(); });
+  await open(page); await fill(page);
+  await page.locator('#quick-email').fill('name@example..invalid');
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-email-error')).toContainText('半角');
+  await expect(page.locator('#quick-email')).toBeFocused();
+  await page.locator('#quick-email').fill('name@example.invalid');
+  await expect(page.locator('#quick-email-error')).toBeEmpty();
+  expect(sent).toEqual([]);
 });
 
 for (const width of [320, 390, 1440]) {

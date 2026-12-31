@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const data = require('../../contact-data.js');
+const addresses = require('../email-addresses.cjs');
 
 const quickContact = () => ({ name: ' Test ', email: ' test@example.invalid ', company: '', notes: '' });
 test('quickは地域なしで送れ、空の項目を補う', () => {
@@ -32,6 +33,15 @@ test('quickは必須・形式・同意・長さを検査する', () => {
   for (const key of ['name', 'email', 'company', 'notes']) {
     assert.ok(data.validateContactFields({ ...quickContact(), [key]: 'a'.repeat(data.contactFields[key].max + 1) }, true, 'quick').errors[key]);
   }
+});
+test('正しいメールアドレスは弾かず、書き間違いは送る前に止める（2つのフォーム共通）', () => {
+  const both = email => [data.validateContactFields({ ...quickContact(), email }, true, 'quick'), data.validateContactFields({ ...contact(), email }, true)];
+  for (const email of addresses.accepted) for (const result of both(email)) {
+    assert.equal(result.errors.email, undefined, email);
+    assert.equal(result.value.email, email, '書いたとおりに残す');
+  }
+  assert.equal(addresses.accepted.at(-1).length, data.contactFields.email.max, '上限いっぱいの長さも試す');
+  for (const email of [...addresses.rejected, ...addresses.stricter]) for (const result of both(email)) assert.match(result.errors.email || '', /半角.*you@example\.com/, email);
 });
 test('quickのURL・電話・地域・きっかけは空文字か未指定だけ', () => {
   for (const key of ['url', 'phone', 'area', 'referral']) for (const value of ['https://example.invalid/', '0123456789', '県外・オンラインを希望', 'Instagram', ' ', null, 0, false, []]) {
