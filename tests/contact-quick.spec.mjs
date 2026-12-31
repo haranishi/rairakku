@@ -62,7 +62,7 @@ test.beforeEach(async ({ page }) => {
 async function open(page) {
   await page.goto('/index.html?skip-loader#contact');
   await expect(page.locator('#quick-submit')).toBeEnabled();
-  // 相談メモの入口は、接続の確認が済んでから描き直される。その前に押すと、押した相手が消えて空振りする（負荷が高いときだけ起きる）。
+  // 相談メモの入口は、接続の確認が済む（または2.5秒たつ）と押せるようになる。
   await expect(page.locator('#wizard-start')).toBeEnabled();
 }
 async function fill(page) {
@@ -328,22 +328,58 @@ for (const mail of [false, true]) {
   });
 }
 
-for (const failure of ['404', 'not-ready']) {
-  test('停止中の案内と再接続（' + failure + '）', async ({ page }) => {
+// 「停止中」と書くのは、受付が止めていると答えたときだけ。確かめられないだけのときは、そう決めつけない。
+for (const [failure, shown, hidden, label] of [
+  ['404', 'unreachable', 'stopped', '受付に接続できませんでした'],
+  ['not-ready', 'stopped', 'unreachable', '現在、フォームの送信を停止しています'],
+]) {
+  test('送れないときの案内と再接続（' + failure + '）', async ({ page }) => {
     if (failure === '404') await page.route('**/api/runtime', route => route.fulfill({ status: 404, body: '' }));
     else await cloud(page, false);
     await page.goto('/index.html?skip-loader#contact');
     await expect(page.locator('#quick-offline')).toBeVisible();
-    await expect(page.locator('#quick-offline')).toContainText('メール・電話・Instagram');
+    await expect(page.locator('#quick-' + shown)).toBeVisible();
+    await expect(page.locator('#quick-' + shown)).toContainText('メール・電話・Instagram');
+    await expect(page.locator('#quick-' + hidden)).toBeHidden();
+    await expect(page.locator('#quick-submit')).toHaveText(label);
     await expect(page.locator('#quick-submit')).toBeDisabled();
     await expect(page.locator('.contact-channels a')).toHaveCount(3);
     await page.locator('#quick-name').fill('再接続の確認');
     await page.unroute('**/api/runtime');
     await page.locator('#quick-reconnect').click();
     await expect(page.locator('#quick-submit')).toBeEnabled();
+    await expect(page.locator('#quick-offline')).toBeHidden();
     await expect(page.locator('#quick-name')).toHaveValue('再接続の確認');
   });
 }
+
+test('返事が遅いだけなら「停止中」と出さず、届いたら送れる', async ({ page }) => {
+  let answer; const answered = new Promise(resolve => { answer = resolve; });
+  await page.route('**/api/runtime', async route => { await answered; await route.fulfill({ json: { mode: 'local', mail: false } }); });
+  await page.goto('/index.html?skip-loader#contact');
+  // 以前は、ここ（2.5秒）で打ち切って「停止中」と出していた。
+  await expect(page.locator('#quick-submit')).toHaveText('通信に時間がかかっています…');
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  await expect(page.locator('#wizard-start')).toBeEnabled();
+  await expect(page.locator('#wizard-availability')).toContainText('受付の状態を確認しています');
+  await page.locator('#quick-name').fill('待つ間に入力');
+  answer();
+  await expect(page.locator('#quick-submit')).toBeEnabled();
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  await expect(page.locator('#quick-name')).toHaveValue('待つ間に入力');
+  await expect(page.locator('#wizard-availability')).toContainText('ローカル確認用');
+});
+
+test('1回目の確認が失敗しても、何も押さずにつながる', async ({ page }) => {
+  let asked = 0;
+  // ホームには、確認をするフォームが2つある。それぞれの1回目を失敗させる。
+  await page.route('**/api/runtime', route => ++asked <= 2 ? route.abort() : route.fulfill({ json: { mode: 'local', mail: false } }));
+  await page.goto('/index.html?skip-loader#contact');
+  await expect(page.locator('#quick-submit')).toBeEnabled();
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  await expect(page.locator('#wizard-availability')).toContainText('ローカル確認用');
+  expect(asked).toBe(4);
+});
 
 test('相談メモを閉じると入力が戻る', async ({ page }) => {
   await open(page); await fill(page);

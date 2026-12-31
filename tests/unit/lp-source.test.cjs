@@ -434,8 +434,8 @@ test('U7: ビルド・ローカル配信・計測・サイトマップ・容量�
   const server = read('scripts/local-server.mjs');
   assert.match(server, /\['lp\.html', 'lp\.css', 'lp-draft\.js', 'lp-b\.html', 'lp-b\.css'\]\.forEach\(f => files\.add\(f\)\);\nconst pages/);
   const scripts = elements(lp, 'script').map(n => attr(n, 'src')).filter(Boolean);
-  assert.ok(scripts.includes('contact-quick.js?v=5'));
-  assert.ok(scripts.indexOf('lp-draft.js?v=6') > scripts.indexOf('contact-quick.js?v=5'));
+  assert.ok(scripts.includes('contact-quick.js?v=6'));
+  assert.ok(scripts.indexOf('lp-draft.js?v=6') > scripts.indexOf('contact-quick.js?v=6'));
   assert.match(read('sitemap.xml'), /<loc>https:\/\/rairakku\.com\/lp<\/loc>/);
   assert.match(read('site-events.js'), /var pages = \[[^\]]*'lp'/);
   assert.match(read('scripts/phrase-wrap.mjs'), /DEFAULT_FILES = \['index.html', 'lp.html', 'start.html', 'lp-b.html'\]/);
@@ -465,7 +465,7 @@ test('U10: LPのかんたん相談フォームはcontact-quick.js・contact-data
     'quick-status', 'quick-fields', 'quick-title', 'quick-name', 'quick-email', 'quick-industry',
     'quick-notes', 'quick-notes-count', 'quick-company', 'quick-deliverable', 'quick-links',
     'quick-consent', 'quick-policy-cloud', 'quick-policy-local', 'quick-security', 'quick-challenge',
-    'quick-challenge-status', 'quick-challenge-retry', 'quick-offline', 'quick-reconnect',
+    'quick-challenge-status', 'quick-challenge-retry', 'quick-offline', 'quick-stopped', 'quick-unreachable', 'quick-reconnect',
     'quick-error', 'quick-hint', 'quick-submit', 'quick-done', 'quick-done-title',
     'quick-done-mail', 'quick-done-nomail', 'quick-done-local', 'quick-receipt', 'quick-reset',
   ]) {

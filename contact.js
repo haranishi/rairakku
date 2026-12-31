@@ -5,7 +5,7 @@
   if (!host || !data) return;
   var answers = {}, values = { name: '', email: '', company: '', url: '', phone: '', notes: '', area: '', referral: '' };
   var current = 'intent', started = false, editing = false, consent = false, sending = false, finished = false;
-  var requestId = null, localReady = false, checkFinished = false, checking = false, validationShown = false;
+  var requestId = null, localReady = false, canStart = false, checking = false, validationShown = false;
   var cloudReady = false, cloudConfig = {}, challengeToken = '', challengeId = null, challengeLoading = null, challengeGeneration = 0;
   var loopback = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   var form = document.createElement('form');
@@ -36,7 +36,40 @@
   }
   function note(text) { return el('p', text, 'wizard-note'); }
   function ready() { return localReady || cloudReady; }
-  function sendLabel() { return localReady ? 'このPCに確認用として保存' : cloudReady ? 'この内容で相談を送信する' : loopback ? 'ローカルサーバーで送信を確認' : '現在、フォームの送信を停止しています'; }
+  // 送れないあいだの文。「停止」と書くのは、サーバーが受け付けていないと答えたとき（stopped）だけ。
+  var connection = 'checking', waiting = {
+    checking: { send: '受付の状態を確認しています…', idle: '受付の状態を確認しています…', contact: '受付の状態を確認しています。入力はそのまま続けられます。' },
+    stopped: { send: '現在、フォームの送信を停止しています', idle: '現在、フォームの送信は停止中です。お急ぎの場合はメール・電話・Instagramをご利用ください。', contact: '現在、送信は停止中です。再読み込みすると入力内容は失われます。' },
+    unreachable: { send: loopback ? 'ローカルサーバーで送信を確認' : '受付に接続できませんでした', idle: '受付に接続できませんでした。最後の画面で、もう一度確認できます。お急ぎの場合はメール・電話・Instagramをご利用ください。', contact: '受付に接続できていません。再読み込みすると入力内容は失われます。' },
+  };
+  // 受付の状態で変わる所だけを書き換える。入力欄は作り直さないので、確認を待つ間に書いた文字もカーソルも、そのまま残る。
+  function showConnection() {
+    form.querySelector('.wizard-badge').textContent = localReady ? 'LOCAL PREVIEW · このPCだけに保存' : 'CONSULTATION · ご相談メモ';
+    if (finished) return;
+    if (!started) {
+      form.querySelector('#wizard-start').disabled = !canStart;
+      form.querySelector('#wizard-availability').textContent = localReady ? 'これはローカル確認用です。実際の連絡にはメール・電話・Instagramをご利用ください。' : cloudReady ? '最後にご連絡先を入力し、内容を確認して送信できます。' : 'メモはこの画面で作れます。' + waiting[connection].idle;
+      return;
+    }
+    if (current !== 'contact') return;
+    form.querySelector('#wizard-contact-note').textContent = localReady ? 'このフォームはローカル確認用です。保存しても相手には届きません。テストには架空の連絡先をご利用ください。' : cloudReady ? '送信した内容は、相談への回答・見積もりのためにお預かりします。' + (cloudConfig.mail === true ? '通常は、ご入力のアドレスに受付の確認メールをお送りします。' : '') + '送信前の入力はブラウザの保存領域には記録しません。' : waiting[connection].contact;
+    form.querySelector('#wizard-storage-note').textContent = localReady ? 'この確認では、このPC内にのみ保存します。' : '送信内容はCloudflare経由でTursoのデータベースに保存します。';
+    var security = form.querySelector('#wizard-security'), box = form.querySelector('#wizard-connection'), next = form.querySelector('#wizard-next');
+    removeChallenge(); security.replaceChildren(); box.replaceChildren();
+    next.textContent = localReady ? 'このPCに確認用として保存' : cloudReady ? 'この内容で相談を送信する' : waiting[connection].send;
+    next.disabled = !localReady; // 本番は、安全確認が済むまで押せない
+    if (cloudReady) {
+      var challenge = el('div'), message = note('安全確認を読み込んでいます…');
+      challenge.id = 'contact-challenge'; message.id = 'contact-challenge-status'; message.setAttribute('role', 'status');
+      security.append(note('不正な送信を防ぐため、Cloudflare Turnstileによる安全確認を行います。'), challenge, message, button('安全確認をやり直す', 'challenge-retry'));
+      mountChallenge();
+    } else if (!localReady && connection !== 'checking') {
+      var notice = note(loopback ? 'ローカルサーバーが見つかりません。起動後に、入力を消さず接続を確認できます。' : '現在、送信できません。入力内容を残したまま、接続を再確認できます。');
+      var reconnect = button(checking ? '接続を確認しています…' : loopback ? 'ローカルサーバーの接続を確認する' : '送信先の接続を確認する', 'reconnect');
+      notice.id = 'wizard-connection-note'; reconnect.disabled = checking;
+      box.append(notice, reconnect);
+    }
+  }
   function removeChallenge() {
     challengeGeneration++;
     if (challengeId !== null && window.turnstile) window.turnstile.remove(challengeId);
@@ -87,17 +120,15 @@
   function render(focus) {
     removeChallenge();
     form.replaceChildren();
-    var badge = el('p', localReady ? 'LOCAL PREVIEW · このPCだけに保存' : 'CONSULTATION · ご相談メモ', 'wizard-badge');
-    form.append(badge);
+    form.append(el('p', '', 'wizard-badge'));
     if (finished) {
       if (localReady) form.append(title('ご相談メモを、ローカルで受け付けました。'), el('p', 'メールは送信していません。予約も行われません。このPC内の確認用データとして保存しています。'), note('確認後は .local/inbox 内のデータを削除できます。'));
       else form.append(title('ご相談を受け付けました。'), el('p', cloudConfig.mail === true ? 'ご相談内容を保存しました。確認メールが見当たらない場合は、迷惑メールフォルダもご確認ください。再送は不要です。この時点では予約・契約は確定しません。' : 'ご相談内容を保存しました。自動返信メールは送信していません。この時点では予約・契約は確定しません。'), note('受付番号：' + requestId));
       form.append(button('もう一度確認する', 'restart', 'btn btn--primary'));
     } else if (!started) {
       form.append(title('話す前に、少しだけ整理。'), el('p', '何を頼めばいいか分からなくても大丈夫。選ぶだけで、あなたの「相談メモ」ができあがります。'), note('目安 2〜3分 ／ 途中で戻って変更できます'));
-      var start = button(Object.keys(answers).length ? '相談メモの作成を再開する' : '相談メモをつくる', 'start', 'btn btn--primary');
-      start.disabled = !checkFinished;
-      form.append(start, note(localReady ? 'これはローカル確認用です。実際の連絡にはメール・電話・Instagramをご利用ください。' : cloudReady ? '最後にご連絡先を入力し、内容を確認して送信できます。' : 'メモはこの画面で作れます。現在、フォームの送信は停止中です。お急ぎの場合はメール・電話・Instagramをご利用ください。'));
+      var availability = note(''); availability.id = 'wizard-availability';
+      form.append(button(Object.keys(answers).length ? '相談メモの作成を再開する' : '相談メモをつくる', 'start', 'btn btn--primary'), availability);
     } else {
       var route = data.route(answers), counted = route.filter(function (key) { return key !== 'theme'; });
       var count = counted.indexOf(current === 'theme' ? 'goal' : current) + 1;
@@ -113,15 +144,11 @@
       var error = el('p', '', 'wizard-error'); error.id = 'wizard-error'; error.setAttribute('role', 'alert'); form.append(error);
       var actions = el('div', undefined, 'wizard-actions');
       if (current !== 'intent') actions.append(button('戻る', 'back'));
-      actions.append(nextButton(current === 'contact' ? sendLabel() : current === 'summary' ? 'この内容で相談する' : current === 'theme' ? 'このテーマで進む' : '次へ'));
-      if (current === 'contact' && (!ready() || cloudReady)) actions.lastChild.disabled = true;
+      actions.append(nextButton(current === 'summary' ? 'この内容で相談する' : current === 'theme' ? 'このテーマで進む' : '次へ'));
       form.append(actions);
-      if (current === 'contact' && !ready()) {
-        var connection = note(loopback ? 'ローカルサーバーが見つかりません。起動後に、入力を消さず接続を確認できます。' : '現在、送信できません。入力内容を残したまま、接続を再確認できます。'); connection.id = 'wizard-connection-note';
-        form.append(connection, button(loopback ? 'ローカルサーバーの接続を確認する' : '送信先の接続を確認する', 'reconnect'));
-      }
-      if (current === 'contact' && cloudReady) mountChallenge();
+      if (current === 'contact') { var box = el('div'); box.id = 'wizard-connection'; form.append(box); }
     }
+    showConnection();
     if (focus) {
       var heading = form.querySelector('#wizard-title');
       heading.focus({ preventScroll: true });
@@ -230,7 +257,10 @@
     if (summary.textContent.indexOf('入力内容を確認してください') === 0) summary.textContent = count ? '入力内容を確認してください（' + count + '項目）。' : '';
   }
   function renderContact() {
-    form.append(title('最後に、ご連絡先を。'), note(localReady ? 'このフォームはローカル確認用です。保存しても相手には届きません。テストには架空の連絡先をご利用ください。' : cloudReady ? '送信した内容は、相談への回答・見積もりのためにお預かりします。' + (cloudConfig.mail === true ? '通常は、ご入力のアドレスに受付の確認メールをお送りします。' : '') + '送信前の入力はブラウザの保存領域には記録しません。' : '現在、送信は停止中です。再読み込みすると入力内容は失われます。'));
+    // 空の note・span・div は、受付の状態に合わせて showConnection が書く。
+    var intro = note(''), storage = el('span'), security = el('div');
+    intro.id = 'wizard-contact-note'; storage.id = 'wizard-storage-note'; security.id = 'wizard-security';
+    form.append(title('最後に、ご連絡先を。'), intro);
     field('name', 'お名前', 'text', true);
     field('email', 'メールアドレス', 'email', true);
     select('area', 'ご相談の地域', data.contactFields.area.options, true);
@@ -244,14 +274,9 @@
     var privacy = el('label', undefined, 'wizard-consent'), check = el('input'); check.type = 'checkbox'; check.name = 'consent'; check.required = true; check.checked = consent;
     var copy = el('span', '相談への回答・見積もりのために情報を利用することと、');
     var link = el('a', 'プライバシーポリシー'); link.href = 'privacy.html?skip-loader'; link.target = '_blank'; link.rel = 'noopener';
-    copy.append(link, document.createTextNode('（別タブ）に同意します。' + (localReady ? 'この確認では、このPC内にのみ保存します。' : '送信内容はCloudflare経由でTursoのデータベースに保存します。')));
+    copy.append(link, document.createTextNode('（別タブ）に同意します。'), storage);
     privacy.append(check, copy); form.append(privacy); addFieldError(form, check, 'consent');
-    if (cloudReady) {
-      form.append(note('不正な送信を防ぐため、Cloudflare Turnstileによる安全確認を行います。'));
-      var challenge = el('div'); challenge.id = 'contact-challenge';
-      var message = note('安全確認を読み込んでいます…'); message.id = 'contact-challenge-status'; message.setAttribute('role', 'status');
-      form.append(challenge, message, button('安全確認をやり直す', 'challenge-retry'));
-    }
+    form.append(security);
   }
   form.addEventListener('change', function (event) {
     var input = event.target;
@@ -337,36 +362,20 @@
   async function checkConnection(retry) {
     if (checking) return;
     checking = true;
-    if (retry && current === 'contact') readContact();
     var control = form.querySelector('#wizard-reconnect');
     if (control) { control.disabled = true; control.textContent = '接続を確認しています…'; }
-    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 2500);
-    try {
-      var response = await fetch('/api/runtime', { signal: controller.signal, cache: 'no-store' });
-      if (!response.ok) throw new Error('unavailable');
-      var runtime = await response.json();
-      localReady = loopback && runtime.mode === 'local' && runtime.mail === false;
-      cloudReady = runtime.mode === 'cloud' && runtime.ready === true && /^0x[A-Za-z0-9_-]{10,100}$/.test(runtime.turnstileSiteKey || '') && runtime.policyVersion === '2026-09-17-cloud';
-      cloudConfig = cloudReady ? runtime : {};
-    } catch (e) { localReady = false; cloudReady = false; cloudConfig = {}; }
-    finally {
-      clearTimeout(timeout); checking = false; checkFinished = true;
-      if (!retry) render();
-      else {
-        status.textContent = ready() ? '接続できました。入力内容はそのまま保存できます。' : loopback ? '接続できませんでした。npm run dev でローカルサーバーを起動してから、もう一度お試しください。' : '接続できませんでした。時間をおいて再度お試しいただくか、メールをご利用ください。';
-        var notice = form.querySelector('#wizard-connection-note'); if (notice) notice.textContent = status.textContent;
-        if (control) { control.disabled = false; control.textContent = loopback ? 'ローカルサーバーの接続を確認する' : '送信先の接続を確認する'; }
-        var next = form.querySelector('#wizard-next');
-        if (next && current === 'contact') {
-          next.disabled = !ready();
-          if (ready()) {
-            render(true);
-            var connected = note(status.textContent); connected.id = 'wizard-connection-note'; form.append(connected);
-            if (localReady) form.querySelector('#wizard-next').focus();
-          }
-        }
-      }
-    }
+    var result = await data.checkReceiver(loopback, function () { canStart = true; showConnection(); });
+    checking = false; canStart = true; connection = result.state;
+    localReady = connection === 'local'; cloudReady = connection === 'cloud'; cloudConfig = cloudReady ? result.runtime : {};
+    showConnection();
+    if (!retry) return;
+    status.textContent = ready() ? '接続できました。入力内容はそのまま保存できます。' : connection === 'stopped' ? '現在、フォームの送信は停止中です。時間をおいて再度お試しいただくか、メールをご利用ください。' : loopback ? '接続できませんでした。npm run dev でローカルサーバーを起動してから、もう一度お試しください。' : '接続できませんでした。時間をおいて再度お試しいただくか、メールをご利用ください。';
+    var box = form.querySelector('#wizard-connection');
+    if (!box) return; // 待つ間に、ほかの画面へ移っていた
+    var notice = form.querySelector('#wizard-connection-note') || note('');
+    notice.id = 'wizard-connection-note'; notice.tabIndex = -1; notice.textContent = status.textContent; box.prepend(notice);
+    // 押した再確認のボタンは作り直すので、行き場の無くなったフォーカスを次の操作へ移す。ほかの欄に書いている間は動かさない。
+    if (!form.contains(document.activeElement)) (form.querySelector(localReady ? '#wizard-next' : '#wizard-reconnect') || notice).focus({ preventScroll: true });
   }
   render();
   checkConnection(false);

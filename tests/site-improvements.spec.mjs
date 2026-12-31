@@ -40,6 +40,9 @@ async function select(page, key, value = 0) {
 }
 async function summary(page, intent = 0) {
   await open(page);
+  await answer(page, intent);
+}
+async function answer(page, intent = 0) {
   await page.locator('#wizard-start').click();
   await select(page, 'intent', intent);
   await select(page, 'industry');
@@ -448,6 +451,53 @@ test('サーバーの接続確認は入力・同意を保持し、自動で送�
   await expect(page.locator('#contact-form [name="consent"]')).toBeChecked();
   await expect(page.locator('#wizard-connection-note')).toContainText('接続できました');
   expect(sent).toHaveLength(0);
+});
+
+test('受付の確認を待つ間に書いた文字・カーソルを残したまま、送れるようになる', async ({ page }) => {
+  await cloudRuntime(page);
+  let release; const answered = new Promise(resolve => { release = resolve; });
+  await page.route('**/api/runtime', async route => { await answered; await route.fallback(); });
+  await summary(page); await fillContact(page);
+  await expect(page.locator('#wizard-next')).toBeDisabled();
+  await expect(page.locator('#wizard-next')).toHaveText('受付の状態を確認しています…');
+  await expect(page.locator('#wizard-reconnect')).toHaveCount(0);
+  const notes = page.locator('#contact-notes');
+  await notes.fill('書きかけの相談');
+  await notes.evaluate(node => { node.sameNode = true; node.setSelectionRange(2, 2); });
+  release();
+  await expect(page.locator('#wizard-next')).toHaveText('この内容で相談を送信する');
+  await expect(notes).toBeFocused();
+  expect(await notes.evaluate(node => [node.sameNode, node.value, node.selectionStart])).toEqual([true, '書きかけの相談', 2]);
+  await expect(page.locator('#contact-name')).toHaveValue('ローカル確認');
+  await expect(page.locator('#contact-form [name="consent"]')).toBeChecked();
+  await expect(page.locator('#wizard-next')).toBeDisabled();
+  await page.waitForFunction(() => typeof window.testChallenge?.callback === 'function');
+  await page.evaluate(() => window.testChallenge.callback('fixture-token'));
+  await expect(page.locator('#wizard-next')).toBeEnabled();
+});
+
+// 手元（127.0.0.1）では開発者向けの文が出るので、公開の名前で開いたときの文を見る。中身は手元のサーバーから返し、外へは出ない。
+for (const [name, runtime, idle, contact, send] of [
+  ['止めているとき', { mode: 'cloud', ready: false, mail: false }, '現在、フォームの送信は停止中です。', '現在、送信は停止中です。', '現在、フォームの送信を停止しています'],
+  ['つながらないとき', null, '受付に接続できませんでした。', '受付に接続できていません。', '受付に接続できませんでした'],
+]) test(`公開の名前で開いた相談メモ: ${name}の案内`, async ({ page, baseURL }) => {
+  await page.route('https://preview.example.invalid/**', async route => {
+    const { pathname, search } = new URL(route.request().url());
+    if (pathname !== '/api/runtime') return route.fulfill({ response: await route.fetch({ url: baseURL + pathname + search }) });
+    return runtime ? route.fulfill({ json: runtime }) : route.abort();
+  });
+  await page.goto('https://preview.example.invalid/index.html?skip-loader#contact');
+  await expect(page.locator('#wizard-availability')).toContainText(idle);
+  await expect(page.locator('#wizard-availability')).toContainText('メール・電話・Instagram');
+  await answer(page); await page.locator('#wizard-next').click();
+  await expect(page.locator('#wizard-contact-note')).toContainText(contact);
+  await expect(page.locator('#wizard-next')).toHaveText(send);
+  await expect(page.locator('#wizard-next')).toBeDisabled();
+  if (!runtime) await expect(page.locator('#contact-wizard')).not.toContainText('停止');
+  await page.locator('#wizard-reconnect').click();
+  await expect(page.locator('#wizard-connection-note')).toContainText(runtime ? '停止中です' : '接続できませんでした');
+  await expect(page.locator('#wizard-reconnect')).toBeEnabled();
+  await expect(page.locator('#wizard-reconnect')).toHaveText('送信先の接続を確認する');
 });
 
 test('テーマ変更は他の回答を残し、相談の目的に合った提案へ', async ({ page }) => {

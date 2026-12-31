@@ -46,7 +46,7 @@
     var purpose = currentPurpose();
     var key = purpose ? purpose.key : 'consult';
     if (localReady) return retry ? 'もう一度、このPCに保存' : 'このPCに確認用として保存';
-    if (!cloudReady) return '現在、フォームの送信を停止しています';
+    if (!cloudReady) return waitingLabels[connection];
     if (retry) {
       return key === 'consult' ? 'もう一度、相談を送信する' : key === 'estimate' ? 'もう一度、見積もりを依頼する' : key === 'online' ? 'もう一度、申し込む' : 'もう一度、営業のご連絡を送る';
     }
@@ -86,9 +86,11 @@
     if (consentPrefix) {
       consentPrefix.innerHTML = isSales ? 'ご提案の確認と<wbr>お返事の判断のために<wbr>情報を<wbr>利用することと、' : defaults.consentPrefix;
     }
-    if (!checking && !sending) submit.textContent = submitText(false);
+    if (!sending) submit.textContent = submitText(false);
   }
-  var localReady = false, cloudReady = false, cloudConfig = {}, checking = false, sending = false, finished = false;
+  // 送れないあいだのボタンの文。「停止」と書くのは、サーバーが受け付けていないと答えたとき（stopped）だけ。
+  var waitingLabels = { checking: '準備しています…', slow: '通信に時間がかかっています…', stopped: '現在、フォームの送信を停止しています', unreachable: '受付に接続できませんでした' };
+  var connection = 'checking', localReady = false, cloudReady = false, cloudConfig = {}, checking = false, sending = false, finished = false;
   var started = false, validationShown = false, focused = false, requestId = null;
   var challengeToken = '', challengeId = null, challengeLoading = null, challengeGeneration = 0, mounting = false;
   var loopback = /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
@@ -233,26 +235,19 @@
   });
   async function checkConnection() {
     if (checking || sending) return;
-    checking = true; removeChallenge(); localReady = false; cloudReady = false;
-    submit.textContent = '準備しています…'; updateButton(); node('reconnect').disabled = true;
-    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 2500);
-    try {
-      var response = await fetch('/api/runtime', { signal: controller.signal, cache: 'no-store' });
-      if (!response.ok) throw new Error('unavailable');
-      var runtime = await response.json();
-      localReady = loopback && runtime.mode === 'local' && runtime.mail === false;
-      cloudReady = runtime.mode === 'cloud' && runtime.ready === true && /^0x[A-Za-z0-9_-]{10,100}$/.test(runtime.turnstileSiteKey || '') && runtime.policyVersion === '2026-09-17-cloud';
-      cloudConfig = cloudReady ? runtime : {};
-    } catch (e) { localReady = false; cloudReady = false; cloudConfig = {}; }
-    finally {
-      clearTimeout(timeout); checking = false;
-      node('reconnect').disabled = false; node('offline').hidden = ready();
-      node('security').hidden = !cloudReady || !focused;
-      form.querySelector('.quick-badge').textContent = localReady ? 'LOCAL PREVIEW · このPCだけに保存' : 'QUICK CONTACT · かんたん相談';
-      node('policy-cloud').hidden = localReady; node('policy-local').hidden = !localReady;
-      submit.textContent = submitText(false);
-      updateButton(); if (focused) mountChallenge();
-    }
+    checking = true; connection = 'checking'; removeChallenge(); localReady = false; cloudReady = false;
+    submit.textContent = submitText(false); updateButton();
+    node('reconnect').disabled = true; node('reconnect').textContent = '接続を確認しています…';
+    var result = await data.checkReceiver(loopback, function () { connection = 'slow'; submit.textContent = submitText(false); });
+    checking = false; connection = result.state;
+    localReady = connection === 'local'; cloudReady = connection === 'cloud'; cloudConfig = cloudReady ? result.runtime : {};
+    node('reconnect').disabled = false; node('reconnect').textContent = '送信先の接続を確認する';
+    node('stopped').hidden = connection !== 'stopped'; node('unreachable').hidden = connection !== 'unreachable'; node('offline').hidden = ready();
+    node('security').hidden = !cloudReady || !focused;
+    form.querySelector('.quick-badge').textContent = localReady ? 'LOCAL PREVIEW · このPCだけに保存' : 'QUICK CONTACT · かんたん相談';
+    node('policy-cloud').hidden = localReady; node('policy-local').hidden = !localReady;
+    submit.textContent = submitText(false);
+    updateButton(); if (focused) mountChallenge();
   }
   form.addEventListener('submit', async function (event) {
     event.preventDefault();

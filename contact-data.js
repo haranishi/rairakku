@@ -212,7 +212,34 @@
     }
     return recommendation(answers.deliverable === 6 ? { intent: 2 } : { intent: 0, deliverable: answers.deliverable });
   }
-  var data = { purposes: purposes, questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields, quickRoute: quickRoute, quickRouteFor: quickRouteFor, validQuickAnswers: validQuickAnswers, quickTheme: quickTheme, quickRecommendation: quickRecommendation };
+  // 受付の状態を /api/runtime に聞く（画面の3つのフォームで共通）。返事が遅い・届かないだけのときに「停止中」と決めつけない。
+  // state: local / cloud（送れる）・stopped（サーバーが受け付けていないと答えた）・unreachable（確かめられなかった）
+  function receiverState(runtime, loopback) {
+    if (loopback && runtime.mode === 'local' && runtime.mail === false) return 'local';
+    if (runtime.mode === 'cloud' && runtime.ready === true && /^0x[A-Za-z0-9_-]{10,100}$/.test(runtime.turnstileSiteKey || '') && runtime.policyVersion === '2026-09-17-cloud') return 'cloud';
+    return runtime.ready === false ? 'stopped' : 'unreachable';
+  }
+  async function askReceiver(loopback) {
+    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 10000);
+    try {
+      var response = await fetch('/api/runtime', { signal: controller.signal, cache: 'no-store' });
+      if (!response.ok) throw new Error('unavailable');
+      var runtime = await response.json();
+      return { state: receiverState(runtime, loopback), runtime: runtime };
+    } catch (e) { return { state: 'unreachable', runtime: {} }; }
+    finally { clearTimeout(timeout); }
+  }
+  // 1回に10秒まで待ち、確かめられなければ、少し置いて自動で2回までやり直す。onSlow は、2.5秒たっても決まらないときに1度だけ呼ぶ。
+  async function checkReceiver(loopback, onSlow) {
+    var pauses = [800, 2000], slow = setTimeout(onSlow, 2500), result = await askReceiver(loopback);
+    while (result.state === 'unreachable' && pauses.length) {
+      await new Promise(function (resolve) { setTimeout(resolve, pauses.shift()); });
+      result = await askReceiver(loopback);
+    }
+    clearTimeout(slow);
+    return result;
+  }
+  var data = { purposes: purposes, questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields, quickRoute: quickRoute, quickRouteFor: quickRouteFor, validQuickAnswers: validQuickAnswers, quickTheme: quickTheme, quickRecommendation: quickRecommendation, checkReceiver: checkReceiver };
   if (typeof module !== 'undefined' && module.exports) module.exports = data;
   else root.LilacContactData = data;
 })(typeof window === 'undefined' ? globalThis : window);
