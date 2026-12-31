@@ -7,6 +7,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/(.*)", "destination": "https://rairakku.pages.dev/$1", "permanent": true }
+    { "source": "/(.*)", "destination": "https://rairakku.com/$1", "permanent": true }
   ]
 }
