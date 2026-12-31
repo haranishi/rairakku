@@ -191,9 +191,11 @@ test('ホームページ案の挿入見出しと、送信した notes を判定�
 test('analytics.js は、主なページだけが、site-events.js より前に読む（製品ページ・そのプライバシーページは読まない）', () => {
   for (const page of MAIN_PAGES) {
     const html = read(`${page}.html`);
-    assert.match(html, /<script defer src="ads-config\.js"><\/script>\s*<script defer src="analytics\.js\?v=2"><\/script>/);
+    // 404 は、深いURL（/a/b など）でも表示されるので、先頭に / を付けて読む。
+    const tag = file => `<script defer src="${page === '404' ? '/' : ''}${file}"></script>`;
+    assert.ok(html.replace(/>\s+</g, '><').includes(tag('ads-config.js') + tag('analytics.js?v=2')), `${page}: ads-config.js を analytics.js の直前に読む`);
     assert.equal(html.split('ads-config.js').length - 1, 1);
-    const a = html.indexOf('<script defer src="analytics.js?v=2"></script>'), b = html.indexOf('<script defer src="site-events.js?v=4"></script>');
+    const a = html.indexOf(tag('analytics.js?v=2')), b = html.indexOf(tag('site-events.js?v=4'));
     assert.ok(a > 0 && b > a, `${page}: analytics.js を site-events.js の前に読む`);
     assert.equal(html.split('analytics.js').length - 1, 1, `${page}: 1回だけ`);
   }

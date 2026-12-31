@@ -77,9 +77,10 @@ async function resolveMounted(pathname) {
   return types[path.extname(relative)] ? { relative } : null;
 }
 
-async function replyMountedNotFound(req, res) {
+// 見つからないとき（配らないファイルを含む）は、Cloudflare Pages と同じく、いちばん近い 404.html を 404 で返す。
+async function replyNotFound(req, res, file) {
   let page;
-  try { page = await readFile(path.resolve(root, 'lab/404.html')); } catch { return reply(res, 404, { error: 'not_found' }); }
+  try { page = await readFile(path.resolve(root, file)); } catch { return reply(res, 404, { error: 'not_found' }); }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Content-Length', page.length);
   res.writeHead(404);
@@ -151,11 +152,10 @@ const server = http.createServer(async (req, res) => {
       // 個人サイト（/lab/）。ビルド済みの静的ファイルを、Cloudflare Pages と同じ挙動（/lab → 308 /lab/）で配る。
       const hit = await resolveMounted(pathname);
       if (hit?.redirect) { res.writeHead(308, { Location: hit.redirect }); return res.end(); }
-      // 見つからないとき（manifest・隠しファイルなど配らないものを含む）は、Cloudflare Pages と同じく、いちばん近い 404.html（lab/404.html）を 404 で返す。
-      if (!hit || !(await stat(path.resolve(root, hit.relative)).then(info => info.isFile(), () => false))) return replyMountedNotFound(req, res);
+      if (!hit || !(await stat(path.resolve(root, hit.relative)).then(info => info.isFile(), () => false))) return replyNotFound(req, res, 'lab/404.html');
       relative = hit.relative;
     } else if (!path.extname(relative)) relative += '.html';
-    if (!mounted && !files.has(relative) && !(relative.startsWith('assets/') && relative.split('/').every(p => p && !p.startsWith('.')) && types[path.extname(relative)])) return reply(res, 404, { error: 'not_found' });
+    if (!mounted && !files.has(relative) && !(relative.startsWith('assets/') && relative.split('/').every(p => p && !p.startsWith('.')) && types[path.extname(relative)])) return replyNotFound(req, res, '404.html');
     const target = path.resolve(root, relative);
     if (!target.startsWith(root + path.sep)) return reply(res, 404, { error: 'not_found' });
     let info;

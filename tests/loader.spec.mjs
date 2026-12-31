@@ -222,7 +222,8 @@ test('9. 他ページのローダーは従来のまま（Bloom は index だけ�
     await expect(page.locator('.loader')).toBeVisible();
     await expect(page.locator('.loader--bloom')).toHaveCount(0);
     await expect(page.locator('.loader__video')).toHaveCount(0);
-    await expect(page.locator('.loader__emblem')).toHaveAttribute('src', 'assets/emblem-trans.webp');
+    // 404 は、深いURL（/a/b など）でも表示されるので、先頭に / を付けて読む。
+    await expect(page.locator('.loader__emblem')).toHaveAttribute('src', `${file === '404.html' ? '/' : ''}assets/emblem-trans.webp`);
   }
 });
 
