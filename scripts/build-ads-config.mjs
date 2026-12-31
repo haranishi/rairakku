@@ -31,6 +31,13 @@ function setting(name, pattern) {
   }
 }
 
+// 本人が広告の計測を許可した日。ID とラベルがそろっていても、これが無ければ有効にしない（許可が出るまで本番では動かさない約束）。
+const approvalKey = 'GOOGLE_ADS_APPROVED_ON';
+const approvedOn = setting(approvalKey, /^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+if (approvedOn > new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' })) {
+  console.error(`ads-config: ${approvalKey} が未来の日付です。許可が出た日を書いてください。`);
+  process.exit(1);
+}
 const id = setting('GOOGLE_ADS_ID', /^AW-\d{9,12}$/);
 const labels = {};
 for (const kind of ['draft', 'consult']) {
@@ -38,10 +45,12 @@ for (const kind of ['draft', 'consult']) {
   if (label) labels[kind] = label;
 }
 const kinds = Object.keys(labels);
-const config = id && kinds.length ? { id, labels } : null;
+const config = id && kinds.length && approvedOn ? { id, labels } : null;
 writeFileSync(path.join(outDir, 'ads-config.js'),`window.LilacAdsConfig = ${JSON.stringify(config)};\n`);
 if (config) {
-  console.log(`ads-config: 有効（${id}、ラベル: ${kinds.join(', ')}）`);
+  console.log(`ads-config: 有効（${id}、ラベル: ${kinds.join(', ')}、許可日: ${approvedOn}）`);
+} else if (id && kinds.length) {
+  console.log(`ads-config: 無効（本人の許可 ${approvalKey} が未設定）`);
 } else if (id) {
   console.warn('ads-config: 警告：コンバージョンのラベルを1つ以上設定してください。');
   console.log('ads-config: 無効（ラベル未設定）');
