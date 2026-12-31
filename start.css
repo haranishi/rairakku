@@ -126,6 +126,7 @@ html:has(.start-page) { scroll-padding-top:0; }
 .start-form #quick-submit { margin-top:14px; }
 .start-form #quick-submit:disabled { opacity:.62; cursor:not-allowed; background:var(--ink); color:var(--surface); }
 .start-footer { background:var(--ink); color:var(--paper); padding:46px 0 36px; }
+.start-footer :focus-visible { outline-color:var(--gold-l); }
 .start-footer-top { display:flex; justify-content:space-between; gap:24px; }
 .start-footer-name { font:600 28px/1.4 var(--f-serif-en); color:var(--gold-l); }
 .start-tagline { font:italic 500 22px/1.6 var(--f-serif-en); color:var(--gold-l); margin-top:10px; }
