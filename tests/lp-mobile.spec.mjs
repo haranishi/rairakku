@@ -195,15 +195,9 @@ for (const width of [320, 360, 390, 430]) test(`E1b: ${width}pxの比較表は�
   expect(bigPrices.map(p => p.text)).toEqual(['0円', '6,000円〜']);
   // 1行の高さは文字の約1.55〜1.7倍（WebKitは混在した小さい文字の分だけ少し高い）。2行に折れると3倍を超える
   for (const p of bigPrices) expect(p.height, p.text).toBeLessThan(p.numSize * 2);
-  // 条件の注（.lp-sub）と※の注は小さくしすぎない（景品表示法の打消し表示。デザイン案より小さくしない下限）
-  const smallest = await page.evaluate(() => {
-    const min = sel => Math.min(...[...document.querySelectorAll(sel)].map(el => parseFloat(getComputedStyle(el).fontSize)));
-    return { sub: min('#compare .lp-sub'), mark: min('#compare .lp-compare-mark') };
-  });
-  expect(smallest.sub).toBeGreaterThanOrEqual(9.5);
-  expect(smallest.mark).toBeGreaterThanOrEqual(10.5);
+  // 文字の大きさの下限（13px）は E1c で、すべての条件の注について確かめる。
   const lines = await lineTexts(page, '#compare .lpa-cmp__em, #compare .lp-sub, #compare tbody td:nth-child(n+3)');
-  for (const term of ['最短3日', '5ページまで', 'ドメイン代別', '月590円〜']) {
+  for (const term of ['最短3日', '5ページまで', 'ドメイン代別', '月額内', '保証しません', '月590円〜']) {
     const count = s => s.split(term).length - 1;
     let seen = 0;
     for (const item of lines) {
@@ -214,6 +208,23 @@ for (const width of [320, 360, 390, 430]) test(`E1b: ${width}pxの比較表は�
     }
     expect(seen, `${term} が比較表に無い`).toBeGreaterThan(0);
   }
+});
+
+// E1c: 「0円」「6,000円」などに付く条件（5ページまで・ドメイン代別・税込・解約後の扱いなど）は、どの幅でも13px以上で読める。
+// 大きな数字だけが伝わって条件が読み飛ばされないように（打消し表示）。/lp-b と同じ下限。
+for (const width of [320, 375, 430, 768, 1024, 1440]) test(`E1c: ${width}pxで、料金・期間・範囲の条件は13px以上`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 });
+  await open(page, '&mo=off');
+  await page.locator('.lpa-pricing__details').evaluate(el => { el.open = true; });
+  const notes = await page.evaluate(selectors => selectors.map(selector => {
+    const found = [...document.querySelectorAll(selector)];
+    return { selector, visible: found.length > 0 && found.every(el => el.getClientRects().length > 0), smallest: Math.min(...found.map(el => parseFloat(getComputedStyle(el).fontSize))) };
+  }), ['.lpa-fv__tax', '.lpa-fv__note', '.lpa-lead', '.price-card .amount small', '.lp-price-mark', '.lpa-pricing__chips li', '.lpa-pricing__details dd', '#compare .lp-sub', '.lp-compare-mark', '.lp-flow__note', '.lpa-form-note']);
+  for (const note of notes) {
+    expect(note.visible, note.selector).toBe(true);
+    expect(note.smallest, note.selector).toBeGreaterThanOrEqual(13);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
 });
 
 for (const width of [320, 390, 768, 1024, 1280]) test(`公開の流れに直接移動できる（${width}px）`, async ({ page }) => {
