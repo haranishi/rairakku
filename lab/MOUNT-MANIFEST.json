@@ -79,8 +79,8 @@
     },
     {
       "path": "about/index.html",
-      "bytes": 26207,
-      "sha256": "efb966adb794ed9d8d9933f6319eaf4970c9508d0710bc2fbfaf0df18085da97"
+      "bytes": 26217,
+      "sha256": "19025113e782130dfd8306efa6342511296b8edb97142347543e1f60677bce43"
     },
     {
       "path": "favicon.svg",
@@ -104,13 +104,13 @@
     },
     {
       "path": "index.html",
-      "bytes": 32936,
-      "sha256": "41e0681baaf0ab629743b1312f6da14fc2cf4ae9b5610fa251606c941c76d7c0"
+      "bytes": 32946,
+      "sha256": "bd2d7d4e074616950c92adac733f3e48dde1bf7f1b6d1d6ff962222aee2b808f"
     },
     {
       "path": "links/index.html",
-      "bytes": 9452,
-      "sha256": "13f1789897613304f2e5f7b0a25d2e98f7ee20822903855132016937bdd9a2c5"
+      "bytes": 9457,
+      "sha256": "8d011a431a4f49e153e7d59066b58a216339e512bf633484a4f837955e1182e8"
     },
     {
       "path": "og-v3.png",
