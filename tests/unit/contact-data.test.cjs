@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const data = require('../../contact-data.js');
+const addresses = require('../email-addresses.cjs');
 
 const quickContact = () => ({ name: ' Test ', email: ' test@example.invalid ', company: '', notes: '' });
 test('quickは地域なしで送れ、空の項目を補う', () => {
@@ -31,6 +32,27 @@ test('quickは必須・形式・同意・長さを検査する', () => {
   assert.ok(data.validateContactFields(quickContact(), false, 'quick').errors.consent);
   for (const key of ['name', 'email', 'company', 'notes']) {
     assert.ok(data.validateContactFields({ ...quickContact(), [key]: 'a'.repeat(data.contactFields[key].max + 1) }, true, 'quick').errors[key]);
+  }
+});
+test('正しいメールアドレスは弾かず、書き間違いは送る前に止める（2つのフォーム共通）', () => {
+  const both = email => [data.validateContactFields({ ...quickContact(), email }, true, 'quick'), data.validateContactFields({ ...contact(), email }, true)];
+  for (const email of addresses.accepted) for (const result of both(email)) {
+    assert.equal(result.errors.email, undefined, email);
+    assert.equal(result.value.email, email, '書いたとおりに残す');
+  }
+  assert.equal(addresses.accepted.at(-1).length, data.contactFields.email.max, '上限いっぱいの長さも試す');
+  for (const email of [...addresses.rejected, ...addresses.stricter]) for (const result of both(email)) assert.match(result.errors.email || '', /半角.*you@example\.com/, email);
+});
+test('日本語ドメインは両フォームで英数字表記にそろえ、変換後の長さと形式も検査する', () => {
+  for (const mode of ['quick', undefined]) {
+    const validate = email => data.validateContactFields({ ...(mode ? quickContact() : contact()), email }, true, mode);
+    assert.deepEqual(validate(' Info+shop@例え.jp '), validate('Info+shop@xn--r8jz45g.jp'));
+    for (const email of ['名前@例え.jp', 'a@例え', 'a@例え..jp', 'a@例え.jp/path', 'a@例え.jp:443',
+      'a@例え.jp#x', 'a@例え.jp?x', 'a@例え.jp@other.jp', 'a@例え%2ejp', 'a@例え．jp', 'a@１２７.１',
+      'a@' + '例'.repeat(60) + '.jp']) {
+      assert.ok(validate(email).errors.email, email);
+    }
+    assert.match(validate('a'.repeat(245) + '@例え.jp').errors.email, /254文字以内/);
   }
 });
 test('quickのURL・電話・地域・きっかけは空文字か未指定だけ', () => {

@@ -90,6 +90,24 @@
   // 正規表現は \u エスケープだけで書く（方向制御文字そのものをソースに書かない）。
   var UNSAFE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/;
   var LINE_BREAK = /[\t\r\n\u2028\u2029]/;
+  // 日本語ドメインをそのまま渡すブラウザでも、送信・保存・返信先を同じ英数字表記にする。
+  function normalizeEmail(email) {
+    var at = email.indexOf('@'), domain = email.slice(at + 1);
+    if (at < 1 || !/[^\x00-\x7f]/.test(domain)) return email;
+    // URL がパスやポートを読み捨てたり、全角の点を区切りに変えたりする前に、各ラベルを確認する。
+    var labels = domain.split('.');
+    if (labels.length < 2 || !labels.every(function (label) {
+      return /^[\p{L}\p{N}][\p{L}\p{M}\p{N}-]*$/u.test(label) && !label.endsWith('-');
+    })) return email;
+    try {
+      var ascii = new URL('https://' + domain).hostname;
+      // Punycode への変換だけを使い、全角数字が IP アドレスに展開された場合などは通さない。
+      return /(^|\.)xn--/.test(ascii) ? email.slice(0, at + 1) + ascii : email;
+    } catch (e) { return email; }
+  }
+  // 英数字表記を HTML の input type="email" と同様に検査し、ドメインには「.」を1つ以上求める。
+  // @ より前の「..」や末尾の「.」は、昔の携帯電話のアドレスに実在し、標準の検査も通すので弾かない。
+  var EMAIL = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
   // 短いフォームの「お店のリンク」。ホームページ・Instagram・Googleマップなどを、1行に1つずつ書いてもらう。
   // 公開されている http / https のURLだけを受け、? 以降と # 以降は保存しない（相談メモのURL欄と同じ決まり）。
   var LINKS = { text: 600, line: 300, count: 5 };
@@ -153,7 +171,9 @@
       if (!value.company) errors.company = '会社名を入力してください。';
       if (!value.notes) errors.notes = 'ご提案の内容を入力してください。';
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) errors.email = 'メールアドレスを例の形式で入力してください（例：you@example.com）。';
+    if (!errors.email) value.email = normalizeEmail(value.email);
+    if (!EMAIL.test(value.email)) errors.email = 'メールアドレスは、半角で例の形式のとおりに入力してください（例：you@example.com）。';
+    else if (value.email.length > contactFields.email.max) errors.email = 'メールアドレスは' + contactFields.email.max + '文字以内で入力してください。';
     if (mode !== 'quick' && !contactFields.area.options.includes(value.area)) errors.area = 'ご相談の地域を選んでください。';
     if (value.referral && !contactFields.referral.options.includes(value.referral)) errors.referral = '知ったきっかけを選択肢から選んでください。';
     if (value.phone && (!/^[0-9+()\-\s]{6,30}$/.test(value.phone) || value.phone.replace(/\D/g, '').length < 6)) errors.phone = '電話番号は半角数字で入力してください。ハイフン・括弧・＋も使えます。';
@@ -212,7 +232,34 @@
     }
     return recommendation(answers.deliverable === 6 ? { intent: 2 } : { intent: 0, deliverable: answers.deliverable });
   }
-  var data = { purposes: purposes, questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields, quickRoute: quickRoute, quickRouteFor: quickRouteFor, validQuickAnswers: validQuickAnswers, quickTheme: quickTheme, quickRecommendation: quickRecommendation };
+  // 受付の状態を /api/runtime に聞く（画面の3つのフォームで共通）。返事が遅い・届かないだけのときに「停止中」と決めつけない。
+  // state: local / cloud（送れる）・stopped（サーバーが受け付けていないと答えた）・unreachable（確かめられなかった）
+  function receiverState(runtime, loopback) {
+    if (loopback && runtime.mode === 'local' && runtime.mail === false) return 'local';
+    if (runtime.mode === 'cloud' && runtime.ready === true && /^0x[A-Za-z0-9_-]{10,100}$/.test(runtime.turnstileSiteKey || '') && runtime.policyVersion === '2026-09-17-cloud') return 'cloud';
+    return runtime.ready === false ? 'stopped' : 'unreachable';
+  }
+  async function askReceiver(loopback) {
+    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 10000);
+    try {
+      var response = await fetch('/api/runtime', { signal: controller.signal, cache: 'no-store' });
+      if (!response.ok) throw new Error('unavailable');
+      var runtime = await response.json();
+      return { state: receiverState(runtime, loopback), runtime: runtime };
+    } catch (e) { return { state: 'unreachable', runtime: {} }; }
+    finally { clearTimeout(timeout); }
+  }
+  // 1回に10秒まで待ち、確かめられなければ、少し置いて自動で2回までやり直す。onSlow は、2.5秒たっても決まらないときに1度だけ呼ぶ。
+  async function checkReceiver(loopback, onSlow) {
+    var pauses = [800, 2000], slow = setTimeout(onSlow, 2500), result = await askReceiver(loopback);
+    while (result.state === 'unreachable' && pauses.length) {
+      await new Promise(function (resolve) { setTimeout(resolve, pauses.shift()); });
+      result = await askReceiver(loopback);
+    }
+    clearTimeout(slow);
+    return result;
+  }
+  var data = { purposes: purposes, questions: questions, route: route, theme: theme, recommendation: recommendation, validAnswers: validAnswers, contactFields: contactFields, validateContactFields: validateContactFields, quickRoute: quickRoute, quickRouteFor: quickRouteFor, validQuickAnswers: validQuickAnswers, quickTheme: quickTheme, quickRecommendation: quickRecommendation, checkReceiver: checkReceiver };
   if (typeof module !== 'undefined' && module.exports) module.exports = data;
   else root.LilacContactData = data;
 })(typeof window === 'undefined' ? globalThis : window);

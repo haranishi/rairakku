@@ -108,8 +108,36 @@ test('受付停止時は代替連絡先と再確認を表示する', async ({ pa
   await page.route('**/api/runtime', route => route.fulfill({ json: { mode: 'cloud', ready: false } }));
   await page.goto('/start');
   await expect(page.locator('#quick-offline')).toBeVisible();
+  await expect(page.locator('#quick-stopped')).toBeVisible();
+  await expect(page.locator('#quick-unreachable')).toBeHidden();
+  await expect(page.locator('#quick-submit')).toHaveText('現在、フォームの送信を停止しています');
   await expect(page.locator('#quick-submit')).toBeDisabled();
   for (const href of ['mailto:lilac.webstudio00@gmail.com', 'tel:08084777876', 'https://instagram.com/haranishi.lk']) await expect(page.locator(`.start-contact-links a[href="${href}"]`)).toBeVisible();
+});
+
+test('受付につながらないだけなら「停止中」と出さず、押せばやり直せる', async ({ page }) => {
+  await page.route('**/api/runtime', route => route.abort());
+  await page.goto('/start');
+  await expect(page.locator('#quick-unreachable')).toBeVisible();
+  await expect(page.locator('#quick-stopped')).toBeHidden();
+  await expect(page.locator('#quick-submit')).toHaveText('受付に接続できませんでした');
+  await expect(page.locator('#quick-submit')).toBeDisabled();
+  await page.locator('#quick-name').fill('待つ間に入力');
+  await page.route('**/api/runtime', route => route.fulfill({ json: { mode: 'local', mail: false } }));
+  await page.locator('#quick-reconnect').click();
+  await expect(page.locator('#quick-submit')).toBeEnabled();
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  await expect(page.locator('#quick-name')).toHaveValue('待つ間に入力');
+});
+
+test('返事が遅いだけなら待ち、届いたら送れる', async ({ page }) => {
+  let answer; const answered = new Promise(resolve => { answer = resolve; });
+  await page.route('**/api/runtime', async route => { await answered; await route.fulfill({ json: { mode: 'local', mail: false } }); });
+  await page.goto('/start');
+  await expect(page.locator('#quick-submit')).toHaveText('通信に時間がかかっています…');
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  answer();
+  await expect(page.locator('#quick-submit')).toBeEnabled();
 });
 
 for (const width of [320, 360, 390, 768, 1440]) {

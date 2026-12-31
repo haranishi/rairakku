@@ -20,7 +20,8 @@ test('Google Fonts の定義CSSは、全ページで描画を止めない形（p
     assert.match(gf[0], /rel="preload"/); assert.match(gf[0], /as="style"/); assert.match(gf[0], /data-async-css/);
     const url = /href="([^"]+)"/.exec(gf[0])[1];
     assert.ok(text.includes(`<noscript><link rel="stylesheet" href="${url}"`), `${page}: JavaScriptが使えない環境の代替（noscript）が、preloadと同じURLで無い`);
-    assert.match(text, /<script defer src="fonts\.js\?v=\d+"><\/script>/, `${page}: fonts.js を読んでいない`);
+    const dir = page === '404.html' ? '/' : ''; // 404 は、深いURL（/a/b など）でも表示されるので、先頭に / を付けて読む
+    assert.match(text, new RegExp(`<script defer src="${dir}fonts\\.js\\?v=\\d+"></script>`), `${page}: fonts.js を読んでいない`);
   }
 });
 

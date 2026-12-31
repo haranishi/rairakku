@@ -191,13 +191,29 @@ test('ホームページ案の挿入見出しと、送信した notes を判定�
 test('analytics.js は、主なページだけが、site-events.js より前に読む（製品ページ・そのプライバシーページは読まない）', () => {
   for (const page of MAIN_PAGES) {
     const html = read(`${page}.html`);
-    assert.match(html, /<script defer src="ads-config\.js"><\/script>\s*<script defer src="analytics\.js\?v=2"><\/script>/);
+    // 404 は、深いURL（/a/b など）でも表示されるので、先頭に / を付けて読む。
+    const tag = file => `<script defer src="${page === '404' ? '/' : ''}${file}"></script>`;
+    assert.ok(html.replace(/>\s+</g, '><').includes(tag('ads-config.js') + tag('analytics.js?v=2')), `${page}: ads-config.js を analytics.js の直前に読む`);
     assert.equal(html.split('ads-config.js').length - 1, 1);
-    const a = html.indexOf('<script defer src="analytics.js?v=2"></script>'), b = html.indexOf('<script defer src="site-events.js?v=4"></script>');
+    const a = html.indexOf(tag('analytics.js?v=2')), b = html.indexOf(tag('site-events.js?v=4'));
     assert.ok(a > 0 && b > a, `${page}: analytics.js を site-events.js の前に読む`);
     assert.equal(html.split('analytics.js').length - 1, 1, `${page}: 1回だけ`);
   }
   for (const page of EXCLUDED) assert.doesNotMatch(read(`${page}.html`), /analytics\.js|ads-config\.js/, page);
+});
+
+test('GA4の説明に、案の申し込み・お悩みの番号と分類・相談メモの段階・リンクの位置と種類を含める', () => {
+  const ga = read('privacy.html').match(/<p>当サイト（rairakku\.com）では、[^<]*Google アナリティクス 4[^<]*<\/p>/)?.[0] || '';
+  assert.match(ga, /ホームページ案の申し込み/);
+  assert.match(ga, /「お悩み」[^。]*番号と分類/);
+  assert.match(ga, /相談メモ[^。]*段階/);
+  assert.match(ga, /連絡先リンク[^。]*位置[^。]*種類/);
+});
+
+test('Google 広告の説明に、計測を有効にしている期間と広告経由の方に限ることを明記する', () => {
+  const ads = read('privacy.html').match(/Google 広告の効果測定：[^。]+/)?.[0] || '';
+  assert.match(ads, /計測を有効にしている期間に限り/);
+  assert.match(ads, /Google 広告をクリックして当サイトに来られた方/);
 });
 
 test('analytics.js を、公開物・ローカルサーバーの一覧に入れ、CSPのGA4の許可先とプライバシーポリシーを一致させる', () => {
@@ -228,6 +244,12 @@ test('analytics.js を、公開物・ローカルサーバーの一覧に入れ�
     '営業・ご提案のご連絡をされる方へ：フォームの「ご用件」で「営業・ご提案のご連絡」をお選びください。',
     'ほかのご用件で送られると、当サイトの問い合わせ件数や広告の成果の計測が、実際とずれてしまいます。',
     'オンライン相談の日程は、フォームでいただいたご希望の日時をもとに、メールで調整します。',
-    '2026年12月8日',
+    // 通知と確認メールの中身は server/notify.mjs（lines の freeText）、省く条件は server/mail-guard.mjs と同じ説明にする。
+    '通知メールには、お名前、メールアドレス、ご相談内容など、フォームにご入力いただいた内容が含まれます。',
+    'お名前、メールアドレス、文章でご記入いただいた内容は、確認メールには載せません。',
+    '続けてご連絡いただいた場合などは、確認メールを省くことがあります。',
+    '最終更新日：2026年12月31日',
   ]) assert.ok(policy.includes(phrase), `privacy.html に「${phrase}」`);
+  // 開発のときの確認用の文は、訪れた人には関係がなく、「このPC内だけに保存」と誤解させる。
+  assert.doesNotMatch(policy, /ローカル(?:環境|確認)|このPC|架空の情報|確認版/);
 });

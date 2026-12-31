@@ -138,25 +138,19 @@
   async function checkConnection() {
     if (checking || sending) return;
     checking = true; removeChallenge(); localReady = false; cloudReady = false;
-    idleLabel = '準備しています…'; updateButton(); node('reconnect').disabled = true;
-    var controller = new AbortController(), timeout = setTimeout(function () { controller.abort(); }, 2500);
-    try {
-      var response = await fetch('/api/runtime', { signal: controller.signal, cache: 'no-store' });
-      if (!response.ok) throw new Error('unavailable');
-      var runtime = await response.json();
-      localReady = loopback && runtime.mode === 'local' && runtime.mail === false;
-      cloudReady = runtime.mode === 'cloud' && runtime.ready === true && /^0x[A-Za-z0-9_-]{10,100}$/.test(runtime.turnstileSiteKey || '') && runtime.policyVersion === '2026-09-17-cloud';
-      cloudConfig = cloudReady ? runtime : {};
-    } catch (e) { localReady = false; cloudReady = false; cloudConfig = {}; }
-    finally {
-      clearTimeout(timeout); checking = false;
-      node('reconnect').disabled = false; node('offline').hidden = ready();
-      node('security').hidden = !cloudReady || !focused;
-      form.querySelector('.quick-badge').textContent = localReady ? 'LOCAL PREVIEW · このPCだけに保存' : 'QUICK CONTACT · かんたん相談';
-      node('policy-cloud').hidden = localReady; node('policy-local').hidden = !localReady;
-      idleLabel = localReady ? 'このPCに確認用として保存' : cloudReady ? '無料で相談する' : '現在、フォームの送信を停止しています';
-      updateButton(); if (focused) mountChallenge();
-    }
+    idleLabel = '準備しています…'; updateButton();
+    node('reconnect').disabled = true; node('reconnect').textContent = '接続を確認しています…';
+    var result = await data.checkReceiver(loopback, function () { idleLabel = '通信に時間がかかっています…'; updateButton(); });
+    var connection = result.state;
+    checking = false; localReady = connection === 'local'; cloudReady = connection === 'cloud'; cloudConfig = cloudReady ? result.runtime : {};
+    node('reconnect').disabled = false; node('reconnect').textContent = '送信先の接続を確認する';
+    node('stopped').hidden = connection !== 'stopped'; node('unreachable').hidden = connection !== 'unreachable'; node('offline').hidden = ready();
+    node('security').hidden = !cloudReady || !focused;
+    form.querySelector('.quick-badge').textContent = localReady ? 'LOCAL PREVIEW · このPCだけに保存' : 'QUICK CONTACT · かんたん相談';
+    node('policy-cloud').hidden = localReady; node('policy-local').hidden = !localReady;
+    // 「停止」と書くのは、サーバーが受け付けていないと答えたとき（stopped）だけ。
+    idleLabel = localReady ? 'このPCに確認用として保存' : cloudReady ? '無料で相談する' : connection === 'stopped' ? '現在、フォームの送信を停止しています' : '受付に接続できませんでした';
+    updateButton(); if (focused) mountChallenge();
   }
   form.addEventListener('submit', async function (event) {
     event.preventDefault();

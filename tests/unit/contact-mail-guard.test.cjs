@@ -143,7 +143,7 @@ test('同じアドレスでも、24時間より前の受付があるだけなら
   await api.handleContact({ request: request(payload()), env: env() }, deps);
   assert.deepEqual(names(sent), ['notify', 'auto_reply']);
 });
-test('同じ内容の再送（200）は、これまでどおりメールを送らない', async t => {
+test('通知済みの受付の再送（200）にはメールを送らない', async t => {
   const client = await database(t), body = payload();
   const { deps, sent } = mailDependencies(client);
   assert.equal((await api.handleContact({ request: request(body), env: env() }, deps)).status, 201);
@@ -368,6 +368,112 @@ test('保存後にDBの応答を失っても、同じ受付の運営通知は1�
   assert.equal((await post()).status, 200);
   assert.equal(await count(client), 1);
   assert.deepEqual(names(sent), ['notify']);
+});
+
+test('保存後にDBの応答を2回失ったら、同じ内容の再送で通知し、印と元のハッシュを残す', async t => {
+  t.mock.method(console, 'error', () => {});
+  const client = await database(t), body = payload();
+  let lost = 0;
+  const { deps, sent } = mailDependencies(client, handle => ({
+    ...handle, async batch(statements, mode) {
+      const result = await handle.batch(statements, mode);
+      if (lost < 2) { lost++; throw new Error('lost response'); }
+      return result;
+    },
+  }));
+  const post = (data = body) => api.handleContact({ request: request(data), env: env() }, deps);
+  const row = async () => (await client.execute('SELECT payload_hash, payload_json FROM contact_submissions')).rows[0];
+  assert.equal((await post()).status, 503);
+  assert.equal(lost, 2);
+  const before = await row();
+  assert.equal((await post({ ...body, contact: { ...body.contact, notes: '変更' } })).status, 409);
+  assert.equal(sent.length, 0);
+  assert.equal((await post()).status, 200);
+  assert.deepEqual(names(sent), ['notify', 'auto_reply']);
+  const after = await row();
+  assert.equal(after.payload_hash, before.payload_hash);
+  const { _notified, ...rest } = JSON.parse(after.payload_json);
+  assert.ok(_notified);
+  assert.deepEqual(rest, JSON.parse(before.payload_json));
+  assert.equal((await post()).status, 200);
+  assert.equal(sent.length, 2);
+  assert.equal(await count(client), 1);
+});
+
+test('保存の応答を待つ間に別の再送で通知済みになったら、復旧時に重ねて送らない', async t => {
+  t.mock.method(console, 'error', () => {});
+  const client = await database(t), body = payload();
+  let first = true;
+  const { deps, sent } = mailDependencies(client, handle => ({
+    ...handle, async batch(statements, mode) {
+      const result = await handle.batch(statements, mode);
+      if (first) {
+        first = false;
+        await post();
+        throw new Error('lost response');
+      }
+      return result;
+    },
+  }));
+  const post = () => api.handleContact({ request: request(body), env: env() }, deps);
+  assert.equal((await post()).status, 201);
+  assert.deepEqual(names(sent), ['notify', 'auto_reply']);
+});
+
+test('未通知の再送は元の受付から24時間ちょうどまで。自動返信の制限も適用する', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: NOW.getTime() });
+  const client = await database(t), { deps, sent } = mailDependencies(client);
+  const post = body => api.handleContact({ request: request(body), env: { ...env(), CONTACT_AUTO_REPLY_PER_DAY: '0' } }, deps);
+  const expired = payload(), recent = payload();
+  await api.saveSubmission(client, api.normalizeSubmission(expired), new Date(NOW.getTime() - 24 * 3_600_000 - 1));
+  await api.saveSubmission(client, api.normalizeSubmission(recent), new Date(ago(24)));
+  assert.equal((await post(expired)).status, 200);
+  assert.equal(sent.length, 0);
+  assert.equal((await post(recent)).status, 200);
+  assert.deepEqual(names(sent), ['notify']);
+});
+
+test('通知の印を書けなくても受付は成立し、次の再送で再び通知できる', async t => {
+  const logs = []; t.mock.method(console, 'error', message => logs.push(message));
+  const client = await database(t), body = payload();
+  let failed = false;
+  const { deps, sent } = mailDependencies(client, handle => ({
+    ...handle, batch(statements, mode) {
+      if (!failed && statements[0].sql.includes("'$._notified'")) {
+        failed = true;
+        throw new Error('private fixture detail');
+      }
+      return handle.batch(statements, mode);
+    },
+  }));
+  const post = () => api.handleContact({ request: request(body), env: env() }, deps);
+  const first = await post();
+  assert.equal(first.status, 201);
+  assert.deepEqual(await first.json(), { received: true, mode: 'cloud', id: body.id });
+  assert.equal(failed, true);
+  assert.doesNotMatch(logs.join(''), /private fixture detail/);
+  assert.equal((await post()).status, 200);
+  assert.equal((await post()).status, 200);
+  assert.deepEqual(names(sent), ['notify', 'auto_reply', 'notify', 'auto_reply']);
+});
+
+test('自動返信だけが成功しても運営に通知済みとはしない', async t => {
+  t.mock.method(console, 'error', () => {});
+  const client = await database(t), body = payload();
+  const { deps, sent } = mailDependencies(client);
+  const fetcher = deps.fetch;
+  deps.fetch = async (url, init) => {
+    if (url.includes('api.brevo.com') && JSON.parse(init.body).to[0].email === env().CONTACT_NOTIFY_TO) {
+      return new Response(null, { status: 400 });
+    }
+    return fetcher(url, init);
+  };
+  const post = () => api.handleContact({ request: request(body), env: env() }, deps);
+  assert.equal((await post()).status, 201);
+  assert.deepEqual(names(sent), ['auto_reply']);
+  deps.fetch = fetcher;
+  assert.equal((await post()).status, 200);
+  assert.deepEqual(names(sent), ['auto_reply', 'notify', 'auto_reply']);
 });
 
 test('集計の照合に失敗した受付は運営だけに個別通知する', async t => {

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // 公開URL（オリジン）を一括で書き換える。ドメインを変えるときに1回だけ使う。
 //   node scripts/set-site-origin.mjs https://rairakku.pages.dev
-// 対象: 直下の *.html（canonical / og:url / og:image / twitter:image / 絶対リンク）、sitemap.xml、robots.txt。
+// 対象: 直下の *.html（canonical / og:url / og:image / twitter:image / 絶対リンク）、sitemap.xml、robots.txt、
+//       vercel.json（旧 Vercel に残した転送の行き先。書き換えたあと、旧 Vercel 側の再公開も要る）。
 // README や requirements/ の記述は履歴として残すので対象外。
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 
@@ -12,7 +13,7 @@ if (!/^https:\/\/[a-z0-9.-]+$/i.test(next)) {
 }
 const KNOWN = ['rairakku.vercel.app', 'rairakku.pages.dev', 'rairakku.com', 'www.rairakku.com'];
 const re = new RegExp(`https://(${KNOWN.map((h) => h.replace(/\./g, '\\.')).join('|')})(?=[/"'\\s<])`, 'g');
-const files = [...readdirSync('.').filter((f) => f.endsWith('.html')).sort(), 'sitemap.xml', 'robots.txt'];
+const files = [...readdirSync('.').filter((f) => f.endsWith('.html')).sort(), 'sitemap.xml', 'robots.txt', 'vercel.json'];
 
 // シェアリンク（x.com/intent, LINE）の中は URL エンコード済みなので、その形も合わせて置換する。
 // 4つ目は「rairakku.vercel.app」と素で書いてあるホスト名（実績カードの表示文字・aria-label）。

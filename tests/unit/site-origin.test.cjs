@@ -1,14 +1,18 @@
 const { test, before } = require('node:test');
 const assert = require('node:assert/strict');
-const { readdirSync, readFileSync } = require('node:fs');
+const { copyFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } = require('node:fs');
+const { spawnSync } = require('node:child_process');
+const { tmpdir } = require('node:os');
 const path = require('node:path');
 
 // 経緯（2026-10-29）: 正式URLを rairakku.pages.dev から独自ドメイン rairakku.com へ移した。
-// 直す場所は2系統あり、片方を忘れると静かに壊れる。画面のテストでは見つからないので、文字列として照合する。
+// 直す場所は3系統あり、どれかを忘れると静かに壊れる。画面のテストでは見つからないので、文字列として照合する。
 //   1. canonical・OG・sitemap・robots・シェアリンクのURL（scripts/set-site-origin.mjs で一括）
 //      → 忘れると、検索結果とSNSのプレビューに古いURLが残る。
 //   2. 問い合わせの許可オリジン（wrangler.jsonc の CONTACT_ALLOWED_ORIGINS）
 //      → 忘れると、新ドメインで /api/runtime が ready:false になり、フォームが閉じる。画面からは原因が分からない。
+//   3. 旧 Vercel に残した転送の行き先（vercel.json。1 と同じスクリプトで直る）
+//      → 忘れると、名刺のQRコードから来た人が、古いURL（pages.dev）に着く。2026-12-31 の点検で、移転のときの漏れが見つかった。
 // ドメインをまた変えるときは、EXPECTED を意図して書き換える（README「ドメインを変えるとき」）。
 const EXPECTED = 'https://rairakku.com';
 const OLD_HOSTS = ['rairakku.pages.dev', 'rairakku.vercel.app']; // sihuto-app.vercel.app など他のアプリのURLは対象外
@@ -25,6 +29,7 @@ const published = [
   ...readdirSync(root).filter(file => /\.(?:js|css|xml|txt|webmanifest)$/.test(file)),
   ...readdirSync(path.join(root, 'server')).map(file => `server/${file}`),
   ...readdirSync(path.join(root, 'functions/api')).map(file => `functions/api/${file}`),
+  'vercel.json',
 ];
 
 test('各ページの canonical は、正式オリジン＋そのページのパス', () => {
@@ -70,6 +75,25 @@ test('sitemap.xml の loc と robots.txt の Sitemap は、すべて正式オリ
   assert.ok(locs.length >= 6, `loc が少なすぎる（${locs.length}件）`);
   assert.deepEqual(locs.filter(url => !url.startsWith(`${EXPECTED}/`)), [], WHY_URL);
   assert.ok(read('robots.txt').split('\n').includes(`Sitemap: ${EXPECTED}/sitemap.xml`), `robots.txt の Sitemap 行が ${EXPECTED} ではない。${WHY_URL}`);
+});
+
+test('旧 Vercel の転送（名刺のQRコードの行き先）は、正式オリジンの同じ場所へ向く', () => {
+  assert.deepEqual(JSON.parse(read('vercel.json')).redirects, [{ source: '/(.*)', destination: `${EXPECTED}/$1`, permanent: true }], WHY_URL);
+});
+
+test('一括の書き換えは、ページ・sitemap・robots・旧 Vercel の転送先をまとめて直す', t => {
+  const cwd = mkdtempSync(path.join(tmpdir(), 'site-origin-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const files = ['index.html', 'sitemap.xml', 'robots.txt', 'vercel.json'];
+  for (const file of files) copyFileSync(path.join(root, file), path.join(cwd, file));
+  const run = spawnSync(process.execPath, [path.join(root, 'scripts/set-site-origin.mjs'), 'https://moved.example'], { cwd, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  for (const file of files) {
+    const text = readFileSync(path.join(cwd, file), 'utf8');
+    assert.ok(text.includes('https://moved.example/'), `${file} が書き換わらない`);
+    assert.ok(!text.includes(EXPECTED), `${file} に元のURLが残る`);
+  }
+  assert.equal(JSON.parse(readFileSync(path.join(cwd, 'vercel.json'), 'utf8')).redirects[0].destination, 'https://moved.example/$1');
 });
 
 let contact;

@@ -13,10 +13,12 @@ for (const file of files) {
   test(`R2 共通導線: ${file}のメニューは章順の7項目、ナビとフッターから料金へ行ける`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`/${file}.html?skip-loader`, { waitUntil: 'load' });
-    const base = file === 'index' ? '' : 'index.html';
+    // 404 は、深いURL（/a/b など）でも表示されるので、先頭に / を付けて書く。
+    const dir = file === '404' ? '/' : '';
+    const base = file === 'index' ? '' : `${dir}index.html`;
     const links = page.locator('.menu-overlay a');
     await expect(links).toHaveText(labels);
-    expect(await links.evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual(['works.html', 'services.html', `${base}#why`, `${base}#pricing`, `${base}#process`, 'about.html', `${base}#contact`]);
+    expect(await links.evaluateAll(as => as.map(a => a.getAttribute('href')))).toEqual([`${dir}works.html`, `${dir}services.html`, `${base}#why`, `${base}#pricing`, `${base}#process`, `${dir}about.html`, `${base}#contact`]);
     await expect(page.locator('.nav a', { hasText: 'Why Lilac' })).toHaveAttribute('href', `${base}#why`);
     await expect(page.locator('.nav__pricing')).toHaveAttribute('href', `${base}#pricing`);
     if (file !== '404') await expect(page.locator('.footer-col a', { hasText: /^料金$/ })).toHaveAttribute('href', `${base}#pricing`);

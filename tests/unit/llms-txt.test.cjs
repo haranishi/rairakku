@@ -2,6 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { existsSync, readFileSync } = require('node:fs');
 const path = require('node:path');
+const { hasRetiredPhone } = require('../retired-phone.cjs');
 
 // 経緯（2026-12-10）: AI向けの説明ファイル llms.txt を公開直下に置いた（REQ-seo-llms-txt-2026-12）。
 // 効果は確認されていない任意のファイルで、置くだけなら害は小さい。
@@ -29,9 +30,10 @@ test('L2 料金と条件が /lp と同じ表記で、旧表記・誤表記がな
   for (const must of ['制作費0円', '税込', '5ページまで', '回数の制限がありません', '受け付けた順に対応します', '最低契約期間はありません', '独自ドメインの取得・更新料は別料金']) {
     assert.ok(llms.includes(must), `llms.txt に「${must}」が無い`);
   }
-  for (const banned of ['月額0円', '一人で完結', '買い取り', '買取', 'お渡し', '月3,000円', '070-9291-5503']) {
+  for (const banned of ['月額0円', '一人で完結', '買い取り', '買取', 'お渡し', '月3,000円']) {
     assert.ok(!llms.includes(banned), `llms.txt に旧表記・誤表記「${banned}」がある`);
   }
+  assert.ok(!hasRetiredPhone(llms), 'llms.txt に、使うのをやめた電話番号がある');
 });
 
 // 2026-12-10: 最初の版は、LPに無い言葉（予約フォーム・空き状況・ブログ）を、プランの中身として書いていた。

@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import addresses from './email-addresses.cjs';
 
 for (const [code, message] of [[429, '1時間ほど待って'], [422, '各項目を確認'], [409, '同じ受付番号'], [403, '安全確認ができませんでした']]) {
   test('クラウドの' + code + 'で入力を残し安全確認をやり直す', async ({ page }) => {
@@ -62,7 +63,7 @@ test.beforeEach(async ({ page }) => {
 async function open(page) {
   await page.goto('/index.html?skip-loader#contact');
   await expect(page.locator('#quick-submit')).toBeEnabled();
-  // 相談メモの入口は、接続の確認が済んでから描き直される。その前に押すと、押した相手が消えて空振りする（負荷が高いときだけ起きる）。
+  // 相談メモの入口は、接続の確認が済む（または2.5秒たつ）と押せるようになる。
   await expect(page.locator('#wizard-start')).toBeEnabled();
 }
 async function fill(page) {
@@ -258,6 +259,29 @@ test('503でも入力と受付番号を保ち再送できる', async ({ page }) 
   expect(sent[0]).toEqual(sent[1]);
 });
 
+test('保存後に応答を失い、同意を入れ直して再認証しても、同じ内容なら同じ受付番号で送る', async ({ page }) => {
+  await cloud(page);
+  const sent = [];
+  await page.route('**/api/contact', route => {
+    const body = route.request().postDataJSON();
+    sent.push(body);
+    if (sent.length === 1) return route.abort('connectionreset');
+    return route.fulfill({ status: 200, json: { received: true, mode: 'cloud', id: body.id } });
+  });
+  await page.goto('/index.html?skip-loader#contact'); await fill(page);
+  await expect.poll(() => page.evaluate(() => !!window.quickChallenge)).toBe(true);
+  await page.evaluate(() => window.quickChallenge.callback('first-token'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-error')).toContainText('受付を確認できません');
+  await page.locator('#quick-consent').uncheck();
+  await page.locator('#quick-consent').check();
+  await expect.poll(() => page.evaluate(() => window.quickRenders.length)).toBe(2);
+  await page.evaluate(() => window.quickChallenge.callback('new-token'));
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-done')).toBeVisible();
+  expect(sent[1]).toEqual({ ...sent[0], turnstileToken: 'new-token' });
+});
+
 test('失敗のあとに入力を変えると、受付番号が作り直される', async ({ page }) => {
   const sent = [];
   await page.route('**/api/contact', async route => {
@@ -328,22 +352,58 @@ for (const mail of [false, true]) {
   });
 }
 
-for (const failure of ['404', 'not-ready']) {
-  test('停止中の案内と再接続（' + failure + '）', async ({ page }) => {
+// 「停止中」と書くのは、受付が止めていると答えたときだけ。確かめられないだけのときは、そう決めつけない。
+for (const [failure, shown, hidden, label] of [
+  ['404', 'unreachable', 'stopped', '受付に接続できませんでした'],
+  ['not-ready', 'stopped', 'unreachable', '現在、フォームの送信を停止しています'],
+]) {
+  test('送れないときの案内と再接続（' + failure + '）', async ({ page }) => {
     if (failure === '404') await page.route('**/api/runtime', route => route.fulfill({ status: 404, body: '' }));
     else await cloud(page, false);
     await page.goto('/index.html?skip-loader#contact');
     await expect(page.locator('#quick-offline')).toBeVisible();
-    await expect(page.locator('#quick-offline')).toContainText('メール・電話・Instagram');
+    await expect(page.locator('#quick-' + shown)).toBeVisible();
+    await expect(page.locator('#quick-' + shown)).toContainText('メール・電話・Instagram');
+    await expect(page.locator('#quick-' + hidden)).toBeHidden();
+    await expect(page.locator('#quick-submit')).toHaveText(label);
     await expect(page.locator('#quick-submit')).toBeDisabled();
     await expect(page.locator('.contact-channels a')).toHaveCount(3);
     await page.locator('#quick-name').fill('再接続の確認');
     await page.unroute('**/api/runtime');
     await page.locator('#quick-reconnect').click();
     await expect(page.locator('#quick-submit')).toBeEnabled();
+    await expect(page.locator('#quick-offline')).toBeHidden();
     await expect(page.locator('#quick-name')).toHaveValue('再接続の確認');
   });
 }
+
+test('返事が遅いだけなら「停止中」と出さず、届いたら送れる', async ({ page }) => {
+  let answer; const answered = new Promise(resolve => { answer = resolve; });
+  await page.route('**/api/runtime', async route => { await answered; await route.fulfill({ json: { mode: 'local', mail: false } }); });
+  await page.goto('/index.html?skip-loader#contact');
+  // 以前は、ここ（2.5秒）で打ち切って「停止中」と出していた。
+  await expect(page.locator('#quick-submit')).toHaveText('通信に時間がかかっています…');
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  await expect(page.locator('#wizard-start')).toBeEnabled();
+  await expect(page.locator('#wizard-availability')).toContainText('受付の状態を確認しています');
+  await page.locator('#quick-name').fill('待つ間に入力');
+  answer();
+  await expect(page.locator('#quick-submit')).toBeEnabled();
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  await expect(page.locator('#quick-name')).toHaveValue('待つ間に入力');
+  await expect(page.locator('#wizard-availability')).toContainText('ローカル確認用');
+});
+
+test('1回目の確認が失敗しても、何も押さずにつながる', async ({ page }) => {
+  let asked = 0;
+  // ホームには、確認をするフォームが2つある。それぞれの1回目を失敗させる。
+  await page.route('**/api/runtime', route => ++asked <= 2 ? route.abort() : route.fulfill({ json: { mode: 'local', mail: false } }));
+  await page.goto('/index.html?skip-loader#contact');
+  await expect(page.locator('#quick-submit')).toBeEnabled();
+  await expect(page.locator('#quick-offline')).toBeHidden();
+  await expect(page.locator('#wizard-availability')).toContainText('ローカル確認用');
+  expect(asked).toBe(4);
+});
 
 test('相談メモを閉じると入力が戻る', async ({ page }) => {
   await open(page); await fill(page);
@@ -612,6 +672,44 @@ test('ご用件4種（相談・見積もり・オンライン・営業）の切�
   await expect(page.locator('#quick-done-mail')).toBeHidden();
   expect(sent[2].answers).toEqual({ purpose: 3 });
   expect('slots' in sent[2].contact).toBe(false);
+});
+
+test('メールアドレスの検査は、このブラウザの標準の検査と同じ結果になる', async ({ page }) => {
+  await open(page);
+  const judge = list => page.evaluate(emails => emails.map(email => {
+    const input = Object.assign(document.createElement('input'), { type: 'email', value: email });
+    const errors = window.LilacContactData.validateContactFields({ name: 'A', email }, true, 'quick').errors;
+    return { email, browser: input.checkValidity(), site: !errors.email };
+  }), list);
+  for (const [list, browser, site] of [[addresses.accepted, true, true], [addresses.rejected, false, false], [addresses.stricter, true, false]]) {
+    // 標準の検査は、日本語ドメインを英数字に直してから見るブラウザがある。ここでは英数字の書き方だけを比べる。
+    expect(await judge(list)).toEqual(list.map(email => ({ email, browser, site })));
+  }
+});
+
+test('日本語ドメインは送信前に英数字に変換し、受付にも同じアドレスが残る', async ({ page, baseURL }) => {
+  await open(page); await fill(page);
+  await page.locator('#quick-email').fill('Info@例え.jp');
+  let body;
+  page.on('request', request => { if (request.url().endsWith('/api/contact')) body = request.postDataJSON(); });
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-email-error')).toBeEmpty();
+  await expect(page.locator('#quick-done')).toBeVisible();
+  expect(body.contact.email).toBe('Info@xn--r8jz45g.jp');
+  expect(JSON.parse(await readFile(storage(baseURL, body.id), 'utf8')).contact.email).toBe(body.contact.email);
+});
+
+test('書き間違えたメールアドレスは、送る前に欄の下で知らせる', async ({ page }) => {
+  const sent = [];
+  await page.route('**/api/contact', route => { sent.push(1); return route.abort(); });
+  await open(page); await fill(page);
+  await page.locator('#quick-email').fill('name@example..invalid');
+  await page.locator('#quick-submit').click();
+  await expect(page.locator('#quick-email-error')).toContainText('半角');
+  await expect(page.locator('#quick-email')).toBeFocused();
+  await page.locator('#quick-email').fill('name@example.invalid');
+  await expect(page.locator('#quick-email-error')).toBeEmpty();
+  expect(sent).toEqual([]);
 });
 
 for (const width of [320, 390, 1440]) {

@@ -456,8 +456,12 @@ test('メールが無くてもチャットは送る。上限の集計は両方�
   const deps = { fetch: fetcher, createClient: () => ({ batch: (...args) => client.batch(...args), close() {} }) };
   const chatOnly = contactEnv();
   delete chatOnly.BREVO_API_KEY;
-  const first = await api.handleContact({ request: contactRequest(contactBody()), env: chatOnly }, deps);
+  const body = contactBody();
+  const first = await api.handleContact({ request: contactRequest(body), env: chatOnly }, deps);
   assert.equal(first.status, 201);
+  const row = (await client.execute('SELECT payload_json FROM contact_submissions')).rows[0];
+  assert.ok(JSON.parse(row.payload_json)._notified, 'チャットだけでも通知の印が付く');
+  assert.equal((await api.handleContact({ request: contactRequest(body), env: chatOnly }, deps)).status, 200);
   assert.equal(calls.filter(call => call.url === CHAT_URL).length, 1);
   assert.equal(calls.some(call => call.url.includes('api.brevo.com')), false);
 

@@ -18,10 +18,10 @@ body.is-loaded .loader{opacity:0;visibility:hidden;pointer-events:none}
 html.loading,body.loading{overflow:hidden}
 .loader__emblem{width:120px;height:auto}
 </style>
-<link rel="stylesheet" href="styles.css?v=23" />
+<link rel="stylesheet" href="styles.css?v=24" />
 <link rel="stylesheet" href="motion.css?v=3" />
 <link rel="stylesheet" href="contact.css?v=6" />
-<link rel="stylesheet" href="lp.css?v=37" />
+<link rel="stylesheet" href="lp.css?v=39" />
 <link rel="stylesheet" href="lp-b.css?v=1" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -424,7 +424,7 @@ html.loading,body.loading{overflow:hidden}
               <label class="wizard-consent" for="quick-consent"><input id="quick-consent" type="checkbox" name="consent" required aria-describedby="quick-consent-error"><small class="bx">相談への<wbr>回答・<wbr>見積もりのために<wbr>情報を<wbr>利用することと、<a class="nb" href="privacy.html?skip-loader" target="_blank" rel="noopener">プライバシーポリシー</a>（別タブ<span class="nb">）に</span><wbr>同意します。<span id="quick-policy-cloud">送信内容はCloudflare経由でTursoの<wbr>データベースに<wbr>保存します。</span><span id="quick-policy-local" hidden>この<wbr>確認では、<wbr>このPC内にのみ<wbr>保存します。</span></small></label>
               <p class="wizard-field-error" id="quick-consent-error"></p>
               <div id="quick-security" hidden><div id="quick-challenge"></div><p id="quick-challenge-status" class="wizard-note bx" role="status">安全確認を<wbr>読み込んでいます…</p><button type="button" id="quick-challenge-retry" class="wizard-link" hidden>安全確認をやり直す</button></div>
-              <div id="quick-offline" hidden><p class="wizard-note bx">現在、<wbr>フォームの<wbr>送信は<wbr>停止中です。<wbr>メール・電話・Instagramを<wbr>ご利用ください。</p><button type="button" id="quick-reconnect" class="wizard-link">送信先の接続を確認する</button></div>
+              <div id="quick-offline" hidden><p id="quick-stopped" class="wizard-note bx" hidden>現在、<wbr>フォームの<wbr>送信は<wbr>停止中です。<wbr>メール・電話・Instagramを<wbr>ご利用ください。</p><p id="quick-unreachable" class="wizard-note bx" hidden>受付に<wbr>接続できませんでした。<wbr>通信環境を<wbr>ご確認ください。<wbr>下の<wbr>ボタンで、<wbr>接続を<wbr>やり直せます。<wbr>入力した<wbr>内容は<wbr>消えません。<wbr>お急ぎの<wbr>場合は、<wbr>メール・電話・Instagramを<wbr>ご利用ください。</p><button type="button" id="quick-reconnect" class="wizard-link">送信先の接続を確認する</button></div>
               <p id="quick-error" class="wizard-error" role="alert"></p>
               <p id="quick-hint" class="wizard-note bx" hidden>入力を<wbr>始めると、<wbr>不正な<wbr>送信を<wbr>防ぐ<wbr>安全確認<wbr>（Cloudflare Turnstile<span class="nb">）が</span><wbr>自動で<wbr>始まります。<wbr>終わると、<wbr>下の<wbr>ボタンが<wbr>押せるようになります。</p>
               <button type="submit" id="quick-submit" class="btn btn--primary" disabled>準備しています…</button>
@@ -465,9 +465,9 @@ html.loading,body.loading{overflow:hidden}
 </div>
 <script src="app.js?v=17"></script>
 <script src="motion.js?v=3"></script>
-<script src="contact-data.js?v=7"></script>
-<script src="contact.js?v=7"></script>
-<script src="contact-quick.js?v=5"></script>
+<script src="contact-data.js?v=9"></script>
+<script src="contact.js?v=8"></script>
+<script src="contact-quick.js?v=6"></script>
 <script src="lp-draft.js?v=6" defer></script>
 </body>
 </html>

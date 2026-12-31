@@ -7,6 +7,7 @@ TURSO_DATABASE_URL=
 TURSO_AUTH_TOKEN=
 TURNSTILE_SECRET_KEY=
 # メール通知。3つ揃わないと送信しない（ローカルは空のままでよい）。
+# 本番で欠けていると、受け付けるたびに mail_unconfigured をログに残す。
 CONTACT_NOTIFY_FROM=
 CONTACT_NOTIFY_TO=
 BREVO_API_KEY=

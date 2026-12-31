@@ -169,12 +169,12 @@ const pages = readdirSync(root).filter(name => name.endsWith('.html')).sort();
 
 test('styles.css を使う13ページは、motion.css を styles.css の直後に、motion.js を app.js の直後（defer なし）に読む', () => {
   // /start skips the motion engine and loader for immediate ad landing content.
-  const users = pages.filter(page => page !== 'start.html' && /href="styles\.css\?v=\d+"/.test(read(page)));
+  const users = pages.filter(page => page !== 'start.html' && /href="\/?styles\.css\?v=\d+"/.test(read(page)));
   assert.equal(users.length, 13);
   for (const page of users) {
-    const html = read(page);
-    assert.match(html, /<link rel="stylesheet" href="styles\.css\?v=\d+" \/>\n<link rel="stylesheet" href="motion\.css\?v=\d+" \/>\n/, `${page}: motion.css が styles.css の直後に無い`);
-    assert.match(html, /<script src="app\.js\?v=\d+"><\/script>\n<script src="motion\.js\?v=\d+"><\/script>\n/, `${page}: motion.js が app.js の直後に無い（defer も付けない）`);
+    const html = read(page), dir = page === '404.html' ? '/' : ''; // 404 は、深いURL（/a/b など）でも表示されるので、先頭に / を付けて読む
+    assert.match(html, new RegExp(`<link rel="stylesheet" href="${dir}styles\\.css\\?v=\\d+" />\\n<link rel="stylesheet" href="${dir}motion\\.css\\?v=\\d+" />\\n`), `${page}: motion.css が styles.css の直後に無い`);
+    assert.match(html, new RegExp(`<script src="${dir}app\\.js\\?v=\\d+"></script>\\n<script src="${dir}motion\\.js\\?v=\\d+"></script>\\n`), `${page}: motion.js が app.js の直後に無い（defer も付けない）`);
   }
   for (const page of ['mozaiker.html', 'sonomama-code.html']) assert.doesNotMatch(read(page), /motion\.(js|css)/, `${page} は触らない`);
 });

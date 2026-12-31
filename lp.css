@@ -41,7 +41,8 @@ height:58px;padding:0 12px;background:#fff;border-bottom:1px solid var(--cl);box
 & main .lpa-pricing .price-card .plan{margin:0;font-family:var(--lp-f-jp);font-size:16px;font-weight:900;line-height:1.3}
 & main .lpa-flow__step h3{margin-top:12px;font-size:16px;font-weight:900;line-height:1.4}
 & main .lpa-contact__title{font-size:clamp(18px,5.1vw,20px);font-weight:900;line-height:1.4;letter-spacing:.5px}
-.lp-price-mark{font-size:11px;line-height:1.65;color:var(--c2);text-align:left;width:100%}
+/* 料金・期間・範囲の条件を書く文字は、どの幅でも13px以上（E1c） */
+.lp-price-mark{font-size:13px;line-height:1.65;color:var(--c2);text-align:left;width:100%}
 
 /* 09 比較 */
 .lp-compare{
@@ -55,16 +56,17 @@ width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px 0;font
 & tbody td:nth-child(2){border-inline:3px solid var(--ca);border-bottom:1px solid var(--cl);background:#fff;color:var(--ca)}
 & tbody tr.is-top td:nth-child(2){background:var(--cs);border-bottom-color:#f0e4bd}
 & tbody tr:last-child td:nth-child(2){border-bottom:3px solid var(--ca);border-radius:0 0 10px 10px}
-.lp-sub{display:block;margin-top:3px;font-size:clamp(9.5px,2.6vw,10.5px);font-weight:400;line-height:1.35;color:var(--c2);word-break:keep-all}
+.lp-sub{display:block;margin-top:3px;font-size:13px;font-weight:400;line-height:1.35;color:var(--c2);word-break:keep-all}
 }
-.lp-compare-mark{font-size:10.5px;line-height:1.55;color:var(--c2)}
-.lp-flow__note{margin-top:22px;font-size:11px;line-height:1.6;color:var(--c2)}
+.lp-compare-mark{font-size:13px;line-height:1.55;color:var(--c2)}
+.lp-flow__note{margin-top:22px;font-size:13px;line-height:1.6;color:var(--c2)}
 
 /* 12 FAQ */
 .lp-faq{display:grid;gap:10px}
 .lp-faq__item{
 border-radius:10px;background:#fff;box-shadow:0 4px 14px rgba(42,24,56,.08);overflow:hidden;
 & summary{position:relative;display:flex;align-items:center;gap:12px;min-height:54px;padding:14px 40px 14px 16px;cursor:pointer;list-style:none}
+& summary:focus-visible{outline-offset:-4px;border-radius:inherit}
 & summary::after{content:"";position:absolute;right:16px;top:50%;margin-top:-3px;border-inline:6px solid transparent;border-top:8px solid var(--cg);transition:transform .2s}
 &[open] summary::after{transform:rotate(180deg)}
 }
@@ -126,7 +128,7 @@ background:rgba(255,255,255,.97);border:1.5px solid var(--cl);box-shadow:0 10px 
 .lpa-sec{position:relative;padding:44px 16px 52px}.lpa-wrap{width:100%;max-width:560px;margin-inline:auto}.lpa-head{text-align:center;margin-bottom:24px}
 .lpa-emblem{display:inline-grid;place-items:center;width:48px;height:48px;padding:3px;margin-bottom:10px;border:2px solid var(--cg);border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(42,24,56,.08);overflow:hidden}
 .lpa-emblem img,.lpa-footer__logo img{width:100%;height:100%;object-fit:contain}
-.lpa-lead{margin-top:8px;font-size:12px;line-height:1.6;color:var(--c2)}
+.lpa-lead{margin-top:8px;font-size:13px;line-height:1.6;color:var(--c2)}
 .lpa-mesh{background:var(--cy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'%3E%3Cpath stroke='%23fff' stroke-opacity='.34' stroke-width='1.2' fill='none' d='M0 64L88 26l106 48 116-36 50 26M88 26l40 122 116 36 66-146M0 212l128-64-56 138 136 34 36-136 116 28M208 320l114-44 38-64M72 286L0 330'/%3E%3Cg fill='%23fff' fill-opacity='.34'%3E%3Ccircle cx='88' cy='26' r='4.5'/%3E%3Ccircle cx='194' cy='74' r='3'/%3E%3Ccircle cx='310' cy='38' r='5.5'/%3E%3Ccircle cx='128' cy='148' r='6'/%3E%3Ccircle cx='244' cy='184' r='4'/%3E%3Ccircle cx='72' cy='286' r='5'/%3E%3Ccircle cx='208' cy='320' r='3.5'/%3E%3Ccircle cx='322' cy='276' r='6'/%3E%3C/g%3E%3C/svg%3E") 0 0/360px 360px}
 .lpa-cta-btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;width:min(100%,342px);min-height:58px;padding:12px 18px 12px 24px;border:3px solid #fff;border-radius:999px;background:var(--lp-cta);color:var(--c1);font-size:clamp(14px,4.3vw,16px);font-weight:900;line-height:1.3;letter-spacing:.5px;text-align:center;box-shadow:0 6px 18px rgba(42,24,56,.22);transition:transform .2s,background-color .2s,box-shadow .2s}
 .lpa-cta-btn:hover{background:#f5c418;transform:translateY(-1px);box-shadow:0 8px 22px rgba(42,24,56,.28)}
@@ -148,8 +150,8 @@ background:rgba(255,255,255,.97);border:1.5px solid var(--cl);box-shadow:0 10px 
 .lpa-fv__badge{align-self:flex-end;margin-bottom:clamp(4px,1.4vw,7px);padding:4px 10px;border-radius:5px;background:var(--ca);color:#fff;font-size:clamp(12px,3.6vw,14px);font-weight:700;line-height:1.3;white-space:nowrap}
 .lpa-fv__num{font:800 clamp(48px,18.2vw,72px)/.92 var(--fn);letter-spacing:-.01em;color:var(--ca);font-variant-numeric:tabular-nums}
 .lpa-fv__price-yen{font-size:clamp(22px,7.2vw,28px);font-weight:900;line-height:1;color:var(--ca)}
-.lpa-fv__tax{font-size:clamp(12px,3.6vw,14px);font-weight:700;color:var(--c1);white-space:nowrap}
-.lpa-fv__note{margin-top:8px;font-size:10.5px;line-height:1.5;color:var(--c2)}
+.lpa-fv__tax{font-size:clamp(13px,3.6vw,14px);font-weight:700;color:var(--c1);white-space:nowrap}
+.lpa-fv__note{margin-top:8px;font-size:13px;line-height:1.5;color:var(--c2)}
 .lpa-fv__circles{display:flex;justify-content:center;align-items:center;gap:clamp(8px,2.8vw,12px);margin-top:16px}
 .lpa-fv__circles li{width:min(104px,28.5vw);aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;border:3.5px solid var(--cg);border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(42,24,56,.08);text-align:center}
 .lpa-fv__circle-sub{font-size:clamp(9px,2.7vw,11px);font-weight:700;line-height:1.3;color:var(--c2);white-space:nowrap}
@@ -204,23 +206,23 @@ background:rgba(255,255,255,.97);border:1.5px solid var(--cl);box-shadow:0 10px 
 .price-card.is-primary{border:2.5px solid var(--ca)}
 .price-card .plan-en{display:inline-block;padding:3px 10px;border-radius:5px;background:var(--ca);color:#fff;font-family:var(--lp-f-jp);font-size:10px;font-weight:700;letter-spacing:1px;line-height:1.4}
 .price-card .amount{display:flex;align-items:baseline;gap:4px;margin:12px 0 14px;color:var(--ca);line-height:1;white-space:nowrap}
-.price-card .amount small{margin-left:4px;font-family:var(--lp-f-jp);font-size:12px;font-weight:700;color:var(--c2)}
+.price-card .amount small{margin-left:4px;font-family:var(--lp-f-jp);font-size:13px;font-weight:700;color:var(--c2)}
 .lpa-plan__list li::before{content:"";position:absolute;left:2px;top:4px;width:6px;height:10px;border-right:2px solid var(--ca);border-bottom:2px solid var(--ca);transform:rotate(45deg)}
 }
 .lpa-plan__head{display:flex;align-items:center;gap:10px}.lpa-amount__yen{font:800 22px/1 var(--fn)}.lpa-amount__num{font:800 clamp(42px,12.8vw,50px)/1 var(--fn);letter-spacing:-.01em}
 .lpa-plan__list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin-top:0}
-.lpa-plan__list li{position:relative;display:block;padding-left:18px;font-size:clamp(11.5px,3.2vw,12.5px);font-weight:500;line-height:1.45;color:var(--c1)}
+.lpa-plan__list li{position:relative;display:block;padding-left:18px;font-size:13px;font-weight:500;line-height:1.45;color:var(--c1)}
 .lpa-pricing__foot{display:flex;flex-direction:column;align-items:center;margin-top:16px}
 .lpa-pricing__chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
-.lpa-pricing__chips li{padding:5px 14px;border:1.5px solid var(--ca);border-radius:999px;background:#fff;color:var(--ca);font-size:11px;font-weight:700;line-height:1.4}
+.lpa-pricing__chips li{padding:5px 14px;border:1.5px solid var(--ca);border-radius:999px;background:#fff;color:var(--ca);font-size:13px;font-weight:700;line-height:1.4}
 .lpa-pricing__more-wrap{width:100%;max-width:680px;margin-top:12px}.lpa-pricing__more{display:inline-flex;align-items:center;min-height:44px;padding-inline:10px;color:var(--ca);font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .lpa-pricing__details{display:flex;flex-direction:column;align-items:center}.lpa-pricing__details summary{cursor:pointer;list-style:none}.lpa-pricing__details summary::-webkit-details-marker{display:none}.lpa-pricing__details[open] summary span{display:inline-block;transform:rotate(90deg)}
-.lpa-pricing__details .pricing-details{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;margin:6px 0 0;padding:16px 18px;border:1.5px solid var(--cl);border-radius:14px;background:#fff;text-align:left}.lpa-pricing__details dt{margin:0 0 4px;font-size:13px;font-weight:900;color:var(--c1)}.lpa-pricing__details dd{font-size:12.5px;line-height:1.8;color:var(--c2)}
+.lpa-pricing__details .pricing-details{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;width:100%;margin:6px 0 0;padding:16px 18px;border:1.5px solid var(--cl);border-radius:14px;background:#fff;text-align:left}.lpa-pricing__details dt{margin:0 0 4px;font-size:13px;font-weight:900;color:var(--c1)}.lpa-pricing__details dd{font-size:13px;line-height:1.8;color:var(--c2)}
 .lpa-versus{background:var(--cs);padding-inline:10px}.lpa-compare__sub{margin-top:6px;font-size:15px;font-weight:900;color:var(--c1)}
 .lpa-compare__sub em,.lpa-compare__close em{font-style:normal;color:var(--ca)}
 .lpa-cmp__big,.lpa-cmp__em,.lpa-cmp__mid{display:block;font-weight:900;color:var(--ca)}
 .lpa-cmp__big{font-size:clamp(11px,3.2vw,13px);line-height:1.1}.lpa-cmp__num{font:800 clamp(20px,6.9vw,30px)/1 var(--fn);letter-spacing:-.01em}
-.lpa-cmp__em{font-size:clamp(13.5px,4.3vw,17px);line-height:1.25}.lpa-cmp__mid{font-size:clamp(10.5px,3.3vw,13px);line-height:1.3}
+.lpa-cmp__em{font-size:clamp(13.5px,4.3vw,17px);line-height:1.25}.lpa-cmp__mid{font-size:clamp(11.5px,3.6vw,13px);line-height:1.3}
 .lpa-compare__close{margin-top:24px;font-size:clamp(16px,4.4vw,17px);font-weight:900;line-height:1.5;text-align:center;color:var(--c1)}
 .lpa-compare__marks{margin-top:18px;display:grid;gap:4px;padding-inline:6px}
 .lpa-flow__steps{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;margin-top:34px;list-style:none}
@@ -237,7 +239,7 @@ background:rgba(255,255,255,.97);border:1.5px solid var(--cl);box-shadow:0 10px 
 .lpa-form-extra{margin-top:14px;border:1px solid var(--cl);border-radius:10px;background:#faf8fc}
 .lpa-form-extra summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:8px 14px;cursor:pointer;list-style:none;color:var(--ca);font-size:12.5px;font-weight:700}
 .lpa-form-extra summary::after{content:"+";font-size:16px;font-weight:700;color:var(--ca)}.lpa-form-extra[open] summary::after{content:"−"}.lpa-form-extra__body{padding:4px 14px 14px}
-.lpa-form-note{margin-top:10px;font-size:11px;line-height:1.55;text-align:center;color:var(--c2)}
+.lpa-form-note{margin-top:10px;font-size:13px;line-height:1.55;text-align:center;color:var(--c2)}
 .lpa-channels__lead{margin-bottom:12px;font-size:12px;font-weight:700;text-align:center;color:var(--c2)}
 .lpa-channel__tag{flex:none;width:78px;padding:5px 6px;border-radius:5px;background:var(--ca);color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;text-align:center;line-height:1.3}
 .lpa-footer__inner{width:100%;max-width:560px;margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center}
@@ -269,7 +271,7 @@ height:76px;padding-inline:clamp(16px,2.5vw,40px);
 & main .lpa-work__name{margin-top:14px;font-size:20px}
 & main .lpa-point__body h3{font-size:clamp(26px,2.3vw,32px);line-height:1.32}
 & main .lpa-pricing .price-card .plan{font-size:17.9px}
-.lp-price-mark{order:2;margin-top:20px;font-size:13px;text-align:center}
+.lp-price-mark{order:2;margin-top:20px;text-align:center}
 .lp-compare{
 border-spacing:6px 0;font-size:16px;line-height:1.4;
 :is(th,td){padding:18px 12px}
@@ -277,11 +279,11 @@ border-spacing:6px 0;font-size:16px;line-height:1.4;
 & thead th:nth-child(n+3){width:26%;padding:16px 12px;font-size:17px}
 & tbody th[scope="row"]{border-top-width:5px;font-size:15.5px}
 & tbody td:nth-child(n+3){border-top-width:5px}
-.lp-sub{margin-top:4px;font-size:12px}
+.lp-sub{margin-top:4px}
 }
-.lp-compare-mark{font-size:12px;line-height:1.65}
+.lp-compare-mark{line-height:1.65}
 & main .lpa-flow__step h3{margin-top:18px;font-size:clamp(11.5px,1.08vw,15.5px);letter-spacing:0}
-.lp-flow__note{margin-top:32px;font-size:13px;text-align:center}
+.lp-flow__note{margin-top:32px;text-align:center}
 .lp-faq{gap:14px}
 .lp-faq__item{border-radius:12px}
 .lp-faq__item summary{min-height:68px;padding:18px 52px 18px 26px;gap:16px}
@@ -305,7 +307,7 @@ border-spacing:6px 0;font-size:16px;line-height:1.4;
 .lpa-fv__inner{max-width:1320px}.lpa-fv__lead{font-size:21.75px}.lpa-fv__hl{padding:3px 12px}.lpa-fv__zero-row{gap:18px;margin-top:16px}
 .lpa-fv__vlabel{margin-bottom:10px;padding:8px 14px;border-inline-width:2.5px;font-size:75px;line-height:84px}.lpa-fv__zero-svg{width:212px}.lpa-fv__yen{padding-bottom:14px;font-size:93px}
 .lpa-fv__price-row{gap:10px;margin-top:20px}.lpa-fv__badge{margin-bottom:10px;padding:6px 16px;border-radius:7px;font-size:21px}
-.lpa-fv__num{font-size:108px}.lpa-fv__price-yen{font-size:42px}.lpa-fv__tax{font-size:21px}.lpa-fv__note{margin-top:10px;font-size:12.6px}
+.lpa-fv__num{font-size:108px}.lpa-fv__price-yen{font-size:42px}.lpa-fv__tax{font-size:21px}.lpa-fv__note{margin-top:10px}
 .lpa-fv__circles{gap:22px;margin-top:24px}.lpa-fv__circles li{width:142px;border-width:4px}.lpa-fv__circle-sub{font-size:14.85px}
 .lpa-fv__circle-val{font-size:37.8px}.lpa-fv__circle-val.is-long{font-size:25.65px}.lpa-fv__laptops{max-width:680px;gap:28px;margin-top:28px}
 .lpa-fv__laptop figcaption{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:12px}
