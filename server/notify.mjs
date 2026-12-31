@@ -12,13 +12,26 @@ import { NOTIFY_ONLY } from './mail-guard.mjs';
 const EMAIL = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
 const ENDPOINT = 'https://api.brevo.com/v3/smtp/email';
 
-// 3つ揃ったときだけメールを有効にする。1つでも欠けたら黙って送らない
+const TIMEOUT_MS = 5000;
+const RETRY_PAUSE_MS = 1000;
+
+const address = value => (value || '').trim();
+
+// 欠けている、または形が不正なメール設定の名前。受け付けたのに送れないとき、
+// contact.mjs がこの名前だけをログに残す（値は出さない）。
+export function missingMailSettings(env) {
+  return [
+    ['CONTACT_NOTIFY_FROM', EMAIL.test(address(env.CONTACT_NOTIFY_FROM))],
+    ['CONTACT_NOTIFY_TO', EMAIL.test(address(env.CONTACT_NOTIFY_TO))],
+    ['BREVO_API_KEY', !!env.BREVO_API_KEY],
+  ].filter(([, valid]) => !valid).map(([name]) => name);
+}
+
+// 3つ揃ったときだけメールを有効にする。1つでも欠けたら送らない
 // （ローカル・Previewで本番の宛先へ飛ばさないため）。
 export function mailConfiguration(env) {
-  const from = (env.CONTACT_NOTIFY_FROM || '').trim();
-  const to = (env.CONTACT_NOTIFY_TO || '').trim();
-  if (!env.BREVO_API_KEY || !EMAIL.test(from) || !EMAIL.test(to)) return null;
-  return { key: env.BREVO_API_KEY, from, to };
+  if (missingMailSettings(env).length) return null;
+  return { key: env.BREVO_API_KEY, from: address(env.CONTACT_NOTIFY_FROM), to: address(env.CONTACT_NOTIFY_TO) };
 }
 
 // 入力欄に自由に書ける文字列（お名前・会社名・URL・電話・補足）は、運営者への通知にだけ載せる。
@@ -68,8 +81,6 @@ function lines(submission, { freeText }) {
   ].join('\n');
 }
 
-// Brevoは message.headers に空オブジェクトを渡すと400を返す。使わない項目は
-// キーごと省く。
 function notification(config, submission) {
   const purpose = purposeKey(submission);
   const subjects = {
@@ -141,14 +152,30 @@ function autoReply(config, submission) {
   };
 }
 
+// 時間切れ・429・5xx のときだけ、1回やり直す。ほかの4xx（鍵や宛先の誤り）は、やり直しても変わらない。
+// 時間切れと5xxには、Brevoが受け取ったのに応答だけ失われた場合が混ざる。1通ごとに決めた idempotencyKey を
+// やり直しでも同じ値で送り、二重に届かないようにする（チャット通知の client_id と同じ考え方）。
+// Brevoは message.headers に空オブジェクトを渡すと400を返す。headers に入れるのはこの鍵だけにする。
 async function send(config, message, fetcher) {
-  const response = await fetcher(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', accept: 'application/json', 'api-key': config.key },
-    body: JSON.stringify(message),
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!response.ok) throw new Error('mail_rejected');
+  const body = JSON.stringify({ ...message, headers: { idempotencyKey: crypto.randomUUID() } });
+  for (let retried = false; ; retried = true) {
+    let response;
+    try {
+      response = await fetcher(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', accept: 'application/json', 'api-key': config.key },
+        body,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch (error) {
+      if (retried || !['TimeoutError', 'AbortError'].includes(error?.name)) throw error;
+      continue;
+    }
+    await response.body?.cancel().catch(() => {});
+    if (response.ok) return;
+    if (retried || (response.status !== 429 && response.status < 500)) throw new Error('mail_rejected');
+    await new Promise(resolve => setTimeout(resolve, RETRY_PAUSE_MS));
+  }
 }
 
 // 通知と自動返信は独立して送る。片方が落ちても、もう片方は届かせる。

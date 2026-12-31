@@ -111,9 +111,10 @@ async function openRuntime(runtime, t, extraBindings = {}) {
       }
       if (url.hostname === 'api.brevo.com') {
         assert.equal(url.pathname, '/v3/smtp/email');
-        sent.push(await request.json());
+        const message = await request.json();
+        sent.push(message);
         mailEvents.emit('sent');
-        return new Response('{}', { status: 201 });
+        return await state.mail?.(message) ?? new Response('{}', { status: 201 });
       }
       if (bindings.CHAT_WEBHOOK_URL && url.hostname === new URL(bindings.CHAT_WEBHOOK_URL).hostname) {
         assert.equal(url.href, bindings.CHAT_WEBHOOK_URL);
@@ -266,6 +267,31 @@ for (const runtime of ['workerd', 'Node']) test(`上限の相談文を保存・�
   assert.equal(Buffer.byteLength(oversized), 32769);
   assert.equal((await post(oversized)).status, 413);
   assert.equal(db.prepare('SELECT count(*) AS total FROM contact_submissions').get().total, 2);
+});
+
+// 時間切れは実行環境が投げる例外の名前で見分けるので、実際の workerd で5秒待って確かめる。
+for (const [runtime, first] of [['workerd', '時間切れ'], ['workerd', 503], ['Node', 503]]) test(`メールが1回目で送れなければ、同じ鍵で1回だけやり直す (${runtime}・${first})`, async t => {
+  const { dispatch, state, sent, mailEvents } = await openRuntime(runtime, t);
+  const seen = new Set();
+  state.mail = async message => {
+    const key = message.headers.idempotencyKey;
+    if (seen.has(key)) return;
+    seen.add(key);
+    if (first !== '時間切れ') return new Response('{}', { status: first });
+    await new Promise(resolve => setTimeout(resolve, 6000));
+  };
+  const origin = 'https://contact.example.invalid';
+  const body = { id: randomUUID(), website: '', consent: true, policyVersion: '2026-09-17-cloud', turnstileToken: 'fixture-token', answers: { intent: 0, industry: 0, role: 0, deliverable: 1, goal: 0, timing: 3, budget: 4 }, contact: { name: 'Fixture', email: 'fixture@example.invalid', company: '', url: '', phone: '', notes: '', area: '県外・オンラインを希望', referral: '' } };
+  const created = await dispatch(origin + '/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(body) });
+  if (state.fixtureError) throw state.fixtureError;
+  assert.equal(created.status, 201);
+  await waitForCount(sent, 2, mailEvents, 'sent');
+  if (first === '時間切れ') await new Promise(resolve => setTimeout(resolve, 4000));
+  await waitForCount(sent, 4, mailEvents, 'sent');
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  const attempts = Object.values(Object.groupBy(sent, mail => mail.headers.idempotencyKey));
+  assert.deepEqual(attempts.map(mails => mails.length), [2, 2], '通知と自動返信を2回ずつ。3回目は送らない');
+  for (const [once, again] of attempts) assert.deepEqual(again, once);
 });
 
 const CHAT_URL = 'https://chat.example.org/api/hooks/42/messages';

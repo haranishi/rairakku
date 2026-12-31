@@ -292,7 +292,8 @@ test('新規保存のときだけ、通知と自動返信を送る', async t => 
     assert.ok(message.textContent.includes(body.id));
     assert.ok(message.textContent.includes('プラン: ホームページ＋予約（月8,000円）'));
     assert.ok(message.textContent.includes('ホームページ＋予約 / 月8,000円（税込） / 内容と素材の状況でご案内'));
-    assert.ok(!('headers' in message), 'Brevoは空のheadersを400で拒むのでキーごと省く');
+    assert.deepEqual(Object.keys(message.headers), ['idempotencyKey'], 'Brevoは空のheadersを400で拒む。入れるのは二重送信を防ぐ鍵だけ');
+    assert.match(message.headers.idempotencyKey, /^[0-9a-f-]{36}$/);
   }
   // 同じ内容の再送では行が増えず、自動返信も重ねて届かない。
   assert.equal((await api.handleContact({ request: request(body), env: mailEnv() }, deps)).status, 200);

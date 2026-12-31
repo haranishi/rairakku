@@ -1,7 +1,7 @@
 import data from '../contact-data.js';
 import { createClient } from '@libsql/client/web';
 import { chatConfiguration, notifyChat } from './chat-notify.mjs';
-import { mailConfiguration, notifySubmission } from './notify.mjs';
+import { mailConfiguration, missingMailSettings, notifySubmission } from './notify.mjs';
 import { guardLimits, NOTIFY_ONLY, planMailFor } from './mail-guard.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -199,6 +199,8 @@ export async function handleContact({ request, env, waitUntil }, dependencies = 
     const fetcher = dependencies.fetch || fetch;
     const mail = status === 201 ? mailConfiguration(env) : null;
     const chat = status === 201 ? chatConfiguration(env) : null;
+    // 保存はできたのに運営へメールが届かない状態。気づけるように、足りない設定の名前だけを残す。
+    if (status === 201 && !mail) console.error(JSON.stringify({ event: 'mail_unconfigured', missing: missingMailSettings(env) }));
     if (mail || chat) {
       const plan = guardFailed ? NOTIFY_ONLY : await planMailFor(client, submission, now, limits);
       const jobs = [];
